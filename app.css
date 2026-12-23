@@ -172,3 +172,8 @@ nav button.on svg,nav button:hover svg{color:var(--brand)}
  to{opacity:0;transform:scale(.6);box-shadow:0 -42px,36px -21px,36px 21px,0 42px,-36px 21px,-36px -21px}
 }
 @media(prefers-reduced-motion:reduce){.justLiked:after{animation:none}}
+
+/* Visit actions share the raised look of the voyage button. White needs its edge shaded, not lit. */
+.visitFoot .primary{box-shadow:0 7px 19px var(--brand-shadow),inset 0 2px #ffffff26}
+.visitFoot .secondary{box-shadow:0 7px 19px var(--brand-shadow),inset 0 -2px color-mix(in srgb,var(--brand) 16%,white)}
+.visitFoot button:active{transform:scale(.98)}
