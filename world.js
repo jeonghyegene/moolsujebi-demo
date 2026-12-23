@@ -409,6 +409,7 @@ function upload(){
  if(g){g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint32Array(I),g.STATIC_DRAW)}
  dirty=true
 }
+let arrival=null;
 let yaw=0,el=.617,zoom=1,dx=0,dy=0,W,H,k,cx,cy,basisNow,hero=[0,.598,1.322],target=hero.slice(),jump=0,visible=false,was=0,changed=true;
 function size(){
  W=can.clientWidth;H=can.clientHeight;if(!W||!H)return;
@@ -421,12 +422,21 @@ function inverse(x,y,h){
 function draw(ts){
  requestAnimationFrame(draw);if(!visible||!W||!H||document.hidden)return;
  let t=ts*.001,dt=min(.09,t-was),dist=hypot(hero[0]-target[0],hero[2]-target[2]);
+ if(arrival!==null)changed=true;
  if(!changed&&dt<(g?.05:.1)&&dist<.005)return;
  if(!g&&!changed&&dist<.005&&ts-jump>580)return;
  changed=false;was=t;
  let mob=W<781,editor=!!edit,th=editor?(mob?168:149):0;
  k=min(W/(mob?13.64:17.88),(H-th)/(mob?11:10.94))*zoom;
  basisNow=basis(yaw,el);cx=W*.5+dx;cy=(H-th)*(mob?.555:.533)+k*.24+dy;
+ if(arrival!==null){
+   const travel=clamp((ts-arrival)/1600,0,1);
+   const approach=clamp((travel-.18)/.82,0,1);
+   const drift=pow(1-approach,2)*(1+2*approach);
+   k*=1-.32*drift;
+   cx+=W*1.04*drift;cy-=H*.06*sin(PI*travel);
+   if(travel===1)arrival=null
+ }
  if(dist>.004){let m=min(1,dt*4.41/dist);hero[0]=mix(hero[0],target[0],m);hero[2]=mix(hero[2],target[2],m);dirty=true}
  hero[1]=height(hero[0],hero[2])+.233*abs(sin(13*t))*min(1,dist*2)+.4*sin(PI*clamp((ts-jump)/490,0,1));
  if(g){
@@ -448,7 +458,11 @@ function draw(ts){
 
 // Fallback for browsers without WebGL2. Rasterize the same scene with a depth buffer.
 function cpuDraw(){
- const ctx=can.getContext('2d'),w=can.width,h=can.height,v=V,scale=w/W;
+ raster(can,V,I,len,basisNow,k,cx,cy,can.width/W,yaw,hero);
+}
+// The island fallback and profile reveal share geometry, lighting and depth tests.
+function raster(canvas,v,I,len,basisNow,k,cx,cy,scale,yaw,hero){
+ const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
  let image=ctx.createImageData(w,h),pixels=image.data,points=new Float32Array(v.length/2),zbuf=new Float32Array(w*h).fill(-1e5);
  for(let i=0,j=0;i<v.length;i+=10,j+=5){
  let x=v[i],y=v[i+1],z=v[i+2],tag=v[i+9],nx=v[i+3],ny=v[i+4],nz=v[i+5];
@@ -469,6 +483,30 @@ function cpuDraw(){
  }}
  ctx.putImageData(image,0,0)
 }
+// Render each actual island pebble turning from a rear three-quarter view.
+function turnPortrait(canvas,p,start){
+ const oldV=V,oldI=I;
+ let verts,indices;
+ try{
+  V=[];I=[];group([0,0,0],0,()=>stone(p.color,p.hat),1,1);
+  verts=Float32Array.from(V);indices=Uint32Array.from(I)
+ }finally{V=oldV;I=oldI}
+ const camera=basis(0,.23),w=canvas.width;
+ let last=-100;
+ function frame(now){
+  if(!canvas.isConnected)return;
+  const ms=max(0,now-start);
+  if(ms<1140)requestAnimationFrame(frame);
+  if(ms-last<31&&ms<1140)return;
+  last=ms;
+  const u=clamp((ms-110)/710,0,1);
+  const a=2.88*(1-u*u*(3-2*u))-.18*sin(PI*u)*u*2;
+  const lift=.053*sin(PI*u);
+  raster(canvas,verts,indices,indices.length,camera,w*(p.hat===0?.458:.497),w*.5,w*(.835-lift),1,a,[0,0,0])
+ }
+ frame(start)
+}
+
 const pinNames={home:'섬 프로필',daily:'일상 사진',mail:'우편함',song:'요즘 빠진 것',me:'조약돌'};
 let active=new Map(),action,moved=false,span=0;
 function local(e){let r=can.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
@@ -518,11 +556,11 @@ function init(canvas,holder,fn){
  requestAnimationFrame(draw)
 }
 function show(style,person,ed,reset){
- visible=true;if(reset){controls('reset');hero=[0,.598,1.322];target=hero.slice()}
+ visible=true;arrival=null;if(reset){controls('reset');hero=[0,.598,1.322];target=hero.slice()}
  world(style,person,ed);upload();
  markers.innerHTML=ed?'':Object.entries({...spots,me:{type:''}}).map(([key,s])=>'<button class="pin '+key+'" aria-label="'+pinNames[key]+'" title="'+pinNames[key]+'" data-pin="'+key+'">'+(s.type?icon(s.type,21):'')+'</button>').join('');
  markers.onclick=e=>{let el=e.target.closest('[data-pin]');if(el){jump=performance.now();changed=true;action(el.dataset.pin)}};
  size()
 }
-return {init,show,controls,hide(){visible=false}}
+return {init,show,controls,turnPortrait,arrive(){arrival=performance.now();changed=true},hide(){arrival=null;visible=false}}
 })();
