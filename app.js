@@ -70,10 +70,33 @@ function runReveals(){
  for(const canvas of cards)Island.turnPortrait(canvas,users[Number(canvas.dataset.person)],start)
 }
 
-function sheet(title,html,back=null){
- backFn=back;$('#shade').hidden=false;$('#sheet').innerHTML='<header>'+(back?ib('ChevronLeft','back','이전'):'')+'<h2 class="grow">'+title+'</h2>'+ib('X','close','닫기')+'</header><div class="stack">'+html+'</div>';$('#sheet').scrollTop=0;$('#app').inert=true;$('#sheet header button:last-child').focus({preventScroll:true});
- runReveals()
+// Use the usable height when a phone keyboard covers part of the layout viewport.
+function fitSheet(){
+ const viewport=window.visualViewport,shade=$('#shade');
+ if(!viewport||shade.hidden||viewport.scale!==1)return;
+ shade.style.setProperty('--available',viewport.height+'px');
+ shade.style.setProperty('--offset',viewport.offsetTop+'px');
+ shade.classList.toggle('compact',viewport.height<515);
+ const field=document.activeElement;
+ if(field?.matches('#sheet input,#sheet textarea,#sheet select')){
+  field.scrollIntoView({block:'nearest',inline:'nearest'})
+ }
 }
+window.visualViewport?.addEventListener('resize',fitSheet);
+window.visualViewport?.addEventListener('scroll',fitSheet);
+function sheet(title,html,back=null){
+ const dialog=$('#sheet');
+ backFn=back;$('#shade').hidden=false;
+ dialog.innerHTML='<header>'+(back?ib('ChevronLeft','back','이전'):'')+'<h2 id="sheetTitle" class="grow">'+title+'</h2>'+ib('X','close','닫기')+'</header>'+
+  '<div class="sheetContent stack">'+html+'</div><footer class="sheetActions"></footer>';
+ // Only top-level actions dock. List items, filters and inline controls stay in the body.
+ const buttons=all('#sheet>.sheetContent>button:is(.primary,.secondary,.quiet,.danger)');
+ if(buttons.length)$('#sheet>.sheetActions').append(...buttons);
+ $('#app').inert=true;
+ $('#sheet header button:last-child').focus({preventScroll:true});
+ fitSheet();runReveals()
+}
+
 function close(){backFn=null;$('#shade').hidden=true;$('#app').inert=false;$('#sheet').innerHTML=''}
 function header(){
  $('#head').innerHTML=btn(logo+'물수제비','go:island','brand')+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice','알림','icon '+(state.read?'':'dot'))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
@@ -259,7 +282,7 @@ function detail(o){
  let body=photo(o.pic,'heroPic')+'<h2>'+esc(o.title)+'</h2><p class="muted">'+esc(o.desc)+'</p><div class="surface stack">'+[['MapPin',esc(o.area)],['CalendarDays',tripTime(o)],['Clock',o.duration+' · '+(o.team?'2:2':'1:1')+' · '+esc(o.cost)]].map(([i,t])=>'<div class="cardline' + (i==='MapPin'?' place':'') + '">'+icon(i,19)+t+'</div>').join('')+'</div>';
  if(!o.official&&!o.mine)body+=btn(avatar(host,50)+'<div class="grow"><b>'+host.name+' · '+host.age+'세</b><small>'+host.bio+'</small></div><em>섬 둘러보기</em>','member:'+host.id,'wide option');
  if(o.official)body+='<p class="small">같은 활동을 좋아하고 시간이 겹치는 돌멩이를 만나요. 고른 날짜는 상대에게 공개되지 않아요.</p>';
- if(o.mine)body+=old?btn('대화방 열기','room:'+old.id):opt('Mail','신청한 돌멩이 보기','나에게만 보이는 가상 신청이에요.','inbox');
+ if(o.mine)body+=old?btn('대화방 열기','room:'+old.id):'<small>나에게만 보이는 가상 신청이에요.</small>'+btn('신청한 돌멩이 보기','inbox','primary','Mail');
  else if(state.withdraw.includes(o.id))body+='<p class="hintbox">조용히 빠진 나들이에는 다시 신청할 수 없어요.</p>';
  else if(old)body+=btn('이어서 대화하기','room:'+old.id);
  else if(o.official)body+=applied?btn('겹치는 돌멩이 보기','officials')+btn('되는 날 변경','dates','quiet'):btn('나도 가고 싶어요','dates','primary','Heart');
