@@ -451,10 +451,13 @@ function apply(){
  let o=selection;if(state.withdraw.includes(o.id))return toast('다시 신청할 수 없는 나들이예요.');
  if(state.joined[o.id])return applied();
  if(o.team&&!state.buddy)return sheet('짝꿍과 함께 나가요',row(avatar(me,63),avatar(users[6],63))+'<p>친구에게 링크를 보내 한 팀이 되면 두 사람이 함께 신청할 수 있어요.</p><div class="hintbox">체험에서는 가상 친구 다희가 초대를 수락해요. 실제 초대는 발송되지 않아요.</div>'+btn('다희와 팀 만들기','buddy','primary','Users'));
- sheet('함께 나들이하고 싶나요?','<h3>'+esc(o.title)+'</h3><p>'+(o.team?'두 팀 모두 동의하면 네 사람의 얼굴이 한 번에 보여요.':'상대가 신청을 열어보면 서로의 얼굴이 보여요. 다른 돌멩이에게는 보이지 않아요.')+'</p><small>약속을 정하기 전에는 언제든 조용히 빠질 수 있어요. 같은 나들이에는 다시 신청할 수 없어요.</small>'+btn('신청할게요','submitApply')+btn('조금 더 고민할게요','close','quiet'))
+ sheet('함께 나들이하고 싶나요?','<h3>'+esc(o.title)+'</h3><p>'+(o.team?'두 팀 모두 동의하면 네 사람의 얼굴이 한 번에 보여요.':'신청하면 '+users[o.host].name+'님이 돌아보며 얼굴을 보여줘요. 내 얼굴은 '+users[o.host].name+'님이 신청을 열어보면 보이고, 다른 돌멩이에게는 보이지 않아요.')+'</p><small>약속을 정하기 전에는 언제든 조용히 빠질 수 있어요. 같은 나들이에는 다시 신청할 수 없어요.</small>'+btn('신청할게요','submitApply')+btn('조금 더 고민할게요','close','quiet'))
 }
 function applied(){
- let o=selection;sheet('신청을 보냈어요',row(avatar(users[o.host],62),'<div><h3>'+esc(o.title)+'</h3><small>'+tripTime(o)+'</small></div>')+'<div class="hintbox">상대의 답을 기다리고 있어요. 체험에서는 다음 단계로 바로 넘어갈 수 있어요.</div>'+btn(o.team?'두 팀 동의 체험하기':'상대가 신청을 열어보면','accept')+btn('조용히 빠지기','withdraw','quiet'))
+ let o=selection,p=users[o.host];
+ // One-to-one hosts turn around right away. Team faces wait until both teams agree.
+ if(!o.team)return sheet('신청을 보냈어요',portrait(p,true)+'<div class="center"><h2>'+p.name+'님이 돌아봤어요</h2><p>'+p.age+'세 · '+esc(o.title)+'</p><small>'+tripTime(o)+'</small></div><div class="hintbox">'+p.name+'님이 신청을 열어보면 내 얼굴도 보여요. 체험에서는 다음 단계로 바로 넘어갈 수 있어요.</div>'+btn('상대가 신청을 열어보면','accept')+btn('조용히 빠지기','withdraw','quiet'));
+ sheet('신청을 보냈어요',row(avatar(users[o.host],62),'<div><h3>'+esc(o.title)+'</h3><small>'+tripTime(o)+'</small></div>')+'<div class="hintbox">상대의 답을 기다리고 있어요. 체험에서는 다음 단계로 바로 넘어갈 수 있어요.</div>'+btn('두 팀 동의 체험하기','accept')+btn('조용히 빠지기','withdraw','quiet'))
 }
 // The sample stays private to My proposals and never appears in discovery.
 const sampleTrip={...trips[4],id:95,title:'석촌호수 한 바퀴 걷고 차 한 잔',area:'석촌호수 서호',date:nextDay(6),time:'15:00',duration:'1시간 30분',cost:'각자 음료값',mine:true,sample:true,official:false,desc:'호숫가를 따라 천천히 걷고, 근처 카페에서 좋아하는 여행지 얘기를 나눠요.'};
@@ -496,7 +499,7 @@ function match(id,route,o=null){
  let existing=state.chats.find(c=>!c.left&&c.pid===id&&c.trip?.id===o?.id);if(existing)return room(existing.id);
  pending={pid:id,route,trip:o};let agree=route==='official';
  if(o&&!o.mine){state.joined[o.id]??={};state.joined[o.id].match=id;save()}
- sheet(agree||route==='sail'?'서로 마음이 닿았어요!':'돌멩이가 돌아봤어요','<div class="photos">'+[p,me,...(o?.team?[users[partnerOf(o,id)],users[6]]:[])].map(face).join('')+'</div><p>'+(agree?'두 사람 모두 ‘이야기할래요’를 선택하면 대화가 열려요.':route==='sail'?'서로 물수제비를 던져 정박했어요.':route==='host'?'함께할 상대를 선택하면 대화방이 열려요.':'제안자가 함께할 상대를 선택하면 대화방이 열려요.')+'</p><small>가상 인물과의 체험이에요. 상대의 응답은 자동으로 진행돼요.</small>'+btn(agree?'이야기할래요':route==='member'?'제안자의 선택 체험하기':route==='host'?'함께할래요':'대화 시작하기','startChat','primary','MessageCircle')+(route==='host'?btn('다른 신청도 보기','inbox','quiet'):o&&!o.mine?btn('조용히 빠지기','withdraw','quiet'):''),route==='host'?()=>inbox(o):null)
+ sheet(agree||route==='sail'?'서로 마음이 닿았어요!':route==='member'&&!o?.team?'서로 얼굴을 확인했어요':'돌멩이가 돌아봤어요','<div class="photos">'+[p,me,...(o?.team?[users[partnerOf(o,id)],users[6]]:[])].map(face).join('')+'</div><p>'+(agree?'두 사람 모두 ‘이야기할래요’를 선택하면 대화가 열려요.':route==='sail'?'서로 물수제비를 던져 정박했어요.':route==='host'?'함께할 상대를 선택하면 대화방이 열려요.':'제안자가 함께할 상대를 선택하면 대화방이 열려요.')+'</p><small>가상 인물과의 체험이에요. 상대의 응답은 자동으로 진행돼요.</small>'+btn(agree?'이야기할래요':route==='member'?'제안자의 선택 체험하기':route==='host'?'함께할래요':'대화 시작하기','startChat','primary','MessageCircle')+(route==='host'?btn('다른 신청도 보기','inbox','quiet'):o&&!o.mine?btn('조용히 빠지기','withdraw','quiet'):''),route==='host'?()=>inbox(o):null)
 }
 
 const getChat=()=>state.chats.find(c=>c.id===threadId),statusName=['약속 정하기','도착 체크','만남 인증','보물상자','애프터','나들이 완료'];
