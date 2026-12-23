@@ -329,7 +329,7 @@ function endThrow(){
  if(!toss)return;
  clearTimeout(toss.timer);cancelAnimationFrame(toss.frame);toss=null;
  $('#sea').classList.remove('throwing');all('.skipPop,.heartPop').forEach(el=>el.remove());Island.endThrow();
- if(from==='sail'&&who)Island.startTrip(me,'stay')
+ if(who)Island.startTrip(me,'stay')
 }
 // Each miss widens the band, so nobody gets stuck here.
 const band=()=>{const m=Math.min(toss.misses,4)*.055;return [.58-m,.82+m/2]};
@@ -374,7 +374,7 @@ function tossEvent(kind,n,p){
   toss.misses++;$('.throwTitle').textContent=toss.weak?'퐁당! 조금 더 힘을 모아 보세요':'퐁당! 힘이 조금 셌어요';
   toss.timer=setTimeout(()=>toss&&ready(),1150);return
  }
- const at=toss.back?[-1.95,2,12.4]:[0,2.1,1.3];
+ const at=toss.back?[-.1,2.6,12.6]:[0,2.1,1.3];
  if(toss.back&&!toss.no)$('.throwTitle').textContent='물수제비가 돌아왔어요!';
  if(!toss.no)for(const [i,dx] of [-34,0,32].entries())setTimeout(()=>toss&&pop('heartPop',icon('Heart',i===1?30:21),at,dx),i*110);
  const {skips,back}=toss;
