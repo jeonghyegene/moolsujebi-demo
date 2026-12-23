@@ -346,6 +346,10 @@ uniform sampler2DShadow shadow;
 uniform vec4 rip[8];
 uniform vec3 islet,drop;
 uniform float mood;
+uniform vec3 sky[7];
+uniform vec3 air;
+// Colors of the hour: four sea tones, wave light, then a tint and lift for everything.
+vec3 hour(vec3 c){return c*sky[5]+sky[6];}
 // Dusk settles over the whole scene when a stone is let go.
 vec3 dusk(vec3 c){float l=dot(c,vec3(.3,.59,.11));return mix(c,mix(vec3(l),c,.8)*vec3(.71,.69,.9)+vec3(.035,.02,.06),mood);}
 float hash(vec2 p){vec3 v=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
@@ -361,21 +365,23 @@ return a/16.;
 }
 void main(){
  if(mode>3.5){
- vec2 p=pos.xz;float t=time*.35;
+ vec2 p=pos.xz;float t=time*.2;
  vec2 u=p/vec2(5.84,4.89);float a=atan(u.y,u.x);
  float dist=length(u)/(1.+.045*sin(a*3.+.3)+.041*cos(5.*a-.5)+.014*sin(9.*a));
  float wave=noise(p*2.+t*.24)*.052+.021*sin(a*26.+t*3.);
  float d=dist+wave;
- vec3 sea=mix(vec3(.208,.704,.954),vec3(.42,.864,.966),.56+.42*sin(p.y*.49+p.x*.14));
- sea=mix(sea,vec3(.28,.865,.919),.7*(1.-smoothstep(1.,1.97,d)));
- sea=mix(sea,vec3(.56,.954,.918),1.-smoothstep(1.03,1.31,d));
+ vec3 sea=mix(sky[0],sky[1],.56+.42*sin(p.y*.49+p.x*.14));
+ sea=mix(sea,sky[2],.7*(1.-smoothstep(1.,1.97,d)));
+ sea=mix(sea,sky[3],1.-smoothstep(1.03,1.31,d));
  sea=mix(sea,vec3(.94,1.,.972),1.-smoothstep(1.044,1.078,d));
  sea+=vec3(.048,.03,.02)*(noise(p*.91+t*.175)-.5)*2.;
  float surf=abs(d-1.145-.035*sin(t*2.7+a*7.));
  sea+=.157*(1.-smoothstep(.003,.012,surf))*smoothstep(.4,.55,noise(p*1.23));
  vec2 b=p*vec2(1.3,3.7);b.x+=.37*sin(b.y*.95+t);b.y+=.26*sin(p.x*3.+t);
  float w=noise(b+vec2(0,t*.32));
- sea+=.1*smoothstep(.63,.85,w)+.177*smoothstep(.84,.915,w);
+ // Slow swell with soft-edged light, so the water drifts instead of flickering.
+ sea*=1.+.028*sin(p.y*.72+p.x*.21+t*2.1+1.4*sin(p.x*.17-t*.8));
+ sea+=sky[4]*(.095*smoothstep(.58,.88,w)+.135*smoothstep(.82,.95,w));
  if(islet.z>0.){
  vec2 q=(p-islet.xy)/vec2(1.72,1.36);float b2=atan(q.y,q.x);
  float e=length(q)/(1.+.045*sin(b2*3.+.3)+.041*cos(5.*b2-.5)+.014*sin(9.*b2))+wave*1.6;
@@ -389,16 +395,37 @@ void main(){
  sea*=1.-.3*drop.z*(1.-smoothstep(.12,.42,length((p-drop.xy)*vec2(1.,1.15))));
  }
  if(dist<1.8)sea*=mix(vec3(.49,.82,.876),vec3(1.),shadowed(.0035));
- color=vec4(dusk(sea),1.);return;
+ color=vec4(dusk(hour(sea)),1.);return;
  }
  vec3 n=normalize(N);float l=dot(n,sun);
  float vis=shadowed(.0014+.0027*(1.-max(0.,l)));
  float bright=.774+.112*n.y+.215*max(l,0.)*vis-.114*(1.-vis);
- vec3 base=col*bright+(.069*vec3(.35,.66,1.))*(1.-vis*max(l,0.));
+ vec3 paint=mix(vec3(dot(col,vec3(.3,.59,.11))),col,air.x);
+ vec3 base=paint*bright+(.069*vec3(.35,.66,1.))*(1.-vis*max(l,0.));
  base+=.071*pow(max(0.,dot(n,normalize(cam+sun))),23.)*vis;
  base+=.061*pow(1.-clamp(dot(n,cam),0.,1.),3.)*max(0.,n.y+.3);
- color=vec4(dusk(base),1.);
+ // Window panes light up after dark.
+ float pane=air.y*(1.-smoothstep(.0,.03,distance(col,vec3(.463,.784,.839))));
+ color=vec4(dusk(mix(hour(base),vec3(1.,.80,.46),pane)),1.);
 }`
+// Seven colors, then saturation, window light and the height of the sun.
+const HOURS={
+ day:[[.18,.73,.80],[.42,.87,.89],[.50,.905,.895],[.77,.97,.93],[.9,.9,.9],[1.012,1.008,.99],[0,0,0],[.88,0,1.024]],
+ dusk:[[.37,.50,.70],[.70,.64,.74],[.78,.71,.74],[.97,.86,.78],[1.25,.88,.58],[1.07,.90,.85],[.03,.01,.02],[.86,.55,.68]],
+ night:[[.15,.34,.52],[.23,.45,.62],[.30,.54,.67],[.50,.69,.76],[.55,.66,.78],[.70,.77,.95],[0,0,.01],[.78,1,1.024]]
+};
+let sky=HOURS.day,skyFrom=HOURS.day,skyTo=HOURS.day,skyAt=-1e4;
+const blend=(a,b,u)=>a.map((row,i)=>row.map((v,j)=>mix(v,b[i][j],u)));
+function setSky(a,b,u,now){
+ const next=blend(HOURS[a],HOURS[b],u);
+ if(String(next)===String(skyTo))return;
+ skyFrom=sky;skyTo=next;skyAt=now?-1e4:performance.now();changed=true
+}
+function stepSky(ts){
+ if(sky===skyTo)return;
+ const u=clamp((ts-skyAt)/1600,0,1);sky=u===1?skyTo:blend(skyFrom,skyTo,u*u*(3-2*u));
+ lightCam=basis(-.978,sky[7][2]);lm=matrix(lightCam,.095,.095,0,0);dirty=changed=true
+}
 function basis(yaw,el){
  let front=[sin(yaw)*cos(el),sin(el),cos(yaw)*cos(el)],right=[cos(yaw),0,-sin(yaw)];return [right,cross(front,right),front]
 }
@@ -605,7 +632,7 @@ function drawThrow(u,ts){
  for(const d of s.drops){const t=(ts-d.t)/1000,p=[d.p[0]+d.v[0]*t,d.p[1]+.05+d.v[1]*t-4.4*t*t,d.p[2]+d.v[2]*t];if(p[1]>-.08)part('drop',p,0)}
 }
 let greeting=null;
-let yaw=0,el=.617,zoom=1,dx=0,dy=0,W,H,k,cx,cy,basisNow,hero=[0,.598,1.322],target=hero.slice(),jump=0,visible=false,was=0,changed=true;
+let yaw=0,el=.617,zoom=1,dx=0,dy=0,W,H,k,cx,cy,basisNow,hero=[0,.598,1.322],target=hero.slice(),jump=-1e4,lifted=false,visible=false,was=0,changed=true;
 function size(){
  W=can.clientWidth;H=can.clientHeight;if(!W||!H)return;
  let dpi=min(2,window.devicePixelRatio||1,1750/W);can.width=round(W*dpi);can.height=round(H*dpi);changed=true
@@ -625,7 +652,10 @@ function draw(ts){
   if(i<3)hop=[.46,.32,.18][i]*sin(PI*(beat-i));
   if(i<4)changed=true
  }
- if(!changed&&dt<(g?.05:.1)&&dist<.005)return;
+ stepSky(ts);
+ // The water idles under an open sheet, where it is only a blur.
+ const idle=can.closest('[inert]')?.4:g?.032:.1;
+ if(!changed&&t-was<idle&&dist<.005)return;
  if(!g&&!changed&&dist<.005&&ts-jump>580)return;
  changed=false;was=t;
  let mob=W<781,editor=!!edit,th=editor?(mob?168:149):0;
@@ -635,13 +665,15 @@ function draw(ts){
  if(trip)stepTrip(ts,mob);
  if(dist>.004){let m=min(1,dt*4.41/dist);hero[0]=mix(hero[0],target[0],m);hero[2]=mix(hero[2],target[2],m);dirty=true}
  hero[1]=height(hero[0],hero[2])+.233*abs(sin(13*t))*min(1,dist*2)+.4*sin(PI*clamp((ts-jump)/490,0,1))+hop;
+ // Redraw the shadow through every hop, or the pebble lands inside its own old shadow.
+ const aloft=hop>0||ts-jump<490;if(aloft||lifted)dirty=true;lifted=aloft;
  if(trip?.phase==='leave'&&trip.home)hero=target=trip.me.slice();
  if(g){
  let view=matrix(basisNow,2*k/W,2*k/H,cx*2/W-1,1-cy*2/H);
  function render(p,m,n){
  let u=l=>g.getUniformLocation(p,l);
  g.useProgram(p);g.uniformMatrix4fv(u('view'),false,m);g.uniformMatrix4fv(u('light'),false,lm);
- g.uniform4f(u('actor'),...hero,trip?.phase==='leave'&&trip.home?trip.face:yaw+.13+(game?.away||0)*PI);g.uniform1f(u('mood'),game?.mood||0);g.uniform1f(u('squash'),0);g.uniform1f(u('time'),t);g.uniform3fv(u('sun'),lightCam[2]);g.uniform3fv(u('cam'),basisNow[2]);g.clear(g.DEPTH_BUFFER_BIT|g.COLOR_BUFFER_BIT);g.uniform3f(u('islet'),90,90,game||trip?.rips.length?1:0);
+ g.uniform4f(u('actor'),...hero,trip?.phase==='leave'&&trip.home?trip.face:yaw+.13+(game?.away||0)*PI);g.uniform1f(u('mood'),game?.mood||0);g.uniform1f(u('squash'),0);g.uniform3fv(u('sky'),sky.slice(0,7).flat());g.uniform3fv(u('air'),sky[7]);g.uniform1f(u('time'),t);g.uniform3fv(u('sun'),lightCam[2]);g.uniform3fv(u('cam'),basisNow[2]);g.clear(g.DEPTH_BUFFER_BIT|g.COLOR_BUFFER_BIT);g.uniform3f(u('islet'),90,90,game||trip?.rips.length?1:0);
  if(!game)g.uniform3f(u('drop'),0,0,0);
  if(game){
   g.uniform3f(u('drop'),game.stone[0],game.stone[2],game.stone[1]>0?clamp(1.15-game.stone[1]*.4,.25,1):0);
@@ -772,5 +804,5 @@ function show(style,person,ed,reset){
  size()
 }
 function endThrow(){if(!game)return;game=null;controls('reset');hero=HOST.slice();target=hero.slice()}
-return {init,show,controls,turnPortrait,startThrow,launch,decline,endThrow,charge(v){if(game)game.charge=v},aim(){if(game){game.flight=null;game.sunk=false;game.shot='aim'}},at(p){return project(p)},startTrip,settle,greet(on){greeting=on?performance.now():null;changed=true},hide(){greeting=game=trip=null;visible=false}}
+return {setSky,init,show,controls,turnPortrait,startThrow,launch,decline,endThrow,charge(v){if(game)game.charge=v},aim(){if(game){game.flight=null;game.sunk=false;game.shot='aim'}},at(p){return project(p)},startTrip,settle,greet(on){greeting=on?performance.now():null;changed=true},hide(){greeting=game=trip=null;visible=false}}
 })();

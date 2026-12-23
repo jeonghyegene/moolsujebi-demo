@@ -47,10 +47,30 @@ function brandPicker(){
   '<button type="button" class="swatch" data-brand="'+key+'" data-do="brandChoice:'+key+'" aria-pressed="'+(key===active)+'"><span>'+(key===active?icon('Check',17):'')+'</span>'+label+'</button>'
  ).join('')+'</div></section>'
 }
+// The island follows the clock. Sunrise and sunset drift with the season, tuned to Seoul.
+const skies={auto:'자동',day:'낮',dusk:'노을',night:'밤'};
+function skyNow(now=new Date()){
+ if(state.sky&&state.sky!=='auto'&&Object.hasOwn(skies,state.sky))return [state.sky,state.sky,0];
+ const h=now.getHours()+now.getMinutes()/60,day=(now-new Date(now.getFullYear(),0,0))/864e5,c=Math.cos((day-172)/365*2*Math.PI),rise=6.45-1.3*c,set=18.6+1.35*c;
+ const steps=[[rise-1,'night'],[rise-.3,'dusk'],[rise+.1,'dusk'],[rise+.9,'day'],[set-1.25,'day'],[set-.4,'dusk'],[set+.3,'dusk'],[set+1.1,'night']];
+ for(let i=1;i<steps.length;i++)if(h>=steps[i-1][0]&&h<steps[i][0])return [steps[i-1][1],steps[i][1],(h-steps[i-1][0])/(steps[i][0]-steps[i-1][0])];
+ return ['night','night',0]
+}
+function applySky(now=false){
+ const [a,b,u]=skyNow();Island.setSky(a,b,u,now===true);document.documentElement.dataset.sky=u<.5?a:b
+}
+function skyPicker(){
+ return '<section class="palette skyPalette"><b>섬의 시간</b><div class="choices">'+Object.entries(skies).map(([key,label])=>'<button type="button" class="swatch" data-sky-key="'+key+'" data-do="sky:'+key+'" aria-pressed="'+(key===(state.sky||'auto'))+'"><span></span>'+label+'</button>').join('')+'</div></section>'
+}
+function chooseSky(key){
+ if(!Object.hasOwn(skies,key))return;
+ state.sky=key;save();applySky();
+ for(const el of all('[data-sky-key]'))el.setAttribute('aria-pressed',String(el.dataset.skyKey===key))
+}
 function chooseBrand(key){
  if(!Object.hasOwn(brands,key))return;
  state.brand=key;applyBrand();save();
- for(const button of all('.swatch')){
+ for(const button of all('.swatch[data-brand]')){
   let on=button.dataset.brand===key;
   button.setAttribute('aria-pressed',String(on));
   button.firstElementChild.innerHTML=on?icon('Check',17):''
@@ -178,7 +198,7 @@ function point(key,value){
 }
 function init(){
  applyBrand();
- $('#shine').innerHTML=Array.from({length:54},(_,i)=>'<i style="left:'+((i*107.35)%100)+'%;top:'+((i*63.159)%100)+'%;--w:'+(7+i%5*3)+'px;--d:-'+(i%9*.52)+'s"></i>').join('');
+ applySky(true);setInterval(applySky,60000);
  Island.init($('#canvas'),$('#pins'),point);go('island')
 }
 document.addEventListener('click',e=>{let el=e.target.closest('[data-do]');if(el)dispatch(el.dataset.do);else if(e.target===$('#shade'))close()});
@@ -893,7 +913,8 @@ function dispatch(cmd){
  case 'openBox':return openBox();
  case 'notice':state.read=true;save();header();return sheet('알림','<div>'+(state.boxes?opt('Gift','열어볼 보물상자가 있어요','보물상자 '+state.boxes+'개','rewards'):'')+opt('CalendarDays','이번 주 나들이를 골라보세요','내가 쉬는 날에 맞는 활동 찾기','go:feed')+opt('MessageCircle','대화함','물수제비와 신청, 대화 확인하기','go:chat')+'</div>');
  case 'brandChoice':return chooseBrand(b);
- case 'settings':return sheet('내 설정',row(avatar(me,58),'<div><h3>'+esc(me.name)+'</h3><small>가상 회원 · 본인 인증과 싱글 서약 완료</small></div>')+brandPicker()+'<div>'+opt('Pencil','프로필 수정','소개와 취향, 일상 사진','editProfile')+opt('CalendarDays','쉬는 날 설정','앞으로 2주 동안의 나들이 추천','prefs')+opt('Sailboat','항해 설정',state.sail?'켜짐':'꺼짐',state.sail?'sailOff':'voyage')+opt('ShieldCheck','차단 관리',state.blocked.length+'명','blocked')+opt('CircleHelp','섬 조작 방법','','guide')+opt('RotateCcw','체험 초기화','이 브라우저의 체험 기록만 삭제','reset')+'</div><small>가상 인물로 진행하는 프로토타입이에요. 사진과 응답은 예시이며 이 기기에서만 저장해요.</small>');
+ case 'sky':return chooseSky(b);
+ case 'settings':return sheet('내 설정',row(avatar(me,58),'<div><h3>'+esc(me.name)+'</h3><small>가상 회원 · 본인 인증과 싱글 서약 완료</small></div>')+brandPicker()+skyPicker()+'<div>'+opt('Pencil','프로필 수정','소개와 취향, 일상 사진','editProfile')+opt('CalendarDays','쉬는 날 설정','앞으로 2주 동안의 나들이 추천','prefs')+opt('Sailboat','항해 설정',state.sail?'켜짐':'꺼짐',state.sail?'sailOff':'voyage')+opt('ShieldCheck','차단 관리',state.blocked.length+'명','blocked')+opt('CircleHelp','섬 조작 방법','','guide')+opt('RotateCcw','체험 초기화','이 브라우저의 체험 기록만 삭제','reset')+'</div><small>가상 인물로 진행하는 프로토타입이에요. 사진과 응답은 예시이며 이 기기에서만 저장해요.</small>');
  case 'reset':return sheet('처음부터 시작할까요?','<p>저장한 섬, 대화와 약속, 항해 상태가 모두 초기화돼요.</p>'+btn('체험 기록 초기화','resetYes','danger')+btn('취소','close','quiet'));
  case 'resetYes':try{localStorage.removeItem('mul.v4')}catch{}return location.reload();
  case 'voyage':return state.sail?go('sail'):askSail();
