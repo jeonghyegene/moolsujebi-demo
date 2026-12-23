@@ -193,7 +193,7 @@ function gull(x,y,z,s=1){
  ball('#ff9f04',0,.366,.265,.059,.042,.097)
  },s)
 }
-function boat(x,z,a,s){
+function boat(x,z,a,s,mode=3){
  group([x,0,z],a,()=>{
  ball('#a95a30',0,.18,0,1.01,.277,.48,20,.68);
  ball('#fff4da',0,.28,0,1.023,.216,.503,20,.68);
@@ -203,7 +203,7 @@ function boat(x,z,a,s){
  let co=rgb(i==1?white:'#ffaf32');
  grid(1,10,(u,v)=>vtx([i*(.069+u*(i==1?.87:.708)*(1-v)),.693+v*(i==1?1.468:1.218),sin(PI*u)*.205*(1-v)],[0,.27,1],co))}
  box(red,.193,2.302,0,.401,.216,.045)
- },s,3)
+ },s,mode)
 }
 function mail(){
  cyl(wood,0,0,0,.086,.895);box(red,0,.919,0,.551,.365,.526,.094);
@@ -306,7 +306,7 @@ function world(data,who,editing){
  for(let [x,z,r] of [[-5.223,1.817,.51],[-4.652,2.219,.293],[4.89,.816,.428],[4.563,1.347,.298],[4.726,-1.49,.409],[3.247,3.57,.315],[-2.95,3.644,.269]])rock(x,.324,z,r);
  for(let [x,z,r] of [[-6.747,1.02,.612],[-6.084,1.533,.385],[-7.008,1.931,.223],[5.926,2.536,.743],[6.769,2.354,.382],[6.427,3.225,.226],[5.289,-3.66,.453],[5.732,-3.37,.224],[-3.43,5.166,.296]])rock(x,-.087,z,r);
  gull(-6.684,.443,1,1.33);gull(5.923,.551,2.564,1.142);
- boat(-7.469,-1.394,.731,.926);
+ moored=part(()=>boat(-7.469,-1.394,.731,.926));
  for(let [x,z] of [[-1.679,3.861],[3.79,2.984],[-4.001,2.801],[5.268,-.291]])star(x,z,.255);
  style.items.forEach(deco);
  group([0,0,0],0,()=>stone(person.color,person.hat),1.08,1)
@@ -424,17 +424,73 @@ function setup(canvas){
  g.drawBuffers([g.NONE]);g.readBuffer(g.NONE);g.bindFramebuffer(g.FRAMEBUFFER,null);
 }
 function upload(){
- len=I.length;mat=4;box(white,0,-.051,0,84,.1,84,0);mat=0;base=I.length;game=null;
- if(g){g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint32Array(I),g.STATIC_DRAW)}
+ len=I.length;mat=4;box(white,0,-.051,0,84,.1,84,0);mat=0;base=I.length;solid=V.length;game=trip=null;
+ if(g)sendMesh();
  dirty=true
 }
-let base=0,game=null;
+let base=0,solid=0,moored=[0,0],game=null,trip=null;
+function sendMesh(){g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint32Array(I),g.STATIC_DRAW)}
+// Drop the props of an earlier scene and keep only the island.
+function clearProps(){V.length=solid;I.length=base;game=trip=null}
+
+// Sailing: the boat calls at the pier, my pebble hops aboard, and it steps off at the next island.
+const BERTH=[-1.5,0,7.95],PIER=[2.2,.45,5.75],SEAT=[-.9,.8,.38];
+function startTrip(p,phase,home,fn){
+ if(!g)return false;
+ clearProps();if(phase!=='stay')controls('reset');
+ mat=0;
+ const parts={boat:part(()=>boat(0,0,0,1.95,1)),me:part(()=>group([0,0,0],0,()=>stone(p.color,p.hat),.98,1))};
+ mat=0;sendMesh();
+ trip={parts,phase,home,fn,start:performance.now(),rips:[],wake:0,boat:BERTH.slice(),me:PIER.slice(),face:2.72,yaw:-.28};
+ dirty=changed=true;return true
+}
+function settle(){if(trip){trip.phase='stay';trip.boat=BERTH.slice();trip.me=PIER.slice();trip.face=2.72;dirty=changed=true}}
+function stepTrip(ts,mob){
+ const s=trip;
+ // Wide screens step back a little so the boat stays clear of the buttons.
+ if(!mob){const u=s.phase==='leave'&&s.home?clamp((ts-s.start)/800,0,1):1,back=u*u*(3-2*u);k*=1-.13*back;cy-=H*.055*back;changed=changed||u<1}
+ if(s.phase==='stay')return;
+ let t=(ts-s.start)/1000;const at=(a,b)=>clamp((t-a)/(b-a),0,1),soft=u=>u*u*(3-2*u),path=(ps,u)=>{const n=ps.length-1,i=min(n-1,Math.floor(u*n)),f=u*n-i;return ps[i].map((x,j)=>mix(x,ps[i+1][j],f))};
+ const seat=()=>add(s.boat,SEAT),leap=(a,b,u,h)=>{const p=a.map((x,i)=>mix(x,b[i],u));p[1]+=h*4*u*(1-u);return p};
+ let moving=false;
+ if(s.phase==='leave'){
+  if(!s.home)t+=1;
+  const call=soft(at(0,1.15)),q=1-call;
+  s.boat=s.home?[-7.47*q*q+2*q*call*-6.6+call*call*BERTH[0],0,-1.39*q*q+2*q*call*10.2+call*call*BERTH[2]]:BERTH.slice();
+  const walk=at(.05,1.05);s.me=path([HOST,[.32,.6,1.95],[.75,.6,2.6],[1.2,.45,3.6],[1.7,.45,4.7],PIER],s.home?walk:1);s.me[1]+=.34*abs(sin(walk*PI*5));
+  s.face=s.home?.75:mix(2.72,.4,at(1,1.15));
+  const hop=at(1.2,1.62);if(hop>0){s.me=leap(PIER,seat(),hop,.85);s.face=.4}
+  const go=at(1.8,3.05);
+  if(go>0){s.boat=[BERTH[0]+10.8*go*go,0,BERTH[2]+2.9*go*go];s.me=seat()}
+  else if(hop===1)s.me=seat();
+  moving=s.home&&t<1.1||go>0;
+  const pan=soft(at(1.75,3.05));k*=1+.1*pan;cx-=k*3.5*pan;cy-=k*(.5+1.1*pan);
+  if(t>2.62&&!s.faded){s.faded=true;s.fn('fade')}
+  if(t>3.05&&!s.done){s.done=true;s.fn('done')}
+ }else{
+  const come=1-pow(1-at(0,1.7),2.4);
+  s.boat=[mix(-9.8,BERTH[0],come),0,mix(12.4,BERTH[2],come)];s.me=seat();s.face=.4;moving=t<1.5;
+  const hop=at(1.72,2.18);if(hop>0){s.me=leap(seat(),PIER,hop,.95);s.face=mix(.4,2.72,hop)}
+  const near=soft(at(0,1.9));k*=mix(.9,1,near);cy-=k*.7*(1-near);cx+=k*1.3*(1-near);
+  if(t>2.35&&!s.done){s.done=true;s.fn('done');return}
+ }
+ if(trip!==s)return;
+ if(moving&&ts-s.wake>150){s.wake=ts;s.rips.unshift({p:[s.boat[0]-1.4,0,s.boat[2]+.1],t:ts,power:.55});s.rips.length=min(8,s.rips.length)}
+ dirty=changed=true
+}
+function drawTrip(u,ts){
+ const s=trip,sway=.05*sin(ts*.0021),put=(name,p,a)=>{g.uniform4f(u('actor'),...p,a);g.drawElements(g.TRIANGLES,s.parts[name][1],g.UNSIGNED_INT,s.parts[name][0]*4)};
+ put('boat',[s.boat[0],s.boat[1]+sway,s.boat[2]],s.yaw);
+ const aboard=hypot(s.me[0]-s.boat[0]-SEAT[0],s.me[2]-s.boat[2]-SEAT[2])<.05;
+ if(!(s.phase==='leave'&&s.home))put('me',[s.me[0],s.me[1]+(aboard?sway:0),s.me[2]],s.face)
+}
 // The skipping scene: an islet with my pebble, a flat stone and splash drops share the island's mesh and shader.
 const ISLET=[-2.4,.36,12.4],HAND=[-1.02,.98,12.75],SHORE=[-.78,0,5.62],HOST=[0,.598,1.322];
 function part(f){const from=I.length;f();return [from,I.length-from]}
 function startThrow(p,fn,back=false){
  if(!g)return false;
- controls('reset');hero=HOST.slice();target=hero.slice();arrival=greeting=null;
+ clearProps();
+ controls('reset');hero=HOST.slice();target=hero.slice();greeting=null;
  const [x,,z]=ISLET,parts={};
  mat=0;seed=431;
  parts.land=part(()=>{
@@ -457,8 +513,7 @@ function startThrow(p,fn,back=false){
   ball(red,0,.233,.06,.1,.045,.12,10)
  },1,1));
  parts.drop=part(()=>group([0,0,0],0,()=>ball('#effdff',0,0,0,.085,.085,.085,6),1,1));
- mat=0;
- g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint32Array(I),g.STATIC_DRAW);
+ mat=0;sendMesh();
  game={parts,fn,back,charge:0,drops:[],rips:[],cam:null,stone:[...HAND],spin:0,flight:null,turn:0,hop:-1e4,shot:'aim',sunk:false};
  dirty=changed=true;return true
 }
@@ -552,7 +607,7 @@ function drawThrow(u,ts){
  if(!s.sunk||s.stone[1]>-.6)part('stone',s.stone,s.spin);
  for(const d of s.drops){const t=(ts-d.t)/1000,p=[d.p[0]+d.v[0]*t,d.p[1]+.05+d.v[1]*t-4.4*t*t,d.p[2]+d.v[2]*t];if(p[1]>-.08)part('drop',p,0)}
 }
-let arrival=null,greeting=null;
+let greeting=null;
 let yaw=0,el=.617,zoom=1,dx=0,dy=0,W,H,k,cx,cy,basisNow,hero=[0,.598,1.322],target=hero.slice(),jump=0,visible=false,was=0,changed=true;
 function size(){
  W=can.clientWidth;H=can.clientHeight;if(!W||!H)return;
@@ -565,7 +620,7 @@ function inverse(x,y,h){
 function draw(ts){
  requestAnimationFrame(draw);if(!visible||!W||!H||document.hidden)return;
  let t=ts*.001,dt=min(.09,t-was),dist=hypot(hero[0]-target[0],hero[2]-target[2]);
- if(arrival!==null||game)changed=true;
+ if(game||trip&&trip.phase!=='stay')changed=true;
  // Three shrinking hops, a short rest, then again.
  let hop=0;
  if(greeting!==null){
@@ -579,29 +634,29 @@ function draw(ts){
  let mob=W<781,editor=!!edit,th=editor?(mob?168:149):0;
  k=min(W/(mob?13.64:17.88),(H-th)/(mob?11:10.94))*zoom;
  basisNow=basis(yaw,el);cx=W*.5+dx;cy=(H-th)*(mob?.555:.533)+k*.24+dy;
- if(arrival!==null){
-   const travel=clamp((ts-arrival)/1600,0,1);
-   const approach=clamp((travel-.18)/.82,0,1);
-   const drift=pow(1-approach,2)*(1+2*approach);
-   k*=1-.32*drift;
-   cx+=W*1.04*drift;cy-=H*.06*sin(PI*travel);
-   if(travel===1)arrival=null
- }
  if(game){stepThrow(ts,dt,mob)}
+ if(trip)stepTrip(ts,mob);
  if(dist>.004){let m=min(1,dt*4.41/dist);hero[0]=mix(hero[0],target[0],m);hero[2]=mix(hero[2],target[2],m);dirty=true}
  hero[1]=height(hero[0],hero[2])+.233*abs(sin(13*t))*min(1,dist*2)+.4*sin(PI*clamp((ts-jump)/490,0,1))+hop;
+ if(trip?.phase==='leave'&&trip.home)hero=target=trip.me.slice();
  if(g){
  let view=matrix(basisNow,2*k/W,2*k/H,cx*2/W-1,1-cy*2/H);
  function render(p,m,n){
  let u=l=>g.getUniformLocation(p,l);
  g.useProgram(p);g.uniformMatrix4fv(u('view'),false,m);g.uniformMatrix4fv(u('light'),false,lm);
- g.uniform4f(u('actor'),...hero,yaw+.13+(game?.away||0)*PI);g.uniform1f(u('mood'),game?.mood||0);g.uniform1f(u('squash'),0);g.uniform1f(u('time'),t);g.uniform3fv(u('sun'),lightCam[2]);g.uniform3fv(u('cam'),basisNow[2]);g.clear(g.DEPTH_BUFFER_BIT|g.COLOR_BUFFER_BIT);g.uniform3f(u('islet'),ISLET[0],ISLET[2],game?1:0);
+ g.uniform4f(u('actor'),...hero,trip?.phase==='leave'&&trip.home?trip.face:yaw+.13+(game?.away||0)*PI);g.uniform1f(u('mood'),game?.mood||0);g.uniform1f(u('squash'),0);g.uniform1f(u('time'),t);g.uniform3fv(u('sun'),lightCam[2]);g.uniform3fv(u('cam'),basisNow[2]);g.clear(g.DEPTH_BUFFER_BIT|g.COLOR_BUFFER_BIT);g.uniform3f(u('islet'),game?ISLET[0]:90,game?ISLET[2]:90,game||trip?.rips.length?1:0);
+ if(!game)g.uniform3f(u('drop'),0,0,0);
  if(game){
   g.uniform3f(u('drop'),game.stone[0],game.stone[2],game.stone[1]>0?clamp(1.15-game.stone[1]*.4,.25,1):0);
-  g.uniform4fv(u('rip'),new Float32Array(Array.from({length:8},(_,i)=>{const r=game.rips[i];return r?[r.p[0],r.p[2],max(0,ts-r.t)/1000,r.power]:[0,0,0,0]}).flat()))
  }
- g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,0);
- if(game)drawThrow(u,ts)
+ const rips=(game||trip)?.rips;
+ if(rips)g.uniform4fv(u('rip'),new Float32Array(Array.from({length:8},(_,i)=>{const r=rips[i];return r?[r.p[0],r.p[2],max(0,ts-r.t)/1000,r.power]:[0,0,0,0]}).flat()));
+ // My moored boat is the one that sails, so leave it out of the scenery then.
+ const skip=trip?.phase==='leave'&&trip.home?moored:[n,0];
+ g.drawElements(g.TRIANGLES,skip[0],g.UNSIGNED_INT,0);
+ if(skip[1])g.drawElements(g.TRIANGLES,n-skip[0]-skip[1],g.UNSIGNED_INT,(skip[0]+skip[1])*4);
+ if(game)drawThrow(u,ts);
+ if(trip)drawTrip(u,ts)
  }
  if(dirty){g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,2048,2048);render(depth,lm,len);g.bindFramebuffer(g.FRAMEBUFFER,null);dirty=false}
  g.viewport(0,0,can.width,can.height);render(main,view,base)
@@ -713,12 +768,12 @@ function init(canvas,holder,fn){
  requestAnimationFrame(draw)
 }
 function show(style,person,ed,reset){
- visible=true;arrival=greeting=null;if(reset){controls('reset');hero=[0,.598,1.322];target=hero.slice()}
+ visible=true;greeting=null;if(reset){controls('reset');hero=[0,.598,1.322];target=hero.slice()}
  world(style,person,ed);upload();
  markers.innerHTML=ed?'':Object.entries({...spots,me:{type:''}}).map(([key,s])=>'<button class="pin '+key+'" aria-label="'+pinNames[key]+'" title="'+pinNames[key]+'" data-pin="'+key+'">'+(s.type?icon(s.type,21):'')+'</button>').join('');
  markers.onclick=e=>{let el=e.target.closest('[data-pin]');if(el){jump=performance.now();changed=true;action(el.dataset.pin)}};
  size()
 }
 function endThrow(){if(!game)return;game=null;controls('reset');hero=HOST.slice();target=hero.slice()}
-return {init,show,controls,turnPortrait,startThrow,launch,decline,endThrow,charge(v){if(game)game.charge=v},aim(){if(game){game.flight=null;game.sunk=false;game.shot='aim'}},at(p){return project(p)},arrive(){arrival=performance.now();changed=true},greet(on){greeting=on?performance.now():null;changed=true},hide(){arrival=greeting=game=null;visible=false}}
+return {init,show,controls,turnPortrait,startThrow,launch,decline,endThrow,charge(v){if(game)game.charge=v},aim(){if(game){game.flight=null;game.sunk=false;game.shot='aim'}},at(p){return project(p)},startTrip,settle,greet(on){greeting=on?performance.now():null;changed=true},hide(){greeting=game=trip=null;visible=false}}
 })();
