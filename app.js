@@ -267,7 +267,28 @@ function endGreet(){
 }
 
 // Throwing: hold to charge, release in the bright band, then wait for the other side to throw back.
-let toss=null;
+let toss=null,audio=null;
+// Water sounds are synthesized, so there are no files to load. Phones allow them only after a tap.
+function wakeSound(){
+ try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')audio.resume?.()?.catch?.(()=>{})}catch{}
+}
+function tone(from,to,at,time,level){
+ const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+at;
+ o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+time);
+ v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(level,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+time);
+ o.connect(v).connect(audio.destination);o.start(t);o.stop(t+time+.02)
+}
+function spray(time,level,pitch){
+ const n=Math.ceil(audio.sampleRate*time),b=audio.createBuffer(1,n,audio.sampleRate),d=b.getChannelData(0);
+ for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;
+ const s=audio.createBufferSource(),f=audio.createBiquadFilter(),v=audio.createGain();
+ s.buffer=b;f.type='bandpass';f.frequency.value=pitch;f.Q.value=.8;v.gain.value=level;s.connect(f).connect(v).connect(audio.destination);s.start()
+}
+function waterSound(kind,n=1){
+ if(!audio||audio.state!=='running')return;
+ if(kind==='skip'){tone(430+n*38,760+n*55,0,.1,.16);spray(.09,.09,2600)}
+ else{tone(330,95,0,.17,.4);tone(170,560,.12,.13,.26);tone(240,690,.29,.08,.1);spray(.4,.24,1100)}
+}
 const throwTrip=()=>from==='official'?selection:null;
 function thrownTo(id,trip=throwTrip()){return state.throws.find(t=>t.pid===id&&t.trip===(trip?.id??null))}
 function throwStone(){
@@ -287,6 +308,7 @@ function throwStone(){
  ready()
 }
 function openToss(back=false){
+ wakeSound();
  if(reduceMotion()||!Island.startThrow(me,tossEvent,back))return false;
  toss={mode:'aim',misses:0,power:0,skips:0};$('#sea').classList.add('throwing');$('#hud').innerHTML='';return true
 }
@@ -315,6 +337,7 @@ function charge(){
 function resetButton(){$('.throwBtn').classList.remove('held');$('.throwBtn span').textContent='꾹 눌러 힘 모으기'}
 function calm(){if(toss?.mode==='charge'){resetButton();ready()}}
 function release(){
+ wakeSound();
  if(toss?.mode!=='charge')return;
  const p=toss.power,[a,b]=band(),off=Math.abs(p-(a+b)/2)/((b-a)/2);
  resetButton();if(p<.06)return ready();
@@ -330,9 +353,10 @@ function pop(cl,html,p,dx=0){
 }
 function tossEvent(kind,n,p){
  if(!toss)return;
- if(kind==='plop'){$('.throwTitle').textContent='돌이 바다에 가라앉았어요';return}
- if(kind==='skip'){if(!toss.back)pop('skipPop',n+'',[p[0],.55,p[2]]);navigator.vibrate?.(8);return}
+ if(kind==='plop'){waterSound('plop');$('.throwTitle').textContent='돌이 바다에 가라앉았어요';return}
+ if(kind==='skip'){waterSound('skip',n);if(!toss.back)pop('skipPop',n+'',[p[0],.55,p[2]]);navigator.vibrate?.(8);return}
  if(kind==='sink'){
+  waterSound('plop');
   toss.misses++;$('.throwTitle').textContent=toss.weak?'퐁당! 조금 더 힘을 모아 보세요':'퐁당! 힘이 조금 셌어요';
   toss.timer=setTimeout(()=>toss&&ready(),1150);return
  }
