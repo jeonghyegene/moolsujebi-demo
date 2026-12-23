@@ -124,3 +124,35 @@ nav button.on svg,nav button:hover svg{color:var(--brand)}
 
 :root[data-brand="mint"] :is(.primary,.filter.on.solid){font-weight:750;text-shadow:0 1px 2px #00563e50}
 :root[data-brand="mint"] .bubble.self{background:var(--ink)}
+
+/* Application status, saved dates and the receipt share the selected brand. */
+.appliedStatus{display:inline-flex;gap:5px;align-items:center;font-size:13px;font-weight:750;color:var(--ink);background:var(--tint);padding:6px 10px;border-radius:20px}
+.receipt{padding:4px 0 2px}
+.receipt h2{margin:11px 0 5px;font-size:23px;letter-spacing:-.055em}
+.receipt p{margin:auto;max-width:290px;text-wrap:balance}
+.skipMark{position:relative;width:94px;height:76px;margin:auto}
+.skipMark>svg:first-child{width:81px;height:81px;margin:auto;animation:skipUp .47s ease-out both}
+.skipMark>svg:last-child{position:absolute;top:4px;left:-4px;color:var(--brand);animation:stamp .38s .2s ease-out both}
+.skipMark>span{position:absolute;display:grid;place-items:center;right:1px;bottom:1px;width:34px;height:34px;color:white;background:var(--brand);border:3px solid white;border-radius:50%;animation:stamp .35s .21s ease-out both}
+.skipMark span svg{stroke-width:3}
+@keyframes skipUp{from{transform:translateY(9px);opacity:0}60%{transform:translateY(-5px)}to{transform:none;opacity:1}}
+@keyframes stamp{from{opacity:0;transform:scale(.58)}65%{transform:scale(1.1)}to{opacity:1;transform:none}}
+.applicationTicket{border:1px solid var(--border);padding:15px;border-radius:20px}
+.applicationTicket .thumb{width:57px;height:57px;border-radius:12px}
+.applicationTicket h3{font-size:16px;line-height:1.42;margin-bottom:3px}
+.applicationTicket .row{border-bottom:1px dashed #d7e1e7;margin-bottom:14px;padding-bottom:14px}
+.chosenDays{display:grid;gap:10px;font-size:14px}
+.chosenDays b{display:flex;gap:6px;align-items:center}
+.chosenDays svg{color:var(--brand)}
+.chosenDays .chip{font-size:13px;white-space:nowrap;padding:7px 11px}
+.sheetActions:has(.manageDates){gap:6px;padding-bottom:calc(9px + var(--safe))}
+.manageDates{display:flex;align-items:center;justify-content:center;gap:4px}
+.manageDates i{height:13px;width:1px;background:#dce3e9}
+.sheetActions .manageLink{padding:0 15px;min-height:42px;font-size:14px;font-weight:600;gap:6px;color:#546679;border-radius:12px}
+.manageLink svg{width:16px;height:16px}
+.manageLink:hover{background:#f6f8fb;color:#1d3048}
+.manageLink:last-child:hover{color:#b13438}
+#shade.compact .sheetActions:has(.manageDates){display:flex;flex-direction:column;gap:2px}
+#shade.compact .sheetActions .manageLink{min-height:34px}
+@media(max-width:359px){.sheetActions .manageLink{padding-inline:9px}.applicationTicket{padding:12px}.applicationTicket .thumb{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){.skipMark>*{animation:none}}
