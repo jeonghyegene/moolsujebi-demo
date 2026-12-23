@@ -217,4 +217,3 @@ nav button.on svg{color:var(--brand)}@media(hover:hover){nav button:hover svg{co
 .rainy{display:flex;flex-direction:column;align-items:center;padding-top:2px}.rainy svg:first-child{width:112px;margin-bottom:-13px;position:relative;z-index:1}
 .rainDrops path{animation:rainDrop .9s linear infinite}.rainDrops path:nth-child(2){animation-delay:-.35s}.rainDrops path:nth-child(3){animation-delay:-.62s}
 @keyframes rainDrop{from{transform:translateY(-7px);opacity:0}35%{opacity:1}to{transform:translateY(7px);opacity:0}}
-.skipPop.plop{-webkit-text-stroke-color:#3d4a7a;font-size:29px;animation-duration:1.05s}

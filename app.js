@@ -330,7 +330,7 @@ function pop(cl,html,p,dx=0){
 }
 function tossEvent(kind,n,p){
  if(!toss)return;
- if(kind==='plop'){$('.throwTitle').textContent='돌이 바다에 가라앉았어요';pop('skipPop plop','퐁당',[p[0],.9,p[2]]);return}
+ if(kind==='plop'){$('.throwTitle').textContent='돌이 바다에 가라앉았어요';return}
  if(kind==='skip'){if(!toss.back)pop('skipPop',n+'',[p[0],.55,p[2]]);navigator.vibrate?.(8);return}
  if(kind==='sink'){
   toss.misses++;$('.throwTitle').textContent=toss.weak?'퐁당! 조금 더 힘을 모아 보세요':'퐁당! 힘이 조금 셌어요';
