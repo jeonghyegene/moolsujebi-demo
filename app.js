@@ -97,7 +97,21 @@ function sheet(title,html,back=null){
  fitSheet();runReveals()
 }
 
-function close(){backFn=null;$('#shade').hidden=true;$('#app').inert=false;$('#sheet').innerHTML=''}
+// A larger photo over the open sheet. Closing it returns to the same place.
+let zoomFrom=null;
+function zoomPhoto(id){
+ const p=users[id];if(!p)return;
+ zoomFrom=document.activeElement;
+ const el=document.createElement('div');el.id='zoom';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',p.name+'님 사진');
+ el.innerHTML='<div class="zoomCard">'+photo(p.pic,'zoomPhoto')+'<b>'+p.name+' · '+p.age+'세</b></div>'+ib('X','zoomClose','닫기','round');
+ el.onclick=e=>{if(!e.target.closest('.zoomCard')&&!e.target.closest('[data-do]'))unzoom()};
+ document.body.append(el);$('#shade').inert=true;$('#zoom button').focus({preventScroll:true})
+}
+function unzoom(){
+ const el=$('#zoom');if(!el)return false;
+ el.remove();$('#shade').inert=false;zoomFrom?.focus?.({preventScroll:true});zoomFrom=null;return true
+}
+function close(){unzoom();backFn=null;$('#shade').hidden=true;$('#app').inert=false;$('#sheet').innerHTML=''}
 function header(){
  $('#head').innerHTML=btn(logo+'물수제비','go:island','brand')+'<div class="row head-actions">'+btn('<span style="width:23px">'+art.coin+'</span>'+state.coins,'rewards','coin')+ib('Bell','notice','알림','icon '+(state.read?'':'dot'))+btn(avatar(me,39),'settings','icon','', '내 설정')+'</div>';
  $('#nav').innerHTML=[['feed','Compass','나들이'],['sail','Sailboat','항해'],['chat','MessageCircle','대화'],['island','TreePalm','나의 섬']].map(([id,i,t])=>btn(icon(i,23)+t,'go:'+id,tab===id?'on':'')).join('')
@@ -143,7 +157,7 @@ function init(){
 document.addEventListener('click',e=>{let el=e.target.closest('[data-do]');if(el)dispatch(el.dataset.do);else if(e.target===$('#shade'))close()});
 // iOS Safari applies :active only when a touch listener exists.
 document.addEventListener('touchstart',()=>{},{passive:true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#shade').hidden)close();else if(editor)quitEdit('island');else{wide=false;hud()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(unzoom())return;if(!$('#shade').hidden)close();else if(editor)quitEdit('island');else{wide=false;hud()}}});
 
 const goods={flowers:['꽃밭','Flower2'],tree:['벚나무','TreeDeciduous'],bench:['벤치','Armchair'],art:['이젤','Palette'],coffee:['티 테이블','Coffee'],pine:['소나무','Trees'],parasol:['파라솔','Umbrella'],music:['턴테이블','Music2'],picnic:['피크닉','ShoppingBag'],mail:['우편함','Mail'],light:['정원등','LampDesk']};
 let historyEd=[],stoneDraft,photoDraft,lastPerson=0;
@@ -398,7 +412,10 @@ function empty(txt,t,c){return '<div class="empty stack">'+icon('Waves',38)+'<p>
 function detail(o){
  if(!o)return;selection=o;let host=users[o.host],applied=state.joined[o.id],old=state.chats.find(c=>c.trip?.id===o.id&&!c.left);
  let body=photo(o.pic,'heroPic')+'<h2>'+esc(o.title)+'</h2><p class="muted">'+esc(o.desc)+'</p><div class="surface stack">'+[['MapPin',esc(o.area)],['CalendarDays',tripTime(o)],['Clock',o.duration+' · '+(o.team?'2:2':'1:1')+' · '+esc(o.cost)]].map(([i,t])=>'<div class="cardline' + (i==='MapPin'?' place':'') + '">'+icon(i,19)+t+'</div>').join('')+'</div>';
- if(!o.official&&!o.mine)body+=btn(avatar(host,50)+'<div class="grow"><b>'+host.name+' · '+host.age+'세</b><small>'+host.bio+'</small></div><em>섬 둘러보기</em>','member:'+host.id,'wide option');
+ // After a one-to-one application the host has already turned around, so show the face.
+ const met=!o.official&&!o.mine&&!o.team&&(applied||old)&&!state.withdraw.includes(o.id);
+ if(met)body=body.replace('<div class="surface stack">','<div class="row hostRow">'+btn(photo(host.pic,'faceThumb')+'<span class="zoomMark">'+icon('Maximize',13)+'</span>','zoom:'+host.id,'faceButton','',host.name+'님 사진 크게 보기')+'<div class="grow"><b>'+host.name+' · '+host.age+'세</b><small>'+host.bio+'</small></div>'+btn('섬 둘러보기','member:'+host.id,'hostVisit')+'</div>'+'<div class="surface stack">');
+ else if(!o.official&&!o.mine)body+=btn(avatar(host,50)+'<div class="grow"><b>'+host.name+' · '+host.age+'세</b><small>'+host.bio+'</small></div><em>섬 둘러보기</em>','member:'+host.id,'wide option');
  if(o.official&&applied&&!old&&!state.withdraw.includes(o.id)){
   body+='<div class="spread"><span class="appliedStatus">'+icon('CircleCheck',16)+officialStatus(o)+'</span><small>나만 볼 수 있어요</small></div>'+selectedDates(o);
   if(!matchedPeople(o).length&&applied.days.length)body+='<small>아직 날짜가 겹치는 돌멩이가 없어요. 다른 날을 추가해 보세요.</small>'
@@ -407,7 +424,8 @@ function detail(o){
  else if(state.withdraw.includes(o.id))body+='<p class="hintbox">조용히 빠진 나들이에는 다시 신청할 수 없어요.</p>';
  else if(old)body+=btn('이어서 대화하기','room:'+old.id);
  else if(o.official)body+=applied?manageApplication('detail'):btn('나도 가고 싶어요','dates','primary','Heart');
- else body+=btn(applied?'신청 상태 보기':o.team?'친구와 같이 갈래요':'같이 갈래요',applied?'applied':'apply','primary','Heart');
+ else if(applied)body+='<div class="hintbox">'+(o.team?'신청을 보냈어요. 두 팀이 모두 동의하면 네 사람의 얼굴이 함께 보여요.':'신청을 보냈어요. '+host.name+'님이 신청을 열어보면 내 얼굴도 보여요.')+'</div>'+btn(o.team?'두 팀 동의 체험하기':'상대가 신청을 열어보면','accept')+btn('조용히 빠지기','withdraw','quiet');
+ else body+=btn(o.team?'친구와 같이 갈래요':'같이 갈래요','apply','primary','Heart');
  sheet(kind(o),body)
 }
 function newTrip(){
@@ -686,6 +704,8 @@ function dispatch(cmd){
  if(editor&&!['saveEd','discard','quit','turn','remove','undo','roof','roofSet','item','cam','close','back','go'].includes(a))return toast('꾸미기를 먼저 저장해 주세요.');
  switch(a){
  case 'close':return close();
+ case 'zoom':return zoomPhoto(id);
+ case 'zoomClose':return unzoom();
  case 'back':return backFn?.();
  case 'go':return go(b);
  case 'cam':return Island.controls(b);
