@@ -141,6 +141,8 @@ function init(){
  Island.init($('#canvas'),$('#pins'),point);go('island')
 }
 document.addEventListener('click',e=>{let el=e.target.closest('[data-do]');if(el)dispatch(el.dataset.do);else if(e.target===$('#shade'))close()});
+// iOS Safari applies :active only when a touch listener exists.
+document.addEventListener('touchstart',()=>{},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#shade').hidden)close();else if(editor)quitEdit('island');else{wide=false;hud()}}});
 
 const goods={flowers:['꽃밭','Flower2'],tree:['벚나무','TreeDeciduous'],bench:['벤치','Armchair'],art:['이젤','Palette'],coffee:['티 테이블','Coffee'],pine:['소나무','Trees'],parasol:['파라솔','Umbrella'],music:['턴테이블','Music2'],picnic:['피크닉','ShoppingBag'],mail:['우편함','Mail'],light:['정원등','LampDesk']};

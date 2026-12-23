@@ -150,9 +150,10 @@ nav button.on svg,nav button:hover svg{color:var(--brand)}
 .manageDates i{height:13px;width:1px;background:#dce3e9}
 .sheetActions .manageLink{padding:0 15px;min-height:42px;font-size:14px;font-weight:600;gap:6px;color:#546679;border-radius:12px}
 .manageLink svg{width:16px;height:16px}
-.sheetActions .manageLink,.sheetActions .manageLink:is(:hover,:active,:focus){background:none}
-.manageLink:hover{color:#1d3048}
-.manageLink:last-child:hover{color:#b13438}
+/* Touch browsers keep :hover after a tap, so only a real pointer gets it. */
+@media(hover:hover){.sheetActions .manageLink:hover{background:#f6f8fb;color:#1d3048}.sheetActions .manageLink:last-child:hover{color:#b13438}}
+@media(hover:none){.manageLink:hover{filter:none}}
+.sheetActions .manageLink:active{background:#f0f3f7;color:#1d3048}.sheetActions .manageLink:last-child:active{color:#b13438}
 #shade.compact .sheetActions:has(.manageDates){display:flex;flex-direction:column;gap:2px}
 #shade.compact .sheetActions .manageLink{min-height:34px}
 @media(max-width:359px){.sheetActions .manageLink{padding-inline:9px}.applicationTicket{padding:12px}.applicationTicket .thumb{width:46px;height:46px}}
