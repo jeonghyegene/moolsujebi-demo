@@ -22,8 +22,8 @@ input,select,textarea{width:100%;min-width:0;border-radius:13px;border:1px solid
 
 /* Brand palette shared across all UI surfaces. */
 :root,[data-brand]{--fill:var(--brand);--on-fill:white;--hover:var(--ink);--logo:var(--brand)}
-:root,[data-brand="coral"]{--brand:#d43f46;--ink:#c63340;--tint:#fff0ed;--brand-shadow:#aa373a47}
-[data-brand="mint"]{--brand:#009d75;--logo:#00ae80;--ink:#007b59;--tint:#e5f7ef;--fill:#00b486;--on-fill:#002e21;--hover:#00a97d;--brand-shadow:#00644838}
+[data-brand="coral"]{--brand:#d43f46;--ink:#c63340;--tint:#fff0ed;--brand-shadow:#aa373a47}
+:root:not([data-brand]),[data-brand="mint"]{--brand:#009d75;--logo:#00ae80;--ink:#007b59;--tint:#e5f7ef;--fill:#00b486;--hover:#009b72;--brand-shadow:#00644838}
 [data-brand="lavender"]{--brand:#7a53c6;--ink:#6641b2;--tint:#f3edff;--brand-shadow:#6236ac47}
 [data-brand="blue"]{--brand:#1372e6;--ink:#1067d5;--tint:#e9f4ff;--brand-shadow:#0964bf50}
 .brand,.brandSample{color:var(--logo)}
@@ -121,3 +121,6 @@ nav button.on svg,nav button:hover svg{color:var(--brand)}
 #shade.compact .sheetActions button{font-size:14px;padding:7px;min-height:43px}
 #shade.compact .sheetActions button:has(~button) svg{display:none}
 #shade:not([hidden])+#toast{bottom:auto;top:calc(var(--offset,0px) + 12px);max-width:calc(100% - 40px)}
+
+:root[data-brand="mint"] :is(.primary,.filter.on.solid){font-weight:750;text-shadow:0 1px 2px #00563e50}
+:root[data-brand="mint"] .bubble.self{background:var(--ink)}

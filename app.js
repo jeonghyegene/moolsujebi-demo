@@ -37,9 +37,9 @@ opt=(sym,label,desc,cmd)=>btn('<span class="square">'+icon(sym)+'</span><span cl
 toggle=(t,cmd,on)=>btn(t,cmd,'filter '+(on?'on':'')),
 photo=(n,cl='')=>'<div role="img" aria-label="'+(n>5?'가상 프로필 사진':'나들이 사진')+'" class="photo '+cl+'" style="background-image:url('+(n>8?'people':'days')+'.webp);background-size:'+(n>8?202:303)+'%;background-position:'+(n>8?(n-9)%2*100:n%3*50)+'% '+(n>8?Math.floor((n-9)/2)*100:Math.floor(n/3)*50)+'%"></div>';
 function toast(t){let el=$('#toast');el.textContent=t;el.className='show';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.className='',2600)}
-const brands={coral:'코랄',mint:'민트',lavender:'라벤더',blue:'블루'};
+const brands={mint:'민트',coral:'코랄',lavender:'라벤더',blue:'블루'};
 function applyBrand(){
- document.documentElement.dataset.brand=Object.hasOwn(brands,state.brand)?state.brand:'coral'
+ document.documentElement.dataset.brand=Object.hasOwn(brands,state.brand)?state.brand:'mint'
 }
 function brandPicker(){
  const active=document.documentElement.dataset.brand;
