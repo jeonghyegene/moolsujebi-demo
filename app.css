@@ -213,3 +213,6 @@ nav button.on svg{color:var(--brand)}@media(hover:hover){nav button:hover svg{co
 #zoom .round{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px;color:#1d3048}
 @keyframes zoomFade{from{opacity:0}}
 @keyframes zoomIn{from{transform:scale(.86);opacity:.3}}
+.option .replied{color:var(--ink);font-weight:700}
+.homeStone{display:flex;align-items:flex-end;justify-content:center;gap:4px;padding-top:6px}.homeStone>svg{width:150px;animation:stoneFloat 2.6s ease-in-out infinite}
+@keyframes stoneFloat{50%{transform:translateY(-4px) rotate(1.5deg)}}

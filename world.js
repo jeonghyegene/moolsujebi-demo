@@ -457,28 +457,31 @@ function hops(a,b,n){
  const step=Array.from({length:n-1},(_,i)=>pow(.87,i)),sum=step.reduce((x,y)=>x+y,0)||1;let s=0;
  return [a,...step.map(v=>{s+=v/sum;return a.map((x,i)=>mix(x,b[i],s))})]
 }
-function launch({skips,reach=1,back=false,land=true}){
+function launch({skips=1,reach=1,back=false,land=true,drift=false,speed=1}){
  if(!game)return;
  const me=[ISLET[0]+.95,.37,ISLET[2]-.25],host=[-.82,.61,1.95];
  const near=[-1.72,0,10.2],bay=[ISLET[0]+.62,0,ISLET[2]-1.72];
  const from=back?[-.82,.61,1.95]:game.stone.slice(),end=near.map((x,i)=>mix(x,SHORE[i],reach));
  const pts=back?hops([-.84,0,6.1],bay,skips):hops(near,end,skips);
  const legs=[];let at=from,t=0;
- pts.forEach((p,i)=>{const d=hypot(p[0]-at[0],p[2]-at[2]),time=i?.17+.13*d:back?.62:.3;legs.push({a:at,b:p,t,time,high:i?.2+.36*d:back?.85:.12});t+=time;at=p});
- if(land){legs.push({a:at,b:back?me:host,t,time:.6,high:1.25,last:true})}
+ // A stone that is let go is set on the water and carried home by the waves.
+ if(drift){legs.push({a:at,b:[-.84,0,6.1],t,time:.55,high:.75,calm:true});t+=.55;legs.push({a:[-.84,0,6.1],b:bay,t,time:2.1,high:0,drift:true,calm:true});t+=2.1;at=bay}
+ else pts.forEach((p,i)=>{const d=hypot(p[0]-at[0],p[2]-at[2]),time=i?.17+.13*d:back?.62:.3;legs.push({a:at,b:p,t,time,high:i?.2+.36*d:back?.85:.12});t+=time;at=p});
+ if(land){legs.push({a:at,b:back?me:host,t,time:drift?.45:.6,high:drift?.6:1.25,last:true})}
+ for(const leg of legs){leg.t/=speed;leg.time/=speed}
  game.flight={legs,i:0,start:performance.now(),back,land};game.sunk=false;game.shot=back?'back':'fly';game.charge=0;changed=true
 }
-function splash(p,power){
+function splash(p,power,calm=false){
  const now=performance.now();
  game.rips.unshift({p,t:now,power});game.rips.length=min(8,game.rips.length);
- for(let i=0;i<5+round(power*5);i++){const a=i*2.4+p[2],s=.6+(i%3)*.32;game.drops.push({p,t:now,v:[cos(a)*s,(1.5+(i%4)*.42)*(.7+power*.5),sin(a)*s]})}
+ if(!calm)for(let i=0;i<5+round(power*5);i++){const a=i*2.4+p[2],s=.6+(i%3)*.32;game.drops.push({p,t:now,v:[cos(a)*s,(1.5+(i%4)*.42)*(.7+power*.5),sin(a)*s]})}
 }
 function stepThrow(ts,dt,mob){
  const f=game.flight,s=game;
  if(f){
   while(f.i<f.legs.length&&ts-f.start>=(f.legs[f.i].t+f.legs[f.i].time)*1000){
    const leg=f.legs[f.i++],end=f.i===f.legs.length;s.stone=leg.b.slice();
-   if(!leg.last){splash(leg.b,end?1.3:.75);s.fn('skip',f.i,leg.b)}
+   if(!leg.last){splash(leg.b,leg.calm?.5:end?1.3:.75,leg.calm);s.fn('skip',f.i,leg.b)}
    if(end){
     f.over=ts;
     if(f.land){if(f.back){s.hop=ts}else jump=performance.now();s.shot=f.back?'home':'host'}else s.sunk=true;
@@ -488,7 +491,12 @@ function stepThrow(ts,dt,mob){
   const leg=f.legs[f.i];
   if(leg){
    const u=clamp(((ts-f.start)/1000-leg.t)/leg.time,0,1);
-   s.stone=leg.a.map((x,i)=>mix(x,leg.b[i],u));s.stone[1]+=leg.high*4*u*(1-u);s.spin+=dt*15
+   const e=leg.drift?u*u*(3-2*u):u;
+   s.stone=leg.a.map((x,i)=>mix(x,leg.b[i],e));s.stone[1]+=leg.high*4*u*(1-u);s.spin+=dt*(leg.calm?1.6:15);
+   if(leg.drift){
+    s.stone[0]+=.34*sin(u*PI*3)*(1-u);s.stone[1]+=.05+.06*sin(ts*.006);
+    if(ts-(s.wake||0)>300){s.wake=ts;splash(s.stone.slice(),.34,true)}
+   }
   }else if(s.sunk)s.stone[1]=-1.1*clamp((ts-f.over)/420,0,1);
   if(f.back&&f.over)s.turn=min(1,s.turn+dt*2.6);
   dirty=true

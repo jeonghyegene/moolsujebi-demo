@@ -336,14 +336,27 @@ function tossEvent(kind,n,p){
   toss.timer=setTimeout(()=>toss&&ready(),1150);return
  }
  const at=toss.back?[-1.95,2,12.4]:[0,2.1,1.3];
- for(const [i,dx] of [-34,0,32].entries())setTimeout(()=>toss&&pop('heartPop',icon('Heart',i===1?30:21),at,dx),i*110);
+ if(toss.back)$('.throwTitle').textContent=toss.no?'돌이 파도를 타고 돌아왔어요':'물수제비가 돌아왔어요!';
+ if(!toss.no)for(const [i,dx] of [-34,0,32].entries())setTimeout(()=>toss&&pop('heartPop',icon('Heart',i===1?30:21),at,dx),i*110);
  const {skips,back}=toss;
- toss.timer=setTimeout(()=>back?back():landed(skips),1500)
+ toss.timer=setTimeout(()=>back?back():landed(skips),back?toss.no?950:850:1500)
 }
 function landed(skips){
  const trip=throwTrip();
- state.throws.unshift({pid:who,trip:trip?.id??null,src:from,skips,back:false});save();
- endThrow();hud();thrown(state.throws[0])
+ state.throws.unshift({pid:who,trip:trip?.id??null,src:from,skips,back:false,at:Date.now()});save();
+ endThrow();hud();thrown(state.throws[0]);watchReplies()
+}
+// Sample replies arrive a few seconds after a throw. One sample member lets the stone go.
+const replyWait=7000,replied=t=>t.back||Date.now()-(t.at||0)>=replyWait,declines=t=>t.no??t.pid===4;
+let replyTimer;
+function watchReplies(){
+ clearTimeout(replyTimer);
+ const waiting=state.throws.filter(t=>!replied(t)&&!state.blocked.includes(t.pid));if(!waiting.length)return;
+ const next=waiting.reduce((a,b)=>a.at<b.at?a:b);
+ replyTimer=setTimeout(()=>{
+  if(state.throws.includes(next)&&!toss){toast(users[next.pid].name+'님의 답이 도착했어요.');if($('.chatlist'))chats()}
+  watchReplies()
+ },Math.max(50,next.at+replyWait-Date.now()+30))
 }
 function skipTrail(n){
  let x=16,path='M16 34',rings='';const hops=Math.max(3,n||5);let step=(218-x)/((1-.84**hops)/(1-.84)),y=48;
@@ -353,8 +366,13 @@ function skipTrail(n){
 function thrown(t){
  if(!t)return;
  const p=users[t.pid],trip=t.trip===null?null:findTrip(t.trip);
- if(t.back)return match(t.pid,t.src==='official'?'official':'sail',trip);
- sheet(p.name+'님에게 닿았어요','<div class="throwResult"><div class="spread">'+avatar(me,62)+skipTrail(t.skips)+avatar(p,62)+'</div></div><div class="center"><h2>'+(t.skips?t.skips+'번 통통!':'물수제비를 던졌어요')+'</h2><p>'+p.name+'님이 물수제비를 돌려주면 대화가 열려요.</p></div><div class="hintbox">답을 기다리는 마음은 대화의 ‘보낸 마음’에서 볼 수 있어요.</div>'+btn('상대의 답 체험하기','answer:'+state.throws.indexOf(t),'primary','Waves')+btn(tab==='chat'?'닫기':'섬 더 둘러보기','close','quiet'))
+ if(replied(t))return answer(t);
+ sheet(p.name+'님에게 닿았어요','<div class="throwResult"><div class="spread">'+avatar(me,62)+skipTrail(t.skips)+avatar(p,62)+'</div></div><div class="center"><h2>'+(t.skips?t.skips+'번 통통!':'물수제비를 던졌어요')+'</h2><p>'+p.name+'님이 물수제비를 돌려주면 대화가 열려요.</p></div><div class="hintbox">답을 기다리는 마음은 대화의 ‘보낸 마음’에서 볼 수 있어요.</div>'+btn('답이 온 장면 체험하기','answerYes:'+state.throws.indexOf(t),'primary','Waves')+btn('거절된 장면 체험하기','answerNo:'+state.throws.indexOf(t),'quiet'))
+}
+// Declines stay gentle: the stone comes home, ready for another island.
+function letGo(t){
+ const name=users[t.pid].name,sail=t.src!=='official'&&state.sail;
+ sheet('돌이 다시 돌아왔어요','<div class="homeStone">'+avatar(me,92)+'<svg viewBox="0 0 150 62" fill="none" aria-hidden="true"><g stroke="var(--brand)" stroke-width="3" stroke-linecap="round" opacity=".45"><path d="M6 46q11-9 22 0t22 0 22 0 22 0 22 0 22 0"/><path d="M28 57q9-7 18 0t18 0 18 0 18 0"/></g><g transform="rotate(-7 74 32)"><ellipse cx="74" cy="33" rx="27" ry="11" fill="#8fa5b8"/><path d="M74 36c-6-3-9-5-9-8a4 4 0 0 1 9-1 4 4 0 0 1 9 1c0 3-3 5-9 8Z" fill="var(--heart)"/></g></svg></div><div class="center"><h2>이번엔 여기까지예요</h2><p>'+name+'님과는 마음이 닿지 않았어요.<br>돌아온 돌은 다른 섬에 또 던질 수 있어요.</p></div>'+btn(sail?'다른 섬으로 떠나기':'나들이 둘러보기',sail?'next':'go:feed','primary',sail?'Sailboat':'Compass')+btn('닫기','close','quiet'))
 }
 // The host throws one back before anything is matched.
 function answer(t){
@@ -363,11 +381,18 @@ function answer(t){
  if(trip)selection=trip;
  if($('#sea').hidden||who!==t.pid){tab=t.src==='sail'?'sail':t.src==='official'?'feed':'island';visit(t.pid,t.src)}
  close();endGreet();
- const done=()=>{t.back=true;save();endThrow();hud();thrown(t)};
+ const no=declines(t);let finished=false;
+ const done=()=>{
+  if(finished)return;finished=true;
+  if(no)state.throws=state.throws.filter(x=>x!==t);else t.back=true;
+  save();endThrow();hud();
+  if(no)letGo(t);else match(t.pid,t.src==='official'?'official':'sail',trip)
+ };
  if(!openToss(true))return done();
- toss.mode='fly';toss.back=done;
- $('#hud').innerHTML='<div class="throwUI flying"><div class="throwTop"><span class="throwTitle" role="status">'+esc(users[t.pid].name)+'님이 물수제비를 돌려줬어요</span></div></div>';
- toss.timer=setTimeout(()=>Island.launch({skips:5,back:true}),650)
+ toss.mode='fly';toss.back=done;toss.no=no;
+ $('#hud').innerHTML='<div class="throwUI flying"><div class="throwTop"><span class="throwTitle" role="status">'+esc(users[t.pid].name)+'님의 답이 오고 있어요</span></div></div>';
+ $('.throwUI').onclick=done;
+ toss.timer=setTimeout(()=>Island.launch(no?{back:true,drift:true,speed:1.15}:{skips:5,back:true,speed:1.45}),260)
 }
 function face(p){return '<div class="faces center">'+portrait(p)+'<h3>'+esc(p.name)+' · '+p.age+'세</h3></div>'}
 function turnStone(){
@@ -640,9 +665,10 @@ function startChat(){
  state.chats.unshift(c);save();room(c.id)
 }
 function chats(){
+ watchReplies();
  let ongoing=state.chats.filter(c=>!c.left&&!state.blocked.includes(c.pid)),applies=catalog().filter(o=>state.joined[o.id]&&!o.mine&&!state.withdraw.includes(o.id)&&!ongoing.some(c=>c.trip?.id===o.id));
  let sent=state.throws.map((t,i)=>[t,i]).filter(([t])=>!state.blocked.includes(t.pid));
- $('#page').innerHTML='<div class="wrap chatlist stack"><h1>대화</h1>'+(applies.length||sent.length?'<h3>보낸 마음</h3><section class="list">'+sent.map(([t,i])=>btn(avatar(users[t.pid],44)+'<span class="grow">'+users[t.pid].name+'님에게 던진 물수제비<small>'+(t.back?'답이 왔어요':'답을 기다리는 중'+(t.skips?' · '+t.skips+'번 통통':''))+'</small></span>'+icon('ChevronRight',17),'thrown:'+i,'wide option')).join('')+applies.map(o=>opt('Heart',esc(o.title),o.official?officialStatus(o)+' · '+tripTime(o):'답을 기다리는 중 · '+tripTime(o),'trip:'+o.id)).join('')+'</section>':'')+(ongoing.length?'<h3>정박한 돌멩이</h3><section class="list">'+ongoing.map(c=>{
+ $('#page').innerHTML='<div class="wrap chatlist stack"><h1>대화</h1>'+(applies.length||sent.length?'<h3>보낸 마음</h3><section class="list">'+sent.map(([t,i])=>btn(avatar(users[t.pid],44)+'<span class="grow">'+users[t.pid].name+'님에게 던진 물수제비<small'+(replied(t)?' class="replied"':'')+'>'+(replied(t)?'답이 왔어요':'답을 기다리는 중'+(t.skips?' · '+t.skips+'번 통통':''))+'</small></span>'+icon('ChevronRight',17),'thrown:'+i,'wide option')).join('')+applies.map(o=>opt('Heart',esc(o.title),o.official?officialStatus(o)+' · '+tripTime(o):'답을 기다리는 중 · '+tripTime(o),'trip:'+o.id)).join('')+'</section>':'')+(ongoing.length?'<h3>정박한 돌멩이</h3><section class="list">'+ongoing.map(c=>{
  let p=users[c.pid];return btn(avatar(p,56)+'<div class="grow"><div class="spread">'+p.name+(c.trip?.team?' 외 2명':'')+'<span class="chip">'+statusName[c.stage]+'</span></div><small class="clamp">'+esc(c.log.at(-1)[1])+'</small></div>','room:'+c.id,'wide option')
  }).join('')+'</section>':empty('두 사람의 마음이 닿으면<br>여기서 대화가 시작돼요.','나들이 둘러보기','go:feed'))+'</div>'
 }
@@ -756,6 +782,7 @@ function dispatch(cmd){
  case 'throwCancel':endThrow();return hud();
  case 'thrown':return thrown(state.throws[Number(b)]);
  case 'answer':return answer(state.throws[Number(b)]);
+ case 'answerYes':case 'answerNo':{const t=state.throws[Number(b)];if(!t)return;t.no=a==='answerNo';return answer(t)}
  case 'trip':return detail(findTrip(b));
  case 'newTrip':return newTrip();
  case 'post':return post();
