@@ -341,6 +341,8 @@ out vec4 color;
 uniform vec3 sun,cam;
 uniform float time;
 uniform sampler2DShadow shadow;
+uniform vec4 rip[8];
+uniform vec3 islet,drop;
 float hash(vec2 p){vec3 v=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
 float noise(vec2 p){
 vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -369,6 +371,18 @@ void main(){
  vec2 b=p*vec2(1.3,3.7);b.x+=.37*sin(b.y*.95+t);b.y+=.26*sin(p.x*3.+t);
  float w=noise(b+vec2(0,t*.32));
  sea+=.1*smoothstep(.63,.85,w)+.177*smoothstep(.84,.915,w);
+ if(islet.z>0.){
+ vec2 q=(p-islet.xy)/vec2(1.72,1.36);float b2=atan(q.y,q.x);
+ float e=length(q)/(1.+.045*sin(b2*3.+.3)+.041*cos(5.*b2-.5)+.014*sin(9.*b2))+wave*1.6;
+ sea=mix(sea,vec3(.56,.954,.918),1.-smoothstep(1.1,1.75,e));
+ sea=mix(sea,vec3(.94,1.,.972),1.-smoothstep(1.1,1.2,e));
+ for(int i=0;i<8;i++){
+ vec4 r=rip[i];if(r.w<=0.||r.z>1.6)continue;
+ float far=length(p-r.xy),fade=r.w*(1.-r.z/1.6);
+ for(int j=0;j<2;j++){float R=(r.z-float(j)*.2)*1.55;if(R>0.)sea+=.42*fade*(1.-smoothstep(0.,.075+.05*r.z,abs(far-R)));}
+ }
+ sea*=1.-.3*drop.z*(1.-smoothstep(.12,.42,length((p-drop.xy)*vec2(1.,1.15))));
+ }
  if(dist<1.8)sea*=mix(vec3(.49,.82,.876),vec3(1.),shadowed(.0035));
  color=vec4(sea,1.);return;
  }
@@ -405,9 +419,101 @@ function setup(canvas){
  g.drawBuffers([g.NONE]);g.readBuffer(g.NONE);g.bindFramebuffer(g.FRAMEBUFFER,null);
 }
 function upload(){
- len=I.length;mat=4;box(white,0,-.051,0,84,.1,84,0);mat=0;
+ len=I.length;mat=4;box(white,0,-.051,0,84,.1,84,0);mat=0;base=I.length;game=null;
  if(g){g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint32Array(I),g.STATIC_DRAW)}
  dirty=true
+}
+let base=0,game=null;
+// The skipping scene: an islet with my pebble, a flat stone and splash drops share the island's mesh and shader.
+const ISLET=[-2.4,.36,12.4],HAND=[-1.02,.98,12.75],SHORE=[-.78,0,5.62],HOST=[0,.598,1.322];
+function part(f){const from=I.length;f();return [from,I.length-from]}
+function startThrow(p,fn,back=false){
+ if(!g)return false;
+ controls('reset');hero=HOST.slice();target=hero.slice();arrival=greeting=null;
+ const [x,,z]=ISLET,parts={};
+ mat=0;seed=431;
+ parts.land=part(()=>{
+  land([[0,-.18,'#d29845',-1],[1,-.149,'#df9e50',0],[1,.05,'#e4aa5d',.08],[.97,.19,'#ffcb78',.61],[.9,.25,'#ffe39c',1],[0,.25,'#ffe39c',1]],1.72,1.36,x,z,64);
+  land([[0,.2,'#c79243',-1],[1,.21,'#96be3d',.06],[.97,.32,'#a5d956',.8],[.9,.36,'#a5d956',1],[0,.36,'#a5d956',1]],1.32,.98,x-.05,z-.06,56);
+  ball('#8fc04a',x,.361,z,.6,.012,.44);
+  rock(x-1.62,-.03,z+.5,.36);rock(x+1.5,-.05,z+.72,.24);
+  bush(x-.86,.33,z+.05,.3);star(x+1.12,z+.62,.17);
+  for(let [a,b,c] of [[-.72,.52,red],[-.45,.7,yellow],[.72,-.42,'#fff']])flower(x+a,.34,z+b,c,1.1)
+ });
+ parts.me=part(()=>group([0,0,0],0,()=>stone(p.color,p.hat),.9,1));
+ parts.stone=part(()=>group([0,0,0],0,()=>{
+  ball('#8fa5b8',0,.1,0,.5,.15,.42,16);
+  for(let s of [-1,1])ball(red,s*.09,.235,-.04,.12,.045,.112,10);
+  ball(red,0,.233,.06,.1,.045,.12,10)
+ },1,1));
+ parts.drop=part(()=>group([0,0,0],0,()=>ball('#effdff',0,0,0,.085,.085,.085,6),1,1));
+ mat=0;
+ g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint32Array(I),g.STATIC_DRAW);
+ game={parts,fn,back,charge:0,drops:[],rips:[],cam:null,stone:[...HAND],spin:0,flight:null,turn:0,hop:-1e4,shot:'aim',sunk:false};
+ dirty=changed=true;return true
+}
+// Bounce points shorten toward the far end, as a real skipping stone does.
+function hops(a,b,n){
+ const step=Array.from({length:n-1},(_,i)=>pow(.87,i)),sum=step.reduce((x,y)=>x+y,0)||1;let s=0;
+ return [a,...step.map(v=>{s+=v/sum;return a.map((x,i)=>mix(x,b[i],s))})]
+}
+function launch({skips,reach=1,back=false,land=true}){
+ if(!game)return;
+ const me=[ISLET[0]+.95,.37,ISLET[2]-.25],host=[-.82,.61,1.95];
+ const near=[-1.72,0,10.2],bay=[ISLET[0]+.62,0,ISLET[2]-1.72];
+ const from=back?[-.82,.61,1.95]:game.stone.slice(),end=near.map((x,i)=>mix(x,SHORE[i],reach));
+ const pts=back?hops([-.84,0,6.1],bay,skips):hops(near,end,skips);
+ const legs=[];let at=from,t=0;
+ pts.forEach((p,i)=>{const d=hypot(p[0]-at[0],p[2]-at[2]),time=i?.17+.13*d:back?.62:.3;legs.push({a:at,b:p,t,time,high:i?.2+.36*d:back?.85:.12});t+=time;at=p});
+ if(land){legs.push({a:at,b:back?me:host,t,time:.6,high:1.25,last:true})}
+ game.flight={legs,i:0,start:performance.now(),back,land};game.sunk=false;game.shot=back?'back':'fly';game.charge=0;changed=true
+}
+function splash(p,power){
+ const now=performance.now();
+ game.rips.unshift({p,t:now,power});game.rips.length=min(8,game.rips.length);
+ for(let i=0;i<5+round(power*5);i++){const a=i*2.4+p[2],s=.6+(i%3)*.32;game.drops.push({p,t:now,v:[cos(a)*s,(1.5+(i%4)*.42)*(.7+power*.5),sin(a)*s]})}
+}
+function stepThrow(ts,dt,mob){
+ const f=game.flight,s=game;
+ if(f){
+  while(f.i<f.legs.length&&ts-f.start>=(f.legs[f.i].t+f.legs[f.i].time)*1000){
+   const leg=f.legs[f.i++],end=f.i===f.legs.length;s.stone=leg.b.slice();
+   if(!leg.last){splash(leg.b,end?1.3:.75);s.fn('skip',f.i,leg.b)}
+   if(end){
+    f.over=ts;
+    if(f.land){if(f.back){s.hop=ts}else jump=performance.now();s.shot=f.back?'home':'host'}else s.sunk=true;
+    s.fn(f.land?'land':'sink');if(game!==s)return
+   }
+  }
+  const leg=f.legs[f.i];
+  if(leg){
+   const u=clamp(((ts-f.start)/1000-leg.t)/leg.time,0,1);
+   s.stone=leg.a.map((x,i)=>mix(x,leg.b[i],u));s.stone[1]+=leg.high*4*u*(1-u);s.spin+=dt*15
+  }else if(s.sunk)s.stone[1]=-1.1*clamp((ts-f.over)/420,0,1);
+  if(f.back&&f.over)s.turn=min(1,s.turn+dt*2.6);
+  dirty=true
+ }else{
+  s.stone=s.back?[-.82,.61+.12*abs(sin(ts*.006)),1.95]:[HAND[0]-.1*s.charge,HAND[1]+.05*sin(ts*.004)+.12*s.charge,HAND[2]+.62*s.charge];s.spin+=dt*(.7+s.charge*11)
+ }
+ s.drops=s.drops.filter(d=>ts-d.t<620);
+ // Frame both shores while aiming, then travel with the stone.
+ const room=max(210,H-(mob?232:250)),wideK=min(W/12.9,room/12.4),up=p=>dot(p,basisNow[1]);
+ const aim={x:-.75,u:-1.72,k:wideK,y:(mob?62:70)+room/2},mid=H*.5;
+ const goal={aim,fly:{x:s.stone[0]*.8,u:mix(aim.u,up(s.stone),.62),k:wideK*1.28,y:mid},host:{x:-.2,u:.45,k:wideK*1.62,y:mid},home:{x:ISLET[0]+.35,u:up(ISLET)+.7,k:wideK*1.72,y:mid}};
+ goal.back=goal.fly;const to=goal[s.shot];
+ if(!s.cam)s.cam={x:-.1,u:.2,k:k,y:cy};
+ const ease=1-Math.exp(-dt*(s.shot==='aim'?4.2:5.2));
+ for(const key in to)s.cam[key]=mix(s.cam[key],to[key],ease);
+ k=s.cam.k;cx=W*.5-k*s.cam.x;cy=s.cam.y+k*s.cam.u
+}
+function drawThrow(u,ts){
+ const s=game,part=(name,p,a)=>{g.uniform4f(u('actor'),...p,a);g.drawElements(g.TRIANGLES,s.parts[name][1],g.UNSIGNED_INT,s.parts[name][0]*4)};
+ part('land',[0,0,0],0);
+ const face=Math.atan2(HOST[0]-ISLET[0],HOST[2]-ISLET[2]),since=s.flight&&!s.flight.back?clamp((ts-s.flight.start)/480,0,1):1;
+ const lift=.5*sin(PI*clamp((ts-s.hop)/460,0,1))+.32*sin(PI*since)*(since<1);
+ part('me',[ISLET[0]-.1*s.charge,ISLET[1]+lift,ISLET[2]+.2*s.charge],face-.5*s.charge+(since<1?TAU*since:0)-(face-.1)*s.turn);
+ if(!s.sunk||s.stone[1]>-.6)part('stone',s.stone,s.spin);
+ for(const d of s.drops){const t=(ts-d.t)/1000,p=[d.p[0]+d.v[0]*t,d.p[1]+.05+d.v[1]*t-4.4*t*t,d.p[2]+d.v[2]*t];if(p[1]>-.08)part('drop',p,0)}
 }
 let arrival=null,greeting=null;
 let yaw=0,el=.617,zoom=1,dx=0,dy=0,W,H,k,cx,cy,basisNow,hero=[0,.598,1.322],target=hero.slice(),jump=0,visible=false,was=0,changed=true;
@@ -422,7 +528,7 @@ function inverse(x,y,h){
 function draw(ts){
  requestAnimationFrame(draw);if(!visible||!W||!H||document.hidden)return;
  let t=ts*.001,dt=min(.09,t-was),dist=hypot(hero[0]-target[0],hero[2]-target[2]);
- if(arrival!==null)changed=true;
+ if(arrival!==null||game)changed=true;
  // Three shrinking hops, a short rest, then again.
  let hop=0;
  if(greeting!==null){
@@ -444,6 +550,7 @@ function draw(ts){
    cx+=W*1.04*drift;cy-=H*.06*sin(PI*travel);
    if(travel===1)arrival=null
  }
+ if(game){stepThrow(ts,dt,mob)}
  if(dist>.004){let m=min(1,dt*4.41/dist);hero[0]=mix(hero[0],target[0],m);hero[2]=mix(hero[2],target[2],m);dirty=true}
  hero[1]=height(hero[0],hero[2])+.233*abs(sin(13*t))*min(1,dist*2)+.4*sin(PI*clamp((ts-jump)/490,0,1))+hop;
  if(g){
@@ -451,10 +558,16 @@ function draw(ts){
  function render(p,m,n){
  let u=l=>g.getUniformLocation(p,l);
  g.useProgram(p);g.uniformMatrix4fv(u('view'),false,m);g.uniformMatrix4fv(u('light'),false,lm);
- g.uniform4f(u('actor'),...hero,yaw+.13);g.uniform1f(u('time'),t);g.uniform3fv(u('sun'),lightCam[2]);g.uniform3fv(u('cam'),basisNow[2]);g.clear(g.DEPTH_BUFFER_BIT|g.COLOR_BUFFER_BIT);g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,0)
+ g.uniform4f(u('actor'),...hero,yaw+.13);g.uniform1f(u('time'),t);g.uniform3fv(u('sun'),lightCam[2]);g.uniform3fv(u('cam'),basisNow[2]);g.clear(g.DEPTH_BUFFER_BIT|g.COLOR_BUFFER_BIT);g.uniform3f(u('islet'),ISLET[0],ISLET[2],game?1:0);
+ if(game){
+  g.uniform3f(u('drop'),game.stone[0],game.stone[2],game.stone[1]>0?clamp(1.15-game.stone[1]*.4,.25,1):0);
+  g.uniform4fv(u('rip'),new Float32Array(Array.from({length:8},(_,i)=>{const r=game.rips[i];return r?[r.p[0],r.p[2],max(0,ts-r.t)/1000,r.power]:[0,0,0,0]}).flat()))
+ }
+ g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,0);
+ if(game)drawThrow(u,ts)
  }
  if(dirty){g.bindFramebuffer(g.FRAMEBUFFER,fb);g.viewport(0,0,2048,2048);render(depth,lm,len);g.bindFramebuffer(g.FRAMEBUFFER,null);dirty=false}
- g.viewport(0,0,can.width,can.height);render(main,view,I.length)
+ g.viewport(0,0,can.width,can.height);render(main,view,base)
  }else cpuDraw();
  for(let e of markers.children){
  let p=e.dataset.pin==='me'?add(hero,[0,.74,0]):spots[e.dataset.pin]?.p;if(!p)continue;
@@ -569,5 +682,6 @@ function show(style,person,ed,reset){
  markers.onclick=e=>{let el=e.target.closest('[data-pin]');if(el){jump=performance.now();changed=true;action(el.dataset.pin)}};
  size()
 }
-return {init,show,controls,turnPortrait,arrive(){arrival=performance.now();changed=true},greet(on){greeting=on?performance.now():null;changed=true},hide(){arrival=greeting=null;visible=false}}
+function endThrow(){if(!game)return;game=null;controls('reset');hero=HOST.slice();target=hero.slice()}
+return {init,show,controls,turnPortrait,startThrow,launch,endThrow,charge(v){if(game)game.charge=v},aim(){if(game){game.flight=null;game.sunk=false;game.shot='aim'}},at(p){return project(p)},arrive(){arrival=performance.now();changed=true},greet(on){greeting=on?performance.now():null;changed=true},hide(){arrival=greeting=game=null;visible=false}}
 })();

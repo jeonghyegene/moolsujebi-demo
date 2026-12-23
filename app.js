@@ -25,7 +25,7 @@ const basePeople=[
 ['다희',31,'송파구','오래 걸을 수 있는 날이 좋아요.',['카페','산책'],'#ffced7',4,12,4,'햇살이 좋았던 날의 산책길.','여행 에세이']
 ].map(([name,age,area,bio,tags,color,hat,pic,photo,story,obs],id)=>({name,age,area,bio,tags,color,hat,pic,photo,story,obs,id}));
 const starter=[['mail',-2.02,1.05,.25],['picnic',2.34,.913,-.33],['parasol',2.832,-.393,0],['music',-3.417,1.36,.27]];
-let initial={me:basePeople[0],items:starter,roof:'#ee5c3d',coins:320,boxes:1,bag:[1],sail:false,until:0,blocked:[],read:false,liked:[],joined:{},met:[],chats:[],posts:[],withdraw:[],days:[],prefs:'언제나',buddy:false,prizes:[],prefAge:'전체',area:'서울 전체',reports:[]};
+let initial={me:basePeople[0],items:starter,roof:'#ee5c3d',coins:320,boxes:1,bag:[1],sail:false,until:0,blocked:[],read:false,liked:[],joined:{},met:[],chats:[],posts:[],withdraw:[],days:[],prefs:'언제나',buddy:false,prizes:[],prefAge:'전체',area:'서울 전체',reports:[],throws:[]};
 let state=structuredClone(initial);try{Object.assign(state,JSON.parse(localStorage.getItem('mul.v4'))||{})}catch{}
 function save(){try{localStorage.setItem('mul.v4',JSON.stringify(state))}catch{}}
 let users=[state.me,...basePeople.slice(1)],me=users[0],who=0,tab='island',from='',editor=null,wide=false,selection=null,toastTimer,backFn=null;
@@ -125,7 +125,7 @@ function hud(){
  let profile='<section class="panel"><div class="row">'+btn(avatar(p,56),'stone','','','조약돌 보기')+'<div class="grow"><div class="line"><h2>'+esc(p.name)+'의 섬</h2>'+ib(mine?'Pencil':'Info',mine?'editProfile':'profile',mine?'프로필 수정':'프로필 보기')+'</div><div class="small">'+p.age+'세 · 서울 '+p.area+'</div></div></div><p>'+esc(p.bio)+'</p>'+tags(p.tags.slice(0,3))+(mine?'':btn('공통 취향 '+shared.length+'개 · '+(overlap(who).length?'겹치는 날이 있어요':'더 보기'),'profile','small wide','Heart'))+'</section>';
  let tools=mine?[['deco','섬 꾸미기','edit'],['bottle','유리병','bottle'],['box','보물상자','rewards']]:[['bottle',state.bag.includes(who)?'저장됨':'저장하기','bookmark'],['box','도움말','safety']];
  let side='<div class="tools">'+tools.map(([artName,t,c])=>btn((c==='safety'?icon('ShieldCheck',29):art[artName])+t,c,'tool '+(c==='rewards'&&state.boxes?'dot':''))).join('')+'</div>';
- let lower=mine?btn('항해 떠나기','voyage','hero-btn primary','Sailboat'):'<div class="visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return','secondary',from==='sail'?'Sailboat':'')+btn(from==='member'?'같이 갈래요':'물수제비 던지기',from==='member'?'apply':'throw','primary','Heart')+'</div>';
+ let lower=mine?btn('항해 떠나기','voyage','hero-btn primary','Sailboat'):'<div class="visitFoot">'+btn(from==='sail'?'다른 섬으로':'돌아가기',from==='sail'?'next':'return','secondary',from==='sail'?'Sailboat':'')+btn(from==='member'?'같이 갈래요':thrownTo(who)?'보낸 마음 보기':'물수제비 던지기',from==='member'?'apply':'throw','primary','Heart')+'</div>';
  let controls='<div class="dock"><div class="glass">'+ib('Minus','cam:out','축소','')+'<i></i>'+ib('Plus','cam:in','확대','')+'</div>'+ib('LocateFixed','cam:reset','시점 초기화','round')+'</div><div class="dockright row">'+ib('CircleHelp','guide','조작 안내','round help')+ib(wide?'Minimize':'Maximize','wide',wide?'메뉴 표시':'섬 크게 보기','round')+'</div>';
  $('#hud').innerHTML=editor?editorUI():wide?controls:profile+side+controls+lower+(from==='sail'?btn('항해 설정','sailOff','filter sailSettings','Settings'):'');
  $('#pins').hidden=wide;
@@ -191,6 +191,7 @@ function askSail(){
 }
 let routeQueue=[],arrivalTimer;
 function stopTravel(){
+ endThrow();
  clearTimeout(arrivalTimer);
  const fx=$('#voyageFX');fx.hidden=true;fx.innerHTML='';
  $('#sea').classList.remove('sailing')
@@ -251,6 +252,109 @@ function endGreet(){
  $('.pinSay')?.remove();Island.greet(false)
 }
 
+// Throwing: hold to charge, release in the bright band, then wait for the other side to throw back.
+let toss=null;
+const throwTrip=()=>from==='official'?selection:null;
+function thrownTo(id,trip=throwTrip()){return state.throws.find(t=>t.pid===id&&t.trip===(trip?.id??null))}
+function throwStone(){
+ const p=users[who],trip=throwTrip(),sent=thrownTo(who);
+ if(state.blocked.includes(who)||trip&&state.withdraw.includes(trip.id))return toast('현재 연결할 수 없어요.');
+ const open=state.chats.find(c=>!c.left&&c.pid===who&&c.trip?.id===trip?.id);if(open)return room(open.id);
+ if(sent)return thrown(sent);
+ close();endGreet();
+ if(!openToss())return landed(0);
+ $('#hud').innerHTML='<div class="throwUI"><div class="throwTop"><span class="throwTitle" role="status">'+esc(p.name)+'님 섬까지 던져 보세요</span>'+ib('X','throwCancel','그만하기','round')+'</div><div class="throwDock"><div class="gauge" aria-hidden="true"><i></i><b></b></div><button type="button" class="primary throwBtn">'+icon('Waves',21)+'<span>꾹 눌러 힘 모으기</span></button></div></div>';
+ const ui=$('.throwUI'),button=$('.throwBtn');
+ ui.onpointerdown=e=>{if(e.target.closest('[data-do]')||e.button)return;e.preventDefault();ui.setPointerCapture(e.pointerId);charge()};
+ ui.onpointerup=release;ui.onpointercancel=calm;ui.oncontextmenu=e=>e.preventDefault();
+ button.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();charge()}};
+ button.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();release()}};
+ button.onblur=calm;
+ ready()
+}
+function openToss(back=false){
+ if(reduceMotion()||!Island.startThrow(me,tossEvent,back))return false;
+ toss={mode:'aim',misses:0,power:0,skips:0};$('#sea').classList.add('throwing');$('#hud').innerHTML='';return true
+}
+function endThrow(){
+ if(!toss)return;
+ clearTimeout(toss.timer);cancelAnimationFrame(toss.frame);toss=null;
+ $('#sea').classList.remove('throwing');all('.skipPop,.heartPop').forEach(el=>el.remove());Island.endThrow()
+}
+// Each miss widens the band, so nobody gets stuck here.
+const band=()=>{const m=Math.min(toss.misses,4)*.055;return [.58-m,.82+m/2]};
+function ready(){
+ const [a,b]=band();toss.mode='aim';toss.power=0;Island.aim();Island.charge(0);
+ $('.gauge i').style.cssText='left:'+a*100+'%;width:'+(b-a)*100+'%';$('.gauge b').style.left='0%';
+ $('.throwUI').classList.remove('flying')
+}
+function charge(){
+ if(toss?.mode!=='aim')return;
+ toss.mode='charge';toss.start=performance.now();$('.throwBtn span').textContent='밝은 곳에서 손을 떼세요';$('.throwBtn').classList.add('held');
+ const tick=now=>{
+  if(toss?.mode!=='charge')return;
+  const t=Math.max(0,now-toss.start)/1150%2;toss.power=t>1?2-t:t;
+  $('.gauge b').style.left=toss.power*100+'%';Island.charge(toss.power);toss.frame=requestAnimationFrame(tick)
+ };
+ toss.frame=requestAnimationFrame(tick)
+}
+function resetButton(){$('.throwBtn').classList.remove('held');$('.throwBtn span').textContent='꾹 눌러 힘 모으기'}
+function calm(){if(toss?.mode==='charge'){resetButton();ready()}}
+function release(){
+ if(toss?.mode!=='charge')return;
+ const p=toss.power,[a,b]=band(),off=Math.abs(p-(a+b)/2)/((b-a)/2);
+ resetButton();if(p<.06)return ready();
+ toss.mode='fly';toss.weak=p<a;$('.throwUI').classList.add('flying');
+ if(off<=1){toss.skips=off<.34?7:off<.7?6:5;return Island.launch({skips:toss.skips})}
+ Island.launch(p<a?{skips:1+Math.round(p/a*2),reach:.18+p/a*.5,land:false}:{skips:2,reach:.38,land:false})
+}
+function pop(cl,html,p,dx=0){
+ const el=document.createElement('span');el.className=cl;el.innerHTML=html;$('#shine').append(el);
+ // Stay on the same patch of sea while the camera travels.
+ const follow=()=>{if(!el.isConnected)return;const [x,y]=Island.at(p);el.style.left=x+dx+'px';el.style.top=y+'px';requestAnimationFrame(follow)};
+ el.style.visibility='hidden';requestAnimationFrame(()=>{el.style.visibility='';follow()});setTimeout(()=>el.remove(),1100)
+}
+function tossEvent(kind,n,p){
+ if(!toss)return;
+ if(kind==='skip'){if(!toss.back)pop('skipPop',n+'',[p[0],.55,p[2]]);navigator.vibrate?.(8);return}
+ if(kind==='sink'){
+  toss.misses++;$('.throwTitle').textContent=toss.weak?'퐁당! 조금 더 힘을 모아 보세요':'퐁당! 힘이 조금 셌어요';
+  toss.timer=setTimeout(()=>toss&&ready(),1150);return
+ }
+ const at=toss.back?[-1.95,2,12.4]:[0,2.1,1.3];
+ for(const [i,dx] of [-34,0,32].entries())setTimeout(()=>toss&&pop('heartPop',icon('Heart',i===1?30:21),at,dx),i*110);
+ const {skips,back}=toss;
+ toss.timer=setTimeout(()=>back?back():landed(skips),1500)
+}
+function landed(skips){
+ const trip=throwTrip();
+ state.throws.unshift({pid:who,trip:trip?.id??null,src:from,skips,back:false});save();
+ endThrow();hud();thrown(state.throws[0])
+}
+function skipTrail(n){
+ let x=16,path='M16 34',rings='';const hops=Math.max(3,n||5);let step=(218-x)/((1-.84**hops)/(1-.84)),y=48;
+ for(let i=0;i<hops;i++){const s=step*.84**i;path+=(i?'q':'Q')+(i?s/2+' '+-s*.95+' '+s+' 0':(x+s*.6)+' 26 '+(x+s)+' '+y);x+=s;rings+='<ellipse cx="'+x+'" cy="'+(y+2)+'" rx="'+(5+s*.2)+'" ry="'+(2+s*.055)+'"/>'}
+ return '<svg class="skipTrail" viewBox="0 0 240 66" fill="none" aria-hidden="true"><g stroke="var(--brand)" stroke-width="2" opacity=".45">'+rings+'</g><path d="'+path+'" stroke="var(--brand)" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 7"/><ellipse cx="'+x+'" cy="'+(y-5)+'" rx="11" ry="5.5" fill="#8fa5b8"/></svg>'
+}
+function thrown(t){
+ if(!t)return;
+ const p=users[t.pid],trip=t.trip===null?null:findTrip(t.trip);
+ if(t.back)return match(t.pid,t.src==='official'?'official':'sail',trip);
+ sheet(p.name+'님에게 닿았어요','<div class="throwResult"><div class="spread">'+avatar(me,62)+skipTrail(t.skips)+avatar(p,62)+'</div></div><div class="center"><h2>'+(t.skips?t.skips+'번 통통!':'물수제비를 던졌어요')+'</h2><p>'+p.name+'님이 물수제비를 돌려주면 대화가 열려요.</p></div><div class="hintbox">답을 기다리는 마음은 대화의 ‘보낸 마음’에서 볼 수 있어요.</div>'+btn('상대의 답 체험하기','answer:'+state.throws.indexOf(t),'primary','Waves')+btn(tab==='chat'?'닫기':'섬 더 둘러보기','close','quiet'))
+}
+// The host throws one back before anything is matched.
+function answer(t){
+ if(!t)return;
+ const trip=t.trip===null?null:findTrip(t.trip);
+ if(trip)selection=trip;
+ if($('#sea').hidden||who!==t.pid){tab=t.src==='sail'?'sail':t.src==='official'?'feed':'island';visit(t.pid,t.src)}
+ close();endGreet();
+ const done=()=>{t.back=true;save();endThrow();hud();thrown(t)};
+ if(!openToss(true))return done();
+ toss.mode='fly';toss.back=done;
+ $('#hud').innerHTML='<div class="throwUI flying"><div class="throwTop"><span class="throwTitle" role="status">'+esc(users[t.pid].name)+'님이 물수제비를 돌려줬어요</span></div></div>';
+ toss.timer=setTimeout(()=>Island.launch({skips:5,back:true}),650)
+}
 function face(p){return '<div class="faces center">'+portrait(p)+'<h3>'+esc(p.name)+' · '+p.age+'세</h3></div>'}
 function turnStone(){
  let p=users[who];if(!who){stoneDraft={...me};return dress()}
@@ -403,6 +507,7 @@ function cancelOfficial(o,id){
  if(entry.autoLiked)state.liked=state.liked.filter(x=>x!==id);
  delete state.joined[id];draftDays=[];
  if(pending?.trip?.id===id)pending=null;
+ state.throws=state.throws.filter(t=>t.trip!==id);
  save();close();refreshApplications();toast('공식 나들이 신청을 취소했어요.')
 }
 function dayGrid(ds){
@@ -480,6 +585,12 @@ function inbox(o){
 }
 function candidate(o,id){
  if(!applicants(o).includes(id))return inbox(o);
+ if(!o.team){
+  // Opening a one-to-one application turns the applicant around right away.
+  const p=users[id];state.opened??={};const seenBy=state.opened[o.id]??=[];if(!seenBy.includes(id))seenBy.push(id);save();
+  pending={pid:id,route:'host',trip:o};
+  return sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div><div class="hintbox"><b>'+p.name+'님의 한마디</b><br>'+notes[id]+'</div>'+btn('함께할래요','startChat','primary','MessageCircle')+btn('다른 신청도 보기','inbox','quiet'),()=>inbox(o))
+ }
  const people=o.team?[users[id],users[partnerOf(o,id)]]:[users[id]];
  const seen=state.opened?.[o.id]?.includes(id);
  sheet(o.team?'함께 신청한 두 사람':'나들이 신청',people.map(u=>row(avatar(u,62),'<div class="grow"><h3>'+u.name+' · '+u.age+'세</h3><small>'+u.bio+'</small></div>')).join('')+
@@ -506,12 +617,14 @@ const getChat=()=>state.chats.find(c=>c.id===threadId),statusName=['약속 정�
 function startChat(){
  if(!pending)return;
  let {pid,trip,route}=pending;pending=null;
+ state.throws=state.throws.filter(t=>!(t.pid===pid&&t.trip===(trip?.id??null)));
  let c={pid,trip,route,id:String(Date.now()),stage:0,log:[[0,trip?'반가워요! '+trip.area+'에서 같이 만날 날이 기대돼요.':'안녕하세요! 섬 구경은 즐거우셨어요? 같이 가보고 싶은 곳 있으세요?']]};
  state.chats.unshift(c);save();room(c.id)
 }
 function chats(){
  let ongoing=state.chats.filter(c=>!c.left&&!state.blocked.includes(c.pid)),applies=catalog().filter(o=>state.joined[o.id]&&!o.mine&&!state.withdraw.includes(o.id)&&!ongoing.some(c=>c.trip?.id===o.id));
- $('#page').innerHTML='<div class="wrap chatlist stack"><h1>대화</h1>'+(applies.length?'<h3>보낸 마음</h3><section class="list">'+applies.map(o=>opt('Heart',esc(o.title),o.official?officialStatus(o)+' · '+tripTime(o):'신청 상태 보기','trip:'+o.id)).join('')+'</section>':'')+(ongoing.length?'<h3>정박한 돌멩이</h3><section class="list">'+ongoing.map(c=>{
+ let sent=state.throws.map((t,i)=>[t,i]).filter(([t])=>!state.blocked.includes(t.pid));
+ $('#page').innerHTML='<div class="wrap chatlist stack"><h1>대화</h1>'+(applies.length||sent.length?'<h3>보낸 마음</h3><section class="list">'+sent.map(([t,i])=>btn(avatar(users[t.pid],44)+'<span class="grow">'+users[t.pid].name+'님에게 던진 물수제비<small>'+(t.back?'답이 왔어요':'답을 기다리는 중'+(t.skips?' · '+t.skips+'번 통통':''))+'</small></span>'+icon('ChevronRight',17),'thrown:'+i,'wide option')).join('')+applies.map(o=>opt('Heart',esc(o.title),o.official?officialStatus(o)+' · '+tripTime(o):'답을 기다리는 중 · '+tripTime(o),'trip:'+o.id)).join('')+'</section>':'')+(ongoing.length?'<h3>정박한 돌멩이</h3><section class="list">'+ongoing.map(c=>{
  let p=users[c.pid];return btn(avatar(p,56)+'<div class="grow"><div class="spread">'+p.name+(c.trip?.team?' 외 2명':'')+'<span class="chip">'+statusName[c.stage]+'</span></div><small class="clamp">'+esc(c.log.at(-1)[1])+'</small></div>','room:'+c.id,'wide option')
  }).join('')+'</section>':empty('두 사람의 마음이 닿으면<br>여기서 대화가 시작돼요.','나들이 둘러보기','go:feed'))+'</div>'
 }
@@ -619,7 +732,10 @@ function dispatch(cmd){
  case 'sailOff':return sheet('항해를 멈출까요?','<p>내 섬과 얼굴이 항해에서 사라져요. 24시간이 지나면 다시 켤 수 있어요.</p>'+btn('항해 끄기','stopSail','danger')+btn('계속 항해하기','close','quiet'));
  case 'stopSail':state.sail=false;state.until=Date.now()+86400000;save();return go('island');
  case 'return':if(from==='member'||from==='official'){let src=from;go('feed');return src==='official'?officials():detail(o)}go('island');return dispatch('bottle');
- case 'throw':if(from==='bottle'&&!state.sail)return askSail();return match(who,from==='official'?'official':'sail',from==='official'?o:null);
+ case 'throw':if(from==='bottle'&&!state.sail)return askSail();return throwStone();
+ case 'throwCancel':endThrow();return hud();
+ case 'thrown':return thrown(state.throws[Number(b)]);
+ case 'answer':return answer(state.throws[Number(b)]);
  case 'trip':return detail(findTrip(b));
  case 'newTrip':return newTrip();
  case 'post':return post();
@@ -648,7 +764,7 @@ function dispatch(cmd){
  case 'candidate':return candidate(o,id);
  case 'host':return openApplicant(o,id);
  case 'withdraw':return sheet('조용히 빠질까요?','<p>같은 나들이에는 다시 신청할 수 없어요.</p>'+btn('빠지기','withdrawYes','danger')+btn('취소','close','quiet'));
- case 'withdrawYes':state.withdraw.push(o.id);delete state.joined[o.id];pending=null;save();go('feed');return toast('나들이에서 빠졌어요.');
+ case 'withdrawYes':state.withdraw.push(o.id);state.throws=state.throws.filter(t=>t.trip!==o.id);delete state.joined[o.id];pending=null;save();go('feed');return toast('나들이에서 빠졌어요.');
  case 'startChat':return startChat();
  case 'room':return room(b);
  case 'seeFace':return sheet('정박한 돌멩이',photo(users[c.pid].pic,'portrait')+'<p>'+users[c.pid].bio+'</p>'+tags(users[c.pid].tags));

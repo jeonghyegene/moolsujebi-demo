@@ -179,3 +179,24 @@ nav button.on svg{color:var(--brand)}@media(hover:hover){nav button:hover svg{co
 .visitFoot .secondary{box-shadow:0 7px 19px var(--brand-shadow),inset 0 -2px color-mix(in srgb,var(--brand) 16%,white)}
 .visitFoot button:active{transform:scale(.98)}
 @media(hover:none){.primary:active{background:var(--hover)}}
+
+/* Skipping-stone scene. */
+#sea.throwing #pins,#sea.throwing #shine i{visibility:hidden}
+.throwUI{position:absolute;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.throwTop{position:absolute;top:var(--pad);left:var(--pad);right:var(--pad);display:flex;justify-content:center;align-items:center;min-height:48px}
+.throwTop .round{position:absolute;right:0;top:0}
+.throwTitle{background:#fffffff0;border-radius:24px;padding:11px 18px;font-weight:700;font-size:15px;line-height:1.35;color:#1d3048;box-shadow:var(--shadow);text-align:center;max-width:calc(100% - 112px)}
+.throwDock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:min(320px,calc(100% - 32px));display:flex;flex-direction:column;align-items:center;gap:14px;transition:opacity .2s,transform .2s}
+.flying .throwDock{opacity:0;transform:translate(-50%,14px);pointer-events:none}
+.gauge{position:relative;width:100%;height:22px;border-radius:14px;background:#fffffff0;box-shadow:var(--shadow),inset 0 2px 4px #1d304818}
+.gauge i{position:absolute;top:4px;bottom:4px;border-radius:9px;background:var(--fill)}
+.gauge b{position:absolute;top:50%;width:32px;height:24px;margin:-12px 0 0 -16px;border-radius:50%;background:radial-gradient(ellipse at 40% 28%,#b9c9d6,#8298ab 72%);border:2px solid white;box-shadow:0 3px 7px #1d304840}
+.throwBtn{min-height:56px;padding:0 28px;gap:9px;border-radius:32px;font-size:17px;box-shadow:0 7px 19px var(--brand-shadow),inset 0 2px #ffffff26}
+.throwBtn.held{transform:scale(.965);background:var(--hover)}
+.skipPop,.heartPop{position:absolute;pointer-events:none;transform:translate(-50%,-50%)}
+.skipPop{font-size:25px;font-weight:900;color:white;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;animation:skipCount .55s ease-out both}
+.heartPop{color:var(--heart);filter:drop-shadow(0 2px 3px #13364f33);animation:heartRise 1.05s ease-out both}
+.heartPop svg{fill:currentColor}
+@keyframes skipCount{0%{opacity:0;transform:translate(-50%,-10%) scale(.6)}25%{opacity:1;transform:translate(-50%,-75%) scale(1.15)}60%{opacity:1}100%{opacity:0;transform:translate(-50%,-150%)}}
+@keyframes heartRise{0%{opacity:0;transform:translate(-50%,0) scale(.4)}30%{opacity:1;transform:translate(-50%,-60%) scale(1.12)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-190%)}}
+.throwResult .spread{gap:6px}.throwResult .ava{flex-shrink:0}.skipTrail{flex:1;min-width:0;height:auto}
