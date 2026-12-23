@@ -161,3 +161,14 @@ nav button.on svg,nav button:hover svg{color:var(--brand)}
 .pinSay{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);padding:11px 16px;border-radius:18px;background:white;color:#1d3048;font-size:15px;font-weight:700;line-height:1.35;white-space:nowrap;animation:sayIn .32s ease-out both}
 .pinSay:after{content:"";position:absolute;left:calc(50% - 6px);bottom:-5px;width:12px;height:12px;border-radius:3px;background:white;transform:rotate(45deg)}
 @keyframes sayIn{from{opacity:0;transform:translate(-50%,8px) scale(.9)}to{opacity:1;transform:translateX(-50%)}}
+
+/* A small pop and a ring of dots when an outing is liked. */
+.justLiked svg{animation:heartPop .46s ease-out}
+.justLiked:after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;pointer-events:none;opacity:0;color:var(--heart);animation:heartDots .56s .08s ease-out}
+@keyframes heartPop{0%{transform:scale(.6)}45%{transform:scale(1.32)}72%{transform:scale(.93)}to{transform:none}}
+@keyframes heartDots{
+ 0%{opacity:1;box-shadow:0 -9px,8px -5px,8px 5px,0 9px,-8px 5px,-8px -5px}
+ 60%{opacity:1}
+ to{opacity:0;transform:scale(.6);box-shadow:0 -42px,36px -21px,36px 21px,0 42px,-36px 21px,-36px -21px}
+}
+@media(prefers-reduced-motion:reduce){.justLiked:after{animation:none}}

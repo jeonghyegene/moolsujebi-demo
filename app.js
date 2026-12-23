@@ -619,7 +619,7 @@ function dispatch(cmd){
  case 'newTrip':return newTrip();
  case 'post':return post();
  case 'filter':filter=b;return feed();
- case 'like':if(state.joined[id]?.autoLiked)state.joined[id].autoLiked=false;mutate(state.liked,id);save();feed();return toast(state.liked.includes(id)?'좋아요에 담았어요.':'좋아요를 취소했어요.');
+ case 'like':if(state.joined[id]?.autoLiked)state.joined[id].autoLiked=false;mutate(state.liked,id);save();feed();if(state.liked.includes(id))$('.like[data-do="like:'+id+'"]')?.classList.add('justLiked');return toast(state.liked.includes(id)?'좋아요에 담았어요.':'좋아요를 취소했어요.');
  case 'member':case 'official':return visit(id,a);
  case 'prefs':return schedules('prefs');
  case 'dates':return schedules('trip');
