@@ -456,7 +456,7 @@ function apply(){
 function applied(){
  let o=selection,p=users[o.host];
  // One-to-one hosts turn around right away. Team faces wait until both teams agree.
- if(!o.team)return sheet('신청을 보냈어요',portrait(p,true)+'<div class="center"><h2>'+p.name+'님이 돌아봤어요</h2><p>'+p.age+'세 · '+esc(o.title)+'</p><small>'+tripTime(o)+'</small></div><div class="hintbox">'+p.name+'님이 신청을 열어보면 내 얼굴도 보여요. 체험에서는 다음 단계로 바로 넘어갈 수 있어요.</div>'+btn('상대가 신청을 열어보면','accept')+btn('조용히 빠지기','withdraw','quiet'));
+ if(!o.team)return sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div><div class="hintbox"><b>'+esc(o.title)+'</b><br>'+tripTime(o)+' · 신청을 보냈어요<br>'+p.name+'님이 신청을 열어보면 내 얼굴도 보여요.</div>'+btn('상대가 신청을 열어보면','accept')+btn('조용히 빠지기','withdraw','quiet'));
  sheet('신청을 보냈어요',row(avatar(users[o.host],62),'<div><h3>'+esc(o.title)+'</h3><small>'+tripTime(o)+'</small></div>')+'<div class="hintbox">상대의 답을 기다리고 있어요. 체험에서는 다음 단계로 바로 넘어갈 수 있어요.</div>'+btn('두 팀 동의 체험하기','accept')+btn('조용히 빠지기','withdraw','quiet'))
 }
 // The sample stays private to My proposals and never appears in discovery.
