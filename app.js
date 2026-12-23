@@ -330,16 +330,17 @@ function pop(cl,html,p,dx=0){
 }
 function tossEvent(kind,n,p){
  if(!toss)return;
+ if(kind==='plop'){$('.throwTitle').textContent='돌이 바다에 가라앉았어요';pop('skipPop plop','퐁당',[p[0],.9,p[2]]);return}
  if(kind==='skip'){if(!toss.back)pop('skipPop',n+'',[p[0],.55,p[2]]);navigator.vibrate?.(8);return}
  if(kind==='sink'){
   toss.misses++;$('.throwTitle').textContent=toss.weak?'퐁당! 조금 더 힘을 모아 보세요':'퐁당! 힘이 조금 셌어요';
   toss.timer=setTimeout(()=>toss&&ready(),1150);return
  }
  const at=toss.back?[-1.95,2,12.4]:[0,2.1,1.3];
- if(toss.back)$('.throwTitle').textContent=toss.no?'돌이 파도를 타고 돌아왔어요':'물수제비가 돌아왔어요!';
+ if(toss.back&&!toss.no)$('.throwTitle').textContent='물수제비가 돌아왔어요!';
  if(!toss.no)for(const [i,dx] of [-34,0,32].entries())setTimeout(()=>toss&&pop('heartPop',icon('Heart',i===1?30:21),at,dx),i*110);
  const {skips,back}=toss;
- toss.timer=setTimeout(()=>back?back():landed(skips),back?toss.no?950:850:1500)
+ toss.timer=setTimeout(()=>back?back():landed(skips),back?toss.no?250:850:1500)
 }
 function landed(skips){
  const trip=throwTrip();
@@ -369,10 +370,10 @@ function thrown(t){
  if(replied(t))return answer(t);
  sheet(p.name+'님에게 닿았어요','<div class="throwResult"><div class="spread">'+avatar(me,62)+skipTrail(t.skips)+avatar(p,62)+'</div></div><div class="center"><h2>'+(t.skips?t.skips+'번 통통!':'물수제비를 던졌어요')+'</h2><p>'+p.name+'님이 물수제비를 돌려주면 대화가 열려요.</p></div><div class="hintbox">답을 기다리는 마음은 대화의 ‘보낸 마음’에서 볼 수 있어요.</div>'+btn('답이 온 장면 체험하기','answerYes:'+state.throws.indexOf(t),'primary','Waves')+btn('거절된 장면 체험하기','answerNo:'+state.throws.indexOf(t),'quiet'))
 }
-// Declines stay gentle: the stone comes home, ready for another island.
+// Declines look nothing like a match, but still point to the next island.
 function letGo(t){
  const name=users[t.pid].name,sail=t.src!=='official'&&state.sail;
- sheet('돌이 다시 돌아왔어요','<div class="homeStone">'+avatar(me,92)+'<svg viewBox="0 0 150 62" fill="none" aria-hidden="true"><g stroke="var(--brand)" stroke-width="3" stroke-linecap="round" opacity=".45"><path d="M6 46q11-9 22 0t22 0 22 0 22 0 22 0 22 0"/><path d="M28 57q9-7 18 0t18 0 18 0 18 0"/></g><g transform="rotate(-7 74 32)"><ellipse cx="74" cy="33" rx="27" ry="11" fill="#8fa5b8"/><path d="M74 36c-6-3-9-5-9-8a4 4 0 0 1 9-1 4 4 0 0 1 9 1c0 3-3 5-9 8Z" fill="var(--heart)"/></g></svg></div><div class="center"><h2>이번엔 여기까지예요</h2><p>'+name+'님과는 마음이 닿지 않았어요.<br>돌아온 돌은 다른 섬에 또 던질 수 있어요.</p></div>'+btn(sail?'다른 섬으로 떠나기':'나들이 둘러보기',sail?'next':'go:feed','primary',sail?'Sailboat':'Compass')+btn('닫기','close','quiet'))
+ sheet('이번엔 여기까지예요','<div class="rainy"><svg viewBox="0 0 120 74" fill="none" aria-hidden="true"><g class="rainDrops" stroke="#8fb4dc" stroke-width="3.5" stroke-linecap="round"><path d="M38 55v9"/><path d="M60 58v9"/><path d="M82 55v9"/></g><path d="M34 48a16 16 0 0 1-1-32 23 23 0 0 1 43-4 18 18 0 0 1 11 36Z" fill="#cdd6e8"/><path d="M34 48a16 16 0 0 1-13-25c4 12 20 18 38 17 14 0 30-3 41-9a18 18 0 0 1-13 17Z" fill="#b5c1da"/></svg>'+avatar(me,96)+'</div><div class="center"><h2>마음이 닿지 않았어요</h2><p>이번엔 '+name+'님과 인연이 아니었나 봐요.<br>비는 금방 그쳐요. 다른 섬으로 가볼까요?</p></div>'+btn(sail?'다른 섬으로 떠나기':'나들이 둘러보기',sail?'next':'go:feed','primary',sail?'Sailboat':'Compass')+btn('닫기','close','quiet'))
 }
 // The host throws one back before anything is matched.
 function answer(t){
@@ -392,7 +393,7 @@ function answer(t){
  toss.mode='fly';toss.back=done;toss.no=no;
  $('#hud').innerHTML='<div class="throwUI flying"><div class="throwTop"><span class="throwTitle" role="status">'+esc(users[t.pid].name)+'님의 답이 오고 있어요</span></div></div>';
  $('.throwUI').onclick=done;
- toss.timer=setTimeout(()=>Island.launch(no?{back:true,drift:true,speed:1.15}:{skips:5,back:true,speed:1.45}),260)
+ toss.timer=setTimeout(()=>no?Island.decline():Island.launch({skips:5,back:true,speed:1.45}),260)
 }
 function face(p){return '<div class="faces center">'+portrait(p)+'<h3>'+esc(p.name)+' · '+p.age+'세</h3></div>'}
 function turnStone(){

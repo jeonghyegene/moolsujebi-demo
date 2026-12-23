@@ -214,5 +214,7 @@ nav button.on svg{color:var(--brand)}@media(hover:hover){nav button:hover svg{co
 @keyframes zoomFade{from{opacity:0}}
 @keyframes zoomIn{from{transform:scale(.86);opacity:.3}}
 .option .replied{color:var(--ink);font-weight:700}
-.homeStone{display:flex;align-items:flex-end;justify-content:center;gap:4px;padding-top:6px}.homeStone>svg{width:150px;animation:stoneFloat 2.6s ease-in-out infinite}
-@keyframes stoneFloat{50%{transform:translateY(-4px) rotate(1.5deg)}}
+.rainy{display:flex;flex-direction:column;align-items:center;padding-top:2px}.rainy svg:first-child{width:112px;margin-bottom:-13px;position:relative;z-index:1}
+.rainDrops path{animation:rainDrop .9s linear infinite}.rainDrops path:nth-child(2){animation-delay:-.35s}.rainDrops path:nth-child(3){animation-delay:-.62s}
+@keyframes rainDrop{from{transform:translateY(-7px);opacity:0}35%{opacity:1}to{transform:translateY(7px);opacity:0}}
+.skipPop.plop{-webkit-text-stroke-color:#3d4a7a;font-size:29px;animation-duration:1.05s}

@@ -142,7 +142,7 @@ function cottage(x,z,yaw){
  },.94)
 }
 
-function stone(c,hat){
+function stone(c,hat,sad=false){
  const eye='#302b32';
  group([0,.564,0],tilt(-.28),()=>{
  ball(c,0,0,0,.727,.595,.562,32,.79);
@@ -151,7 +151,9 @@ function stone(c,hat){
  ball('#ff9e90',.404*i,-.05,.492,.096,.05,.024,12);
  ball(white,.227*i-.013,.093,.574,.014)
  }
- for(let i=0;i<6;i++)line(eye,[(i-3)*.028,-.065+.005*(i-3)**2,.562],[(i-2)*.028,-.065+.005*(i-2)**2,.562],.014);
+ const lip=v=>sad?-.045-.005*(v-3)**2:-.065+.005*(v-3)**2;
+ for(let i=0;i<6;i++)line(eye,[(i-3)*.028,lip(i),.562],[(i-2)*.028,lip(i+1),.562],.014);
+ if(sad)for(let i of [-1,1])line(eye,[i*.15,.2,.535],[i*.275,.165,.515],.015);
  if(hat===0){
  line('#598f30',[0,.53,0],[.025,.819,0],.035);
  for(let s of [-1,1])group([.023+s*.204,.855+s*.033,0],roll(s*.456),()=>ball(s>0?'#6ac52f':'#a2d630',0,0,0,.274,.108,.137))
@@ -318,14 +320,14 @@ layout(location=2) in vec3 c;
 layout(location=3) in float tag;
 uniform mat4 view, light;
 uniform vec4 actor;
-uniform float time;
+uniform float time,squash;
 out vec3 pos,N,col,uv;
 out float mode;
 void main(){
  pos=p;N=n;mode=tag;col=c;
  if(tag==1.){
  float s=sin(actor.w),d=cos(actor.w);
- mat2 r=mat2(d,-s,s,d);pos.xz=r*p.xz;N.xz=r*n.xz;pos.y*=1.+.018*sin(3.*time);pos+=actor.xyz;
+ mat2 r=mat2(d,-s,s,d);pos.xz=r*p.xz;N.xz=r*n.xz;pos.y*=(1.+.018*sin(3.*time))*(1.-squash);pos+=actor.xyz;
  }
  if(tag==2.){pos.x+=.09*sin(time*2.+p.y);pos.y+=.054*cos(1.8*time+p.y);}
  if(tag==3.){pos.y+=.068*sin(time*1.9)+.04*cos(2.*time)*(pos.x+7.45);}
@@ -343,6 +345,9 @@ uniform float time;
 uniform sampler2DShadow shadow;
 uniform vec4 rip[8];
 uniform vec3 islet,drop;
+uniform float mood;
+// Dusk settles over the whole scene when a stone is let go.
+vec3 dusk(vec3 c){float l=dot(c,vec3(.3,.59,.11));return mix(c,mix(vec3(l),c,.8)*vec3(.71,.69,.9)+vec3(.035,.02,.06),mood);}
 float hash(vec2 p){vec3 v=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);}
 float noise(vec2 p){
 vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -384,7 +389,7 @@ void main(){
  sea*=1.-.3*drop.z*(1.-smoothstep(.12,.42,length((p-drop.xy)*vec2(1.,1.15))));
  }
  if(dist<1.8)sea*=mix(vec3(.49,.82,.876),vec3(1.),shadowed(.0035));
- color=vec4(sea,1.);return;
+ color=vec4(dusk(sea),1.);return;
  }
  vec3 n=normalize(N);float l=dot(n,sun);
  float vis=shadowed(.0014+.0027*(1.-max(0.,l)));
@@ -392,7 +397,7 @@ void main(){
  vec3 base=col*bright+(.069*vec3(.35,.66,1.))*(1.-vis*max(l,0.));
  base+=.071*pow(max(0.,dot(n,normalize(cam+sun))),23.)*vis;
  base+=.061*pow(1.-clamp(dot(n,cam),0.,1.),3.)*max(0.,n.y+.3);
- color=vec4(base,1.);
+ color=vec4(dusk(base),1.);
 }`
 function basis(yaw,el){
  let front=[sin(yaw)*cos(el),sin(el),cos(yaw)*cos(el)],right=[cos(yaw),0,-sin(yaw)];return [right,cross(front,right),front]
@@ -438,9 +443,14 @@ function startThrow(p,fn,back=false){
   ball('#8fc04a',x,.361,z,.6,.012,.44);
   rock(x-1.62,-.03,z+.5,.36);rock(x+1.5,-.05,z+.72,.24);
   bush(x-.86,.33,z+.05,.3);star(x+1.12,z+.62,.17);
-  for(let [a,b,c] of [[-.72,.52,red],[-.45,.7,yellow],[.72,-.42,'#fff']])flower(x+a,.34,z+b,c,1.1)
+  for(let [a,b,c] of [[-.72,.52,red],[-.45,.7,yellow],[.72,-.42,white]])flower(x+a,.34,z+b,c,1.1)
  });
  parts.me=part(()=>group([0,0,0],0,()=>stone(p.color,p.hat),.9,1));
+ parts.sad=part(()=>group([0,0,0],0,()=>stone(p.color,p.hat,true),.9,1));
+ parts.cloud=part(()=>group([0,0,0],0,()=>{
+  for(let [x,y,z,r,c] of [[0,0,0,.62,'#dfe5f2'],[-.62,-.08,.05,.45,'#cfd7ea'],[.64,-.1,0,.47,'#c9d2e8'],[-.28,.3,-.05,.45,'#eef1f8'],[.32,.25,0,.4,'#e6ebf5']])ball(c,x,y,z,r,r*.74,r*.8,16)
+ },1,1));
+ parts.rain=part(()=>group([0,0,0],0,()=>ball('#ffffff',0,0,0,.042,.19,.042,6),1,1));
  parts.stone=part(()=>group([0,0,0],0,()=>{
   ball('#8fa5b8',0,.1,0,.5,.15,.42,16);
   for(let s of [-1,1])ball(red,s*.09,.235,-.04,.12,.045,.112,10);
@@ -457,19 +467,35 @@ function hops(a,b,n){
  const step=Array.from({length:n-1},(_,i)=>pow(.87,i)),sum=step.reduce((x,y)=>x+y,0)||1;let s=0;
  return [a,...step.map(v=>{s+=v/sum;return a.map((x,i)=>mix(x,b[i],s))})]
 }
-function launch({skips=1,reach=1,back=false,land=true,drift=false,speed=1}){
+function launch({skips=1,reach=1,back=false,land=true,speed=1}){
  if(!game)return;
  const me=[ISLET[0]+.95,.37,ISLET[2]-.25],host=[-.82,.61,1.95];
  const near=[-1.72,0,10.2],bay=[ISLET[0]+.62,0,ISLET[2]-1.72];
  const from=back?[-.82,.61,1.95]:game.stone.slice(),end=near.map((x,i)=>mix(x,SHORE[i],reach));
  const pts=back?hops([-.84,0,6.1],bay,skips):hops(near,end,skips);
  const legs=[];let at=from,t=0;
- // A stone that is let go is set on the water and carried home by the waves.
- if(drift){legs.push({a:at,b:[-.84,0,6.1],t,time:.55,high:.75,calm:true});t+=.55;legs.push({a:[-.84,0,6.1],b:bay,t,time:2.1,high:0,drift:true,calm:true});t+=2.1;at=bay}
- else pts.forEach((p,i)=>{const d=hypot(p[0]-at[0],p[2]-at[2]),time=i?.17+.13*d:back?.62:.3;legs.push({a:at,b:p,t,time,high:i?.2+.36*d:back?.85:.12});t+=time;at=p});
- if(land){legs.push({a:at,b:back?me:host,t,time:drift?.45:.6,high:drift?.6:1.25,last:true})}
+ pts.forEach((p,i)=>{const d=hypot(p[0]-at[0],p[2]-at[2]),time=i?.17+.13*d:back?.62:.3;legs.push({a:at,b:p,t,time,high:i?.2+.36*d:back?.85:.12});t+=time;at=p});
+ if(land){legs.push({a:at,b:back?me:host,t,time:.6,high:1.25,last:true})}
  for(const leg of legs){leg.t/=speed;leg.time/=speed}
  game.flight={legs,i:0,start:performance.now(),back,land};game.sunk=false;game.shot=back?'back':'fly';game.charge=0;changed=true
+}
+// Let go: the host turns away, the stone sinks, and a small cloud finds my islet at dusk.
+function decline(){if(game){game.sad={t:performance.now()};game.shot='host';changed=true}}
+function stepSad(ts,dt){
+ const s=game,q=s.sad,t=(ts-q.t)/1000,soft=(a,b)=>{const u=clamp((t-a)/(b-a),0,1);return u*u*(3-2*u)},sea=[-.95,0,7.1];
+ s.away=soft(.35,.85);s.mood=soft(.55,1.6);s.cloud=soft(2.35,3.05);s.droop=soft(2.75,3.2);
+ if(t>.35&&!q.hop){q.hop=true;jump=performance.now()}
+ const u=clamp((t-1)/.65,0,1);
+ s.stone=[-.82,.61,1.95].map((x,i)=>mix(x,sea[i],u));s.stone[1]+=1.15*4*u*(1-u);s.spin+=dt*(u<1?3:1);
+ if(u===1){
+  if(!q.plop){q.plop=true;splash(sea,2);s.fn('plop',1,sea)}
+  s.stone[1]=-.9*clamp((t-1.65)/.35,0,1);s.sunk=true;
+  if(t>1.95&&!q.bubble){q.bubble=true;splash(sea,.5,true)}
+ }
+ s.shot=t<1?'host':t<2.2?'sink':'home';s.turn=soft(2.2,2.7);
+ if(s.cloud>.9&&ts-(q.wet||0)>190){q.wet=ts;const a=ts*.0137;splash([ISLET[0]+cos(a)*2.35,0,ISLET[2]+sin(a)*1.9],.3,true)}
+ if(t>4.7&&!q.done){q.done=true;s.fn('land')}
+ dirty=true
 }
 function splash(p,power,calm=false){
  const now=performance.now();
@@ -478,10 +504,11 @@ function splash(p,power,calm=false){
 }
 function stepThrow(ts,dt,mob){
  const f=game.flight,s=game;
- if(f){
+ if(s.sad){stepSad(ts,dt);if(game!==s)return}
+ else if(f){
   while(f.i<f.legs.length&&ts-f.start>=(f.legs[f.i].t+f.legs[f.i].time)*1000){
    const leg=f.legs[f.i++],end=f.i===f.legs.length;s.stone=leg.b.slice();
-   if(!leg.last){splash(leg.b,leg.calm?.5:end?1.3:.75,leg.calm);s.fn('skip',f.i,leg.b)}
+   if(!leg.last){splash(leg.b,end?1.3:.75);s.fn('skip',f.i,leg.b)}
    if(end){
     f.over=ts;
     if(f.land){if(f.back){s.hop=ts}else jump=performance.now();s.shot=f.back?'home':'host'}else s.sunk=true;
@@ -491,12 +518,7 @@ function stepThrow(ts,dt,mob){
   const leg=f.legs[f.i];
   if(leg){
    const u=clamp(((ts-f.start)/1000-leg.t)/leg.time,0,1);
-   const e=leg.drift?u*u*(3-2*u):u;
-   s.stone=leg.a.map((x,i)=>mix(x,leg.b[i],e));s.stone[1]+=leg.high*4*u*(1-u);s.spin+=dt*(leg.calm?1.6:15);
-   if(leg.drift){
-    s.stone[0]+=.34*sin(u*PI*3)*(1-u);s.stone[1]+=.05+.06*sin(ts*.006);
-    if(ts-(s.wake||0)>300){s.wake=ts;splash(s.stone.slice(),.34,true)}
-   }
+   s.stone=leg.a.map((x,i)=>mix(x,leg.b[i],u));s.stone[1]+=leg.high*4*u*(1-u);s.spin+=dt*15;
   }else if(s.sunk)s.stone[1]=-1.1*clamp((ts-f.over)/420,0,1);
   if(f.back&&f.over)s.turn=min(1,s.turn+dt*2.6);
   dirty=true
@@ -508,7 +530,8 @@ function stepThrow(ts,dt,mob){
  const room=max(210,H-(mob?232:250)),wideK=min(W/12.9,room/12.4),up=p=>dot(p,basisNow[1]);
  const aim={x:-.75,u:-1.72,k:wideK,y:(mob?62:70)+room/2},mid=H*.5;
  const goal={aim,fly:{x:s.stone[0]*.8,u:mix(aim.u,up(s.stone),.62),k:wideK*1.28,y:mid},host:{x:-.2,u:.45,k:wideK*1.62,y:mid},home:{x:ISLET[0]+.35,u:up(ISLET)+.7,k:wideK*1.72,y:mid}};
- goal.back=goal.fly;const to=goal[s.shot];
+ goal.back=goal.fly;goal.sink={x:-.7,u:up([-.95,0,7.1])+.9,k:wideK*1.75,y:mid};
+ if(s.sad)goal.home={x:ISLET[0],u:up(ISLET)+1.15,k:wideK*2.05,y:mid};const to=goal[s.shot];
  if(!s.cam)s.cam={x:-.1,u:.2,k:k,y:cy};
  const ease=1-Math.exp(-dt*(s.shot==='aim'?4.2:5.2));
  for(const key in to)s.cam[key]=mix(s.cam[key],to[key],ease);
@@ -519,7 +542,13 @@ function drawThrow(u,ts){
  part('land',[0,0,0],0);
  const face=Math.atan2(HOST[0]-ISLET[0],HOST[2]-ISLET[2]),since=s.flight&&!s.flight.back?clamp((ts-s.flight.start)/480,0,1):1;
  const lift=.5*sin(PI*clamp((ts-s.hop)/460,0,1))+.32*sin(PI*since)*(since<1);
- part('me',[ISLET[0]-.1*s.charge,ISLET[1]+lift,ISLET[2]+.2*s.charge],face-.5*s.charge+(since<1?TAU*since:0)-(face-.1)*s.turn);
+ g.uniform1f(u('squash'),.17*(s.droop||0));
+ part(s.droop>.25?'sad':'me',[ISLET[0]-.1*s.charge,ISLET[1]+lift,ISLET[2]+.2*s.charge],face-.5*s.charge+(since<1?TAU*since:0)-(face-.1)*s.turn);
+ g.uniform1f(u('squash'),0);
+ if(s.cloud){
+  const top=[ISLET[0]+3.4*(1-s.cloud),2.55+.07*sin(ts*.002),ISLET[2]];part('cloud',top,0);
+  if(s.cloud>.9)for(let i=0;i<22;i++){const fall=(ts*.0011+i*.383)%1,a=i*2.4;part('rain',[top[0]+cos(a)*(.3+.13*(i%6)),mix(2.15,.42,fall),top[2]+.35+sin(a)*(.2+.09*(i%5))],0)}
+ }
  if(!s.sunk||s.stone[1]>-.6)part('stone',s.stone,s.spin);
  for(const d of s.drops){const t=(ts-d.t)/1000,p=[d.p[0]+d.v[0]*t,d.p[1]+.05+d.v[1]*t-4.4*t*t,d.p[2]+d.v[2]*t];if(p[1]>-.08)part('drop',p,0)}
 }
@@ -566,7 +595,7 @@ function draw(ts){
  function render(p,m,n){
  let u=l=>g.getUniformLocation(p,l);
  g.useProgram(p);g.uniformMatrix4fv(u('view'),false,m);g.uniformMatrix4fv(u('light'),false,lm);
- g.uniform4f(u('actor'),...hero,yaw+.13);g.uniform1f(u('time'),t);g.uniform3fv(u('sun'),lightCam[2]);g.uniform3fv(u('cam'),basisNow[2]);g.clear(g.DEPTH_BUFFER_BIT|g.COLOR_BUFFER_BIT);g.uniform3f(u('islet'),ISLET[0],ISLET[2],game?1:0);
+ g.uniform4f(u('actor'),...hero,yaw+.13+(game?.away||0)*PI);g.uniform1f(u('mood'),game?.mood||0);g.uniform1f(u('squash'),0);g.uniform1f(u('time'),t);g.uniform3fv(u('sun'),lightCam[2]);g.uniform3fv(u('cam'),basisNow[2]);g.clear(g.DEPTH_BUFFER_BIT|g.COLOR_BUFFER_BIT);g.uniform3f(u('islet'),ISLET[0],ISLET[2],game?1:0);
  if(game){
   g.uniform3f(u('drop'),game.stone[0],game.stone[2],game.stone[1]>0?clamp(1.15-game.stone[1]*.4,.25,1):0);
   g.uniform4fv(u('rip'),new Float32Array(Array.from({length:8},(_,i)=>{const r=game.rips[i];return r?[r.p[0],r.p[2],max(0,ts-r.t)/1000,r.power]:[0,0,0,0]}).flat()))
@@ -691,5 +720,5 @@ function show(style,person,ed,reset){
  size()
 }
 function endThrow(){if(!game)return;game=null;controls('reset');hero=HOST.slice();target=hero.slice()}
-return {init,show,controls,turnPortrait,startThrow,launch,endThrow,charge(v){if(game)game.charge=v},aim(){if(game){game.flight=null;game.sunk=false;game.shot='aim'}},at(p){return project(p)},arrive(){arrival=performance.now();changed=true},greet(on){greeting=on?performance.now():null;changed=true},hide(){arrival=greeting=game=null;visible=false}}
+return {init,show,controls,turnPortrait,startThrow,launch,decline,endThrow,charge(v){if(game)game.charge=v},aim(){if(game){game.flight=null;game.sunk=false;game.shot='aim'}},at(p){return project(p)},arrive(){arrival=performance.now();changed=true},greet(on){greeting=on?performance.now():null;changed=true},hide(){arrival=greeting=game=null;visible=false}}
 })();
