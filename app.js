@@ -4,8 +4,8 @@ function icon(n,w=21){return '<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 
 const graphic=(s,v=64)=>'<svg viewBox="0 0 '+v+' '+v+'" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+s+'</svg>';
 const logo=graphic('<g fill="currentColor"><path d="M7 36C3 30 9 19 19 15C30 11 40 13 43 21C46 30 39 37 25 39C16 41 10 40 7 36Z"/><path d="M5 48Q18 43 32 44Q52 39 59 44C66 50 45 56 29 56C11 57-4 54 5 48M12 50C18 54 48 51 52 46Q27 51 12 50" fill-rule="evenodd"/><ellipse cx="53" cy="15" rx="4" ry="7" transform="rotate(32 53 15)"/><circle cx="59" cy="27" r="3"/></g><g fill="white"><ellipse cx="25" cy="25" rx="2.3" ry="3.3"/><ellipse cx="35" cy="23" rx="2.3" ry="3.3"/></g>');
 const art={
-deco:graphic('<path d="M49 43c9-2 13-9 10-18C54 9 33 3 18 12 3 20-1 42 14 53c13 10 29 6 26-3-2-6 1-6 9-7" fill="#dd863c"/><path d="M49 39c9-2 13-9 10-18C53 7 33 1 18 10 3 18-1 38 14 49c13 10 29 7 26-3-2-6 1-6 9-7" fill="#ffcc75"/><circle cx="16" cy="33" r="5" fill="#1bb88c"/><circle cx="22" cy="19" r="5" fill="#ff634a"/><circle cx="37" cy="15" r="5" fill="#fff6e3"/><circle cx="49" cy="25" r="5" fill="#3d92f7"/><circle cx="25" cy="44" r="5" fill="white"/><path d="M40 42 58 13" stroke="#1568d3" stroke-width="7" stroke-linecap="round"/><path d="m39 44 5-8" stroke="#d9edf3" stroke-width="9"/><path d="M29 54q4-2 4-9c3-10 15-1 9 5-3 4-9 5-13 4Z" fill="#935638"/>'),
-bottle:graphic('<g transform="rotate(25 32 32)"><rect x="25" y="2" width="15" height="14" rx="3" fill="#c77e37"/><path fill="#8fe8fa" stroke="#299fdb" stroke-width="2.4" d="M24 12h17v12q11 5 10 15l-1 14q-1 7-8 7H22q-7 0-7-7V37q0-8 9-13Z"/><path fill="#37b5ea" d="M17 40q8-6 15-1t17-1l-1 16q0 4-6 4H22q-5 0-5-6"/><rect x="22" y="10" width="21" height="7" rx="3.5" fill="#58cbea"/><rect x="21" y="11" width="14" height="3" rx="1" fill="white"/><path stroke="#f5ffff" stroke-width="4" stroke-linecap="round" d="M27 28q-7 4-6 11"/><path fill="#fff8dc" d="M23 53l10-24 11 5-10 23z"/><path stroke="#f98357" stroke-width="3" d="m28 41 11 5"/></g>'),
+deco:graphic('<path d="M49 43c9-2 13-9 10-18C54 9 33 3 18 12 3 20-1 42 14 53c13 10 29 6 26-3-2-6 1-6 9-7" fill="#dd863c"/><path d="M49 39c9-2 13-9 10-18C53 7 33 1 18 10 3 18-1 38 14 49c13 10 29 7 26-3-2-6 1-6 9-7" fill="#ffcc75"/><circle cx="16" cy="33" r="5" fill="#1bb88c"/><circle cx="22" cy="19" r="5" fill="#ff634a"/><circle cx="37" cy="15" r="5" fill="#fff6e3"/><circle cx="49" cy="25" r="5" fill="var(--brand)"/><circle cx="25" cy="44" r="5" fill="white"/><path d="M40 42 58 13" stroke="var(--ink)" stroke-width="7" stroke-linecap="round"/><path d="m39 44 5-8" stroke="#d9edf3" stroke-width="9"/><path d="M29 54q4-2 4-9c3-10 15-1 9 5-3 4-9 5-13 4Z" fill="#935638"/>'),
+bottle:graphic('<g transform="rotate(25 32 32)"><rect x="25" y="2" width="15" height="14" rx="3" fill="#c77e37"/><path fill="var(--tint)" stroke="var(--ink)" stroke-width="2.4" d="M24 12h17v12q11 5 10 15l-1 14q-1 7-8 7H22q-7 0-7-7V37q0-8 9-13Z"/><path fill="var(--brand)" d="M17 40q8-6 15-1t17-1l-1 16q0 4-6 4H22q-5 0-5-6"/><rect x="22" y="10" width="21" height="7" rx="3.5" fill="var(--brand)"/><rect x="21" y="11" width="14" height="3" rx="1" fill="white"/><path stroke="#f5ffff" stroke-width="4" stroke-linecap="round" d="M27 28q-7 4-6 11"/><path fill="#fff8dc" d="M23 53l10-24 11 5-10 23z"/><path stroke="var(--ink)" stroke-width="3" d="m28 41 11 5"/></g>'),
 box:graphic('<rect x="5" y="13" width="54" height="45" rx="9" fill="#a54d24"/><rect x="6" y="10" width="52" height="44" rx="8" fill="#ffac28"/><rect x="10" y="14" width="44" height="35" rx="3" fill="#b95521"/><rect x="10" y="15" width="44" height="10" rx="2" fill="#ef8542"/><path stroke="#ffcb46" stroke-width="5" d="M16 12v40M49 12v40M5 28h54"/><path stroke="#7f371e" stroke-width="3" d="M6 31h52"/><rect x="24" y="25" width="17" height="15" rx="4" fill="#ffe27b"/><path fill="#9f4d27" d="M30 33a3 3 0 1 1 5 0l1 4h-7Z"/><path fill="#ffcf3a" d="M52 1l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/>'),
 coin:graphic('<ellipse fill="#ee9829" cx="32" cy="35" rx="28" ry="26"/><ellipse fill="#ffd24b" cx="32" cy="30" rx="28" ry="25"/><path fill="#fff4bf" d="m32 10 6 13 14 2-10 9 2 14-12-6-13 6 3-14-10-9 14-2Z"/>')};
 function avatar(p,size=55){
@@ -13,7 +13,7 @@ function avatar(p,size=55){
 }
 function avatarArt(p){
  let hat=['<path d="M32 24Q32 6 15 8q0 12 17 12Q37 3 51 5q0 15-19 15" fill="#72be39"/>','<g stroke="#44372f" stroke-width="1.7"><circle cx="24" cy="36" r="7"/><circle cx="42" cy="36" r="7"/><path d="M31 36h4"/></g>','<circle cx="33" cy="15" r="8" fill="#ff9021"/><ellipse fill="#5c9d39" cx="39" cy="7" rx="6" ry="3"/>','<path d="M8 38C8 4 57 4 57 38" stroke="#508fdb" stroke-width="5"/><path d="M8 32v10m48-10v10" stroke="#246cb5" stroke-width="9" stroke-linecap="round"/>','<path d="M12 26Q20 5 42 13Q51 15 53 25Z" fill="#fc624f"/><ellipse cx="43" cy="24" rx="17" ry="4" fill="#da4239"/>'][p.hat];
- return graphic('<ellipse cx="32" cy="54" rx="23" ry="3" fill="#ADD4E7"/><path d="M7 44C5 34 14 18 28 17c16-2 26 9 29 22q4 17-23 16Q9 56 7 44" fill="'+p.color+'"/><g fill="#3f3334"><ellipse cx="24" cy="36" rx="1.9" ry="2.9"/><ellipse cx="42" cy="36" rx="1.9" ry="2.9"/></g><path d="M30 40q3 3 6 0" stroke="#443536" stroke-width="1.6" stroke-linecap="round"/><g fill="#ffaaa1"><ellipse cx="18" cy="41" rx="3.7" ry="2"/><ellipse cx="48" cy="41" rx="3.7" ry="2"/></g>'+hat)
+ return graphic('<ellipse cx="32" cy="54" rx="23" ry="3" fill="var(--brand-shadow)"/><path d="M7 44C5 34 14 18 28 17c16-2 26 9 29 22q4 17-23 16Q9 56 7 44" fill="'+p.color+'"/><g fill="#3f3334"><ellipse cx="24" cy="36" rx="1.9" ry="2.9"/><ellipse cx="42" cy="36" rx="1.9" ry="2.9"/></g><path d="M30 40q3 3 6 0" stroke="#443536" stroke-width="1.6" stroke-linecap="round"/><g fill="#ffaaa1"><ellipse cx="18" cy="41" rx="3.7" ry="2"/><ellipse cx="48" cy="41" rx="3.7" ry="2"/></g>'+hat)
 }
 const basePeople=[
 ['소담',32,'송파구','좋은 음악과 느긋한 산책을 좋아해요.',['산책','카페','전시'],'#fff2da',0,8,2,'산책 끝에 찾아낸 동네 빵집. 갓 나온 크루아상이 최고였어요.','일요일 아침에 듣는 재즈'],
@@ -43,7 +43,7 @@ function applyBrand(){
 }
 function brandPicker(){
  const active=document.documentElement.dataset.brand;
- return '<section class="palette"><div class="spread"><b>로고와 버튼 색상</b><span class="brandSample">'+logo+'물수제비</span></div><div class="choices">'+Object.entries(brands).map(([key,label])=>
+ return '<section class="palette"><div class="spread"><b>브랜드 컬러</b><span class="brandSample">'+logo+'물수제비</span></div><div class="choices">'+Object.entries(brands).map(([key,label])=>
   '<button type="button" class="swatch" data-brand="'+key+'" data-do="brandChoice:'+key+'" aria-pressed="'+(key===active)+'"><span>'+(key===active?icon('Check',17):'')+'</span>'+label+'</button>'
  ).join('')+'</div></section>'
 }
@@ -180,9 +180,9 @@ function boat(){
  <ellipse cx="106" cy="147" rx="82" ry="9" fill="#2489a6" opacity=".24"/>
  <g class="roll">
   <path d="M104 125V12" stroke="#855a39" stroke-width="6" stroke-linecap="round"/>
-  <path d="M101 12Q83 5 59 19L79 22 72 32Q87 24 101 26" fill="#ff6855"/>
+  <path d="M101 12Q83 5 59 19L79 22 72 32Q87 24 101 26" fill="var(--brand)"/>
   <path d="M111 24Q156 51 177 105Q141 98 111 106Z" fill="url(#cloth)"/>
-  <path d="M111 45Q136 52 146 60L157 74Q137 66 111 65Z" fill="#ff7864"/>
+  <path d="M111 45Q136 52 146 60L157 74Q137 66 111 65Z" fill="var(--brand)"/>
   <path d="M97 33Q69 76 40 101Q68 86 97 91Z" fill="#fff9e1"/>
   <svg x="28" y="64" width="68" height="68">${stone}</svg>
   <path d="M28 116Q104 127 185 110Q168 153 117 149L62 146Q41 142 28 116" fill="url(#hull)"/>
@@ -256,7 +256,7 @@ function feed(){
 function empty(txt,t,c){return '<div class="empty stack">'+icon('Waves',38)+'<p>'+txt+'</p>'+btn(t,c,'secondary')+'</div>'}
 function detail(o){
  if(!o)return;selection=o;let host=users[o.host],applied=state.joined[o.id],old=state.chats.find(c=>c.trip?.id===o.id&&!c.left);
- let body=photo(o.pic,'heroPic')+'<h2>'+esc(o.title)+'</h2><p class="muted">'+esc(o.desc)+'</p><div class="surface stack">'+[['MapPin',esc(o.area)],['CalendarDays',tripTime(o)],['Clock',o.duration+' · '+(o.team?'2:2':'1:1')+' · '+esc(o.cost)]].map(([i,t])=>'<div class="cardline">'+icon(i,19)+t+'</div>').join('')+'</div>';
+ let body=photo(o.pic,'heroPic')+'<h2>'+esc(o.title)+'</h2><p class="muted">'+esc(o.desc)+'</p><div class="surface stack">'+[['MapPin',esc(o.area)],['CalendarDays',tripTime(o)],['Clock',o.duration+' · '+(o.team?'2:2':'1:1')+' · '+esc(o.cost)]].map(([i,t])=>'<div class="cardline' + (i==='MapPin'?' place':'') + '">'+icon(i,19)+t+'</div>').join('')+'</div>';
  if(!o.official&&!o.mine)body+=btn(avatar(host,50)+'<div class="grow"><b>'+host.name+' · '+host.age+'세</b><small>'+host.bio+'</small></div><em>섬 둘러보기</em>','member:'+host.id,'wide option');
  if(o.official)body+='<p class="small">같은 활동을 좋아하고 시간이 겹치는 돌멩이를 만나요. 고른 날짜는 상대에게 공개되지 않아요.</p>';
  if(o.mine)body+=old?btn('대화방 열기','room:'+old.id):opt('Mail','신청한 돌멩이 보기','나에게만 보이는 가상 신청이에요.','inbox');
