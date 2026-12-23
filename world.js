@@ -409,7 +409,7 @@ function upload(){
  if(g){g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint32Array(I),g.STATIC_DRAW)}
  dirty=true
 }
-let arrival=null;
+let arrival=null,greeting=null;
 let yaw=0,el=.617,zoom=1,dx=0,dy=0,W,H,k,cx,cy,basisNow,hero=[0,.598,1.322],target=hero.slice(),jump=0,visible=false,was=0,changed=true;
 function size(){
  W=can.clientWidth;H=can.clientHeight;if(!W||!H)return;
@@ -423,6 +423,13 @@ function draw(ts){
  requestAnimationFrame(draw);if(!visible||!W||!H||document.hidden)return;
  let t=ts*.001,dt=min(.09,t-was),dist=hypot(hero[0]-target[0],hero[2]-target[2]);
  if(arrival!==null)changed=true;
+ // Three shrinking hops, a short rest, then again.
+ let hop=0;
+ if(greeting!==null){
+  const beat=max(0,ts-greeting)%2300/400,i=Math.floor(beat);
+  if(i<3)hop=[.46,.32,.18][i]*sin(PI*(beat-i));
+  if(i<4)changed=true
+ }
  if(!changed&&dt<(g?.05:.1)&&dist<.005)return;
  if(!g&&!changed&&dist<.005&&ts-jump>580)return;
  changed=false;was=t;
@@ -438,7 +445,7 @@ function draw(ts){
    if(travel===1)arrival=null
  }
  if(dist>.004){let m=min(1,dt*4.41/dist);hero[0]=mix(hero[0],target[0],m);hero[2]=mix(hero[2],target[2],m);dirty=true}
- hero[1]=height(hero[0],hero[2])+.233*abs(sin(13*t))*min(1,dist*2)+.4*sin(PI*clamp((ts-jump)/490,0,1));
+ hero[1]=height(hero[0],hero[2])+.233*abs(sin(13*t))*min(1,dist*2)+.4*sin(PI*clamp((ts-jump)/490,0,1))+hop;
  if(g){
  let view=matrix(basisNow,2*k/W,2*k/H,cx*2/W-1,1-cy*2/H);
  function render(p,m,n){
@@ -556,11 +563,11 @@ function init(canvas,holder,fn){
  requestAnimationFrame(draw)
 }
 function show(style,person,ed,reset){
- visible=true;arrival=null;if(reset){controls('reset');hero=[0,.598,1.322];target=hero.slice()}
+ visible=true;arrival=greeting=null;if(reset){controls('reset');hero=[0,.598,1.322];target=hero.slice()}
  world(style,person,ed);upload();
  markers.innerHTML=ed?'':Object.entries({...spots,me:{type:''}}).map(([key,s])=>'<button class="pin '+key+'" aria-label="'+pinNames[key]+'" title="'+pinNames[key]+'" data-pin="'+key+'">'+(s.type?icon(s.type,21):'')+'</button>').join('');
  markers.onclick=e=>{let el=e.target.closest('[data-pin]');if(el){jump=performance.now();changed=true;action(el.dataset.pin)}};
  size()
 }
-return {init,show,controls,turnPortrait,arrive(){arrival=performance.now();changed=true},hide(){arrival=null;visible=false}}
+return {init,show,controls,turnPortrait,arrive(){arrival=performance.now();changed=true},greet(on){greeting=on?performance.now():null;changed=true},hide(){arrival=greeting=null;visible=false}}
 })();

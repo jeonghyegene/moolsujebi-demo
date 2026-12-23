@@ -230,17 +230,29 @@ function nextIsland(){
  const id=routeQueue.shift();
  routeQueue.push(id);
  tab='sail';wide=false;visit(id,'sail');
- if(reduceMotion())return;
+ if(reduceMotion())return greet();
  const fx=$('#voyageFX');
  $('#sea').classList.add('sailing');
  fx.innerHTML='<div class="destination">'+icon('Sailboat',20)+esc(users[id].name)+'의 섬으로</div><div class="sailboat"><div class="wake"></div>'+boat()+'</div>';
  fx.hidden=false;Island.arrive();
- arrivalTimer=setTimeout(stopTravel,1650)
+ arrivalTimer=setTimeout(()=>{stopTravel();greet()},1650)
+}
+// The host pebble hops and invites a tap until its photo is opened.
+function greet(){
+ const pin=$('#pins .pin.me');if(!pin)return;
+ const text='저를 누르면 사진이 보여요';
+ pin.innerHTML='<span class="pinSay">'+text+'</span>';
+ pin.setAttribute('aria-label',text);
+ Island.greet(!reduceMotion())
+}
+function endGreet(){
+ $('.pinSay')?.remove();Island.greet(false)
 }
 
 function face(p){return '<div class="faces center">'+portrait(p)+'<h3>'+esc(p.name)+' · '+p.age+'세</h3></div>'}
 function turnStone(){
  let p=users[who];if(!who){stoneDraft={...me};return dress()}
+ endGreet();
  if(from!=='sail'||!state.sail)return profile();
  sheet(p.name+'님이 돌아봤어요',portrait(p,true)+'<div class="center"><h2>'+p.name+' · '+p.age+'세</h2><p>'+p.bio+'</p></div>'+btn('물수제비 던지기','throw','primary','Heart')+btn('섬 더 둘러보기','close','quiet'))
 }
