@@ -64,7 +64,19 @@ function foot9(l){
  f.classList.toggle('none',!f.children.length)
 }
 function card(html,dim=true,then){if(!sheet)openAt=performance.now();sheet=true;if(bell9){bell9.remove();bell9=null}after=then||null;drop();frame9(html,dim);$('#sheet').classList.toggle('dim',dim);on('#sheet',1);on('#act',0);$('#card h2')?.focus({preventScroll:true})}
-function shut(){sheet=false;on('#sheet',0);if(solo)setTimeout(()=>solo&&!sheet&&home9(),320);const f=after;after=null;f?.()}
+// A small question laid over the sheet that asked it: that one steps back, and comes forward again when the question is answered.
+const RISE={duration:380,easing:'cubic-bezier(.2,.9,.25,1)',fill:'both'},copy9=(e,cls)=>{const s=$('#sheet'),u=e.cloneNode(true),a=e.getBoundingClientRect(),b=s.getBoundingClientRect(),x=e.querySelector('.sb'),y=u.querySelector('.sb');u.inert=true;u.classList.add(cls);u.style.cssText='left:'+(a.left-b.left)+'px;top:'+(a.top-b.top)+'px;width:'+a.width+'px;height:'+a.height+'px';s.append(u);if(x&&y)y.scrollTop=x.scrollTop;return u};
+function ask9(html,back){
+ const e=$('#card'),h=e.offsetHeight,u=copy9(e,'und9');frame9(html,true);e.classList.add('top9');e.querySelector('.sx').dataset.do=back;
+ u.to9='translateY('+-Math.max(6,e.offsetHeight-h+18)+'px) scale(.955)';if(calm9())return u.style.transform=u.to9;
+ u.animate([{transform:'none',filter:'brightness(1)'},{transform:u.to9,filter:'brightness(.72)'}],RISE);e.animate([{transform:'translateY(100%)'},{transform:'none'}],RISE).onfinish=v=>v.target.cancel();$('#card h2')?.focus({preventScroll:true})
+}
+const calm9=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function unask9(){
+ const u=$('.und9'),e=$('#card');if(!u)return;const to=u.to9;e.classList.remove('top9');if(!calm9()){const t=copy9(e,'gone9');t.animate([{transform:'none'},{transform:'translateY(105%)'}],{duration:300,easing:'cubic-bezier(.5,0,.8,.5)',fill:'both'}).onfinish=()=>t.remove();e.animate([{transform:to,filter:'brightness(.72)'},{transform:'none',filter:'brightness(1)'}],{duration:340,easing:'cubic-bezier(.3,.7,.3,1)'})}
+ u.remove()
+}
+function shut(){sheet=false;on('#sheet',0);setTimeout(()=>{if(!sheet){$('.und9')?.remove();$('#card').classList.remove('top9')}},300);if(solo)setTimeout(()=>solo&&!sheet&&home9(),320);const f=after;after=null;f?.()}
 // ---------- The island in both views ----------
 // The bottles rest for now: true brings them back. What lies inside is still to be decided.
 const BOTTLES=false;
@@ -192,18 +204,25 @@ const wanted=()=>S.cookies.filter(c=>c.from===mine()&&c.want&&!c.seenw),cut9=t=>
 // The next thing to be told on this phone: a cookie that came, or a coupon of mine that was used.
 function notice(){
  const m=mine();let c=letters().find(c=>!c.told);
- if(c)return{seen:()=>c.told=now(),t:ga(c.from)+' 랜덤쿠키를 보냈어요',s:'눌러서 바로 깨 보세요',no:'바구니에 넣기',yes:'열기',off(){c.found=now();save();scene();A().toast('쿠키 바구니에 넣었어요')},go(){letter(c)}};
+ // It lies in the basket from the moment it is told, so it cannot be lost however the notice goes away.
+ const kept9=()=>A().toast('쿠키 바구니에 넣었어요');
+ if(c)return{seen(){c.told=c.found=now();if(A().tab()==='isle'&&!Island.editing())scene()},t:ga(c.from)+' 랜덤쿠키를 보냈어요',s:'눌러서 바로 깨 보세요',no:'바구니에 넣기',yes:'열기',off:kept9,left:kept9,go(){letter(c)}};
  c=wanted().find(c=>!c.toldw);
- if(c)return{seen:()=>c.toldw=now(),t:ga(c.to)+' 쿠폰을 사용했어요',s:'‘'+cut9(c.text)+'’',art:cookieBit,yes:'알겠어요',go(){c.seenw=now();save();hud()}}
+ if(c)return{seen:()=>c.toldw=now(),t:ga(c.to)+' 쿠폰을 사용했어요',s:'‘'+cut9(c.text)+'’',art:cookieBit,yes:'알겠어요',go(){c.seenw=now();save();hud()}};
+ // A challenge can be taken up right from its notice, wherever the other one is.
+ const d=S.duel,on9=f=>A().tab()==='isle'?f():over9(()=>there(f));
+ if(d?.state==='sent'&&d.first!==m&&d.told===false)return{seen:()=>d.told=now(),t:ga(d.first)+' 물수제비 도전장을 보냈어요',s:'기록은 '+R.sum(d.th[d.first])+'번이에요. 이길 수 있을까요?',art:'<i class="ds9">'+art(d.first)+'</i>',no:'나중에 하기',yes:'받아주기',off(){},go(){on9(()=>S.duel&&atPier())}};
+ const w=S.duelNews;
+ if(w&&w.to===m)return{seen(){S.duelNews=null},t:w.w===2?'물수제비에서 비겼어요':ga(w.w)+' 물수제비에서 이겼어요',s:call(m)+' '+w.s[m]+'번, '+call(1-m)+' '+w.s[1-m]+'번',art:'<i class="ds9">'+art(w.w===2?1-m:w.w)+'</i>',yes:'한 판 더',no:'닫기',off(){},go(){on9(()=>pier())}}
 }
 function ring9(){
  if(root&&A().tab()!=='isle'&&S.phone!==A().phone()){S.phone=A().phone();save();hud();if(bell9){bell9.remove();bell9=null}}
  if(!root||bell9||sheet||duel||hiding||Island.editing()||A().modal())return;const q=notice();if(!q)return;
  q.seen();save();hud();note(880,.12,.25,'sine');note(1175,.14,.3,'sine',.12);
  const e=bell9=document.createElement('div');e.className='ntf9';e.setAttribute('role','alert');e.innerHTML='<button class="tp">'+(q.art||cookieArt)+'<span><b>'+q.t+'</b><small>'+q.s+'</small></span></button><div>'+(q.no?'<button class="kp">'+q.no+'</button>':'')+'<button class="op">'+q.yes+'</button></div>';
- const bye=()=>{if(bell9!==e)return;bell9=null;clearTimeout(t);e.classList.remove('in');setTimeout(()=>e.remove(),350)},t=setTimeout(bye,12000);
+ const bye=left=>{if(bell9!==e)return;if(left===true)q.left?.();bell9=null;clearTimeout(t);e.classList.remove('in');setTimeout(()=>e.remove(),350)},t=setTimeout(bye,12000,true);
  e.querySelector('.op').onclick=()=>{bye();q.go()};e.querySelector('.tp').onclick=()=>{bye();(q.tap||q.go)()};if(q.no)e.querySelector('.kp').onclick=()=>{bye();q.off()};
- let y0=null;e.onpointerdown=v=>{y0=v.clientY};e.onpointermove=v=>{if(y0!==null&&v.clientY-y0<-24){y0=null;bye()}};
+ let y0=null;e.onpointerdown=v=>{y0=v.clientY};e.onpointermove=v=>{if(y0!==null&&v.clientY-y0<-24){y0=null;bye(true)}};
  document.querySelector('#phone').append(e);e.offsetWidth;e.classList.add('in')
 }
 // Opens a cookie right where we are. In the diary the island's sheet comes over for a moment.
@@ -215,9 +234,10 @@ function there(f){
 }
 function home9(){solo=false;const p=document.querySelector('#play9');p.classList.remove('solo');document.querySelector('#isle').append(p);G.dataset.view='map'}
 function basket(tab='in'){
- const m=mine(),wrap=S.cookies.filter(c=>c.to===m&&c.open&&(c.opened||c.found)&&!c.out).reverse(),out=S.cookies.filter(c=>c.from===m).reverse(),h=R.hidden(S,m);
- const inn=wrap.map(c=>'<div class="it'+(c.want?' used':'')+'"><i class="ci">'+(c.opened?cookieBit:cookieArt)+'</i>'+(c.opened?'<div><b>'+esc(c.text)+'</b><span>'+(c.want?'사용 완료':c.type)+'</span></div>'+(c.type==='쿠폰'?'<button data-do="'+(c.want?'done9':'want')+'" data-id="'+c.id+'">'+(c.want?'완료':'쓸래')+'</button>':''):'<div><b>아직 안 연 쿠키</b><span>'+ga(c.from)+' 보냈어요</span></div><button data-do="openc" data-id="'+c.id+'">열기</button>')+'</div>').join('');
- const ot=out.map(c=>'<div class="it"><div><b>'+esc(c.text)+'</b><span>'+(c.want?ga(c.to)+' 사용했어요':c.opened?ga(c.to)+' 열어봤어요':c.found?ga(c.to)+' 바구니에 넣었어요':c.how==='mail'?'바로 보냈어요':SPOT[c.spot].slice(0,2).join(' ')+' · '+(c.open?'찾는 중':'둘이 이어 찍으면'))+'</span></div>'+(!c.found&&!c.opened&&c.how==='isle'?'<button data-do="edit" data-id="'+c.id+'">바꾸기</button>':'')+'</div>').join('');
+ unask9();
+ const m=mine(),wrap=S.cookies.filter(c=>c.to===m&&c.open&&(c.opened||c.found)&&!c.out).reverse().sort((a,b)=>!!a.opened-!!b.opened),out=S.cookies.filter(c=>c.from===m).reverse(),h=R.hidden(S,m);
+ const inn=wrap.map(c=>'<div class="it'+(c.want?' used':'')+'"><i class="ci">'+(c.opened?cookieBit:cookieArt)+'</i>'+(c.opened?'<div><b>'+esc(c.text)+'</b><span>'+(c.want?'사용 완료':c.type==='쪽지'?'읽은 쪽지':c.type)+'</span></div>'+(c.type==='쿠폰'?'<button data-do="'+(c.want?'done9':'want')+'" data-id="'+c.id+'">'+(c.want?'완료':'쓸래')+'</button>':'<button data-do="done9" data-id="'+c.id+'">완료</button>'):'<div><b>아직 안 연 쿠키</b><span>'+ga(c.from)+' 보냈어요</span></div><button data-do="openc" data-id="'+c.id+'">열기</button>')+'</div>').join('');
+ const ot=out.map(c=>'<div class="it"><div><b>'+esc(c.text)+'</b><span>'+(c.want?ga(c.to)+' 사용했어요':c.opened?ga(c.to)+' 열어봤어요':c.how==='mail'?'바로 보냈어요 · 아직 안 열었어요':c.found?ga(c.to)+' 바구니에 넣었어요':SPOT[c.spot].slice(0,2).join(' ')+' · '+(c.open?'찾는 중':'둘이 이어 찍으면'))+'</span></div>'+(!c.found&&!c.opened&&c.how==='isle'?'<button data-do="edit" data-id="'+c.id+'">바꾸기</button>':'')+'</div>').join('');
  const hot=tab==='in'&&h?'<div class="it hot"><i class="ci">'+cookieArt+'</i><div><b>섬 어딘가에 쿠키가 있어요</b><span>'+ga(h.from)+' 숨겼어요</span></div><button data-do="walk">찾으러 가기</button></div>':'';
  card('<h2>쿠키 바구니</h2><div class="tabs"><button data-do="mtab" data-v="in" aria-pressed="'+(tab==='in')+'">보관한 쿠키 '+(wrap.length||'')+'</button><button data-do="mtab" data-v="out" aria-pressed="'+(tab==='out')+'">숨긴 쿠키 '+(out.length||'')+'</button></div><div class="its">'+(tab==='in'?hot+inn||'<p>찾은 쿠키는 여기에 모여요</p>':ot||'<p>아직 숨긴 쿠키가 없어요</p>')+'</div>'+(tab==='in'&&!h&&!inn?'<button class="lk9" data-do="gull">갈매기랑 찾기 연습하기</button>':'')+'<button class="go" data-do="write">쿠키 숨기기</button>')
 }
@@ -243,7 +263,7 @@ let duel=null;
 function pier(){
  const d=S.duel,far=d?.state==='sent';
  if(far&&d.first!==mine())return card('<div class="pals">'+art(d.first)+'</div><h2>'+ga(d.first)+' 도전장을 보냈어요</h2><p>'+call(d.first)+' 기록은 '+R.sum(d.th[d.first])+'번이에요.'+(d.bet?' 내기는 '+d.bet+'!':'')+'</p><button class="go" data-do="accept">'+(d.th[mine()].length?'이어서 던지기':'받아주기')+'</button><button class="no" data-do="shut">나중에 하기</button>'+(d.th[mine()].length?'':'<button class="no" data-do="refuse">거절하기</button>'));
- if(far)return card('<div class="pals">'+art(d.first)+'</div><h2>도전장을 보냈어요</h2><p>내 기록은 모두 '+R.sum(d.th[d.first])+'번이에요. '+ga(other())+' 던지면 결과가 나와요.</p><button class="go" data-do="shut">알겠어요</button><button class="no" data-do="calloff">도전장 취소</button>');
+ if(far)return card('<div class="pals">'+art(d.first)+'</div><h2>도전장을 보냈어요</h2><p>내 기록은 모두 '+R.sum(d.th[d.first])+'번이에요. '+ga(other())+' 던지면 결과가 나와요.</p><button class="lk9" data-do="phone">시연: '+call(other())+' 폰에서 받아보기</button><button class="no" data-do="calloff">도전장 취소</button>');
  if(d?.state==='play')return resume();
  card('<h2>물수제비 뜨기</h2><div class="pals face9"><span>'+art(mine())+'</span><span>'+art(other())+'</span></div><p>세기의 한판 승부!</p>'+(S.log.length?'':'<button class="lk9" data-do="prac">처음이면 연습부터 해볼까요?</button>')+'<button class="go" data-do="duo">한 폰으로 하기</button><button class="go g2" data-do="far">도전장 보내기</button>')
 }
@@ -294,7 +314,7 @@ function sunk(n,w,at){
 }
 const askSend=()=>{const d=S.duel;on('#rings',0);card('<h2>모두 '+R.sum(d.th[d.first])+'번!</h2><p>'+call(1-d.first)+'에게 도전장을 보낼까요?</p><button class="go" data-do="send">도전장 보내기</button><button class="no" data-do="calloff">그만두기</button>',false)};
 async function result(){
- const d=S.duel,w=R.winner(...d.th);S.flag={w};S.log.push({w,th:d.th,bet:d.bet,t:now()});if(S.log.length>30)S.log.shift();d.state='done';save();
+ const d=S.duel,w=R.winner(...d.th);S.flag={w};S.log.push({w,th:d.th,bet:d.bet,t:now()});if(S.log.length>30)S.log.shift();d.state='done';if(d.far)S.duelNews={to:d.first,w,s:d.th.map(R.sum)};save();
  const me9=duel,best=d.th.map(t=>Math.max(...t));duel.show=true;duel.pins=[];Walk.aimer(null);scene();on('#rings',0);$('#dt').innerHTML='<b>가장 멋진 한 번</b>';$('#dots').innerHTML='';$('#cnt').innerHTML='';
  await wait(500);if(duel!==me9)return;Walk.throw(best[0],0);Walk.throw(best[1],1);await wait(1500+Math.max(...best)*330);if(duel!==me9)return;
  if(w<2){Walk.cheer(w);Walk.sad(1-w)}else{Walk.cheer(0);Walk.cheer(1)}ding();
@@ -343,12 +363,12 @@ const acts={
  mv(b){choose(+b.dataset.id)},opn(b){const c=find(b.dataset.id);c.open=now();save();basket('out');toast('이제 찾을 수 있어요')},del(b){S.cookies=S.cookies.filter(c=>c.id!==+b.dataset.id);save();basket('out');scene()},
  openc(b){crack(find(b.dataset.id))},keep9(){const away=solo;shut();if(away)return A().toast('쿠키 바구니에 넣었어요');scene();Walk.poke('basket');for(let i=0;i<6;i++)Walk.poke('bc'+i);plop();toast('쿠키 바구니에 넣었어요')},want(b){const c=find(b.dataset.id);card('<h2>쿠폰을 사용할까요?</h2>'+laid(c)+'<p>사용하면 '+call(c.from)+'에게 알림이 가요.</p><button class="go" data-do="use9" data-id="'+c.id+'">사용할게요</button><button class="no" data-do="basket">아껴둘래요</button>');film9()},
  use9(b){const c=find(b.dataset.id);c.want??=now();save();if(!solo)scene();basket();ding();toast('사용 완료! '+call(c.from)+'에게 알렸어요')},
- done9(b){const c=find(b.dataset.id);card('<h2>바구니에서 뺄까요?</h2>'+laid(c)+'<p>다 쓴 쿠키예요. 빼면 바구니에서 없어져요.</p><button class="go" data-do="out9" data-id="'+c.id+'">뺄게요</button><button class="no" data-do="basket">그냥 둘래요</button>');film9()},
+ done9(b){ask9('<h2>바구니에서 뺄까요?</h2><p>'+(find(b.dataset.id).type==='쪽지'?'다 읽은 쪽지예요.':'다 쓴 쿠키예요.')+' 빼면 바구니에서 없어져요.</p><button class="go" data-do="out9" data-id="'+b.dataset.id+'">뺄게요</button><button class="no" data-do="basket">그냥 둘래요</button>','basket')},
  out9(b){const c=find(b.dataset.id);c.out=now();save();if(!solo)scene();basket();toast('쿠키를 뺐어요')},
  gull(){practice={spot:Object.keys(SPOT)[Math.floor(Math.random()*6)],seen:[],hint:0};shut();if(Walk.mode()!=='walk'){walk()}else scene();line('갈매기가 종이 쿠키를 숨겼어. 끼룩!',4000)},
  duo(){setDuel(false)},far(){setDuel(true)},prac(){shut();if(duel){duel.prac=true;return next()}atPier(true)},pracend(){offPier();pier()},
  accept(){atPier()},refuse(){S.duel=null;save();shut();toast('다음에 하자고 했어요');scene()},calloff(){S.duel=null;save();shut();if(duel)offPier();else scene();toast('승패 없이 끝냈어요')},
- send(){S.duel.state='sent';save();shut();offPier();toast(call(other())+'에게 도전장을 보냈어요')},hand(){shut();next()},rematch(){const d=S.duel;shut();if(d.far){offPier();return pier()}setDuel(false,1-d.first)},offpier(){shut();offPier()},
+ send(){S.duel.state='sent';S.duel.told=false;save();shut();offPier();toast(call(other())+'에게 도전장을 보냈어요')},hand(){shut();next()},rematch(){const d=S.duel;shut();if(d.far){offPier();return pier()}setDuel(false,1-d.first)},offpier(){shut();offPier()},
  quitd(){const d=S.duel;offPier();if(d?.state==='play'||d?.state==='sent')toast('던진 기록은 남아 있어요. 이어서 할 수 있어요')},
  buy(b){const [k,n,c]=SHOP.find(s=>s[0]===b.dataset.k);if(S.sora<c)return toast('모래쿠키 '+(c-S.sora)+'개가 더 필요해요');card('<h2>'+n+'</h2><div class="buy9">'+ware(k)+'</div><p>우리 모래쿠키 '+c+'개로 살까요? '+(S.sora-c)+'개가 남아요.</p><button class="go" data-do="buyok" data-k="'+k+'">살게요</button><button class="no" data-do="bagopen">돌아가기</button>')},
  buyok(b){const [k,n,c]=SHOP.find(s=>s[0]===b.dataset.k);if(S.sora<c||S.shop.some(s=>s.k===k))return;S.sora-=c;S.shop.push({k,by:mine(),t:now()});save();shut();if(Walk.mode()!=='map')endWalk();scene();Walk.poke(k);ding();toast('섬에 놓았어요')},
@@ -430,6 +450,9 @@ const lift9=e=>{
 // Two fingers anywhere on the island bring only the island nearer, even when one lands on a label. The page itself never zooms.
 const box=document.querySelector('#isle'),own=()=>!hold&&!roll&&!sheet&&!duel&&!Island.editing()&&/map|walk/.test(G.dataset.view);let far9=0;
 for(const k of['gesturestart','gesturechange','gestureend'])box.addEventListener(k,e=>e.preventDefault(),{passive:false});
+// Two quick taps mean nearer or farther here, never selecting text: Safari is told so before it paints the island blue.
+box.addEventListener('selectstart',e=>{if(!e.composedPath()[0].matches?.('input,textarea'))e.preventDefault()});box.addEventListener('dblclick',e=>e.preventDefault());
+sea.addEventListener('touchstart',e=>{if(!e.cancelable)return;e.preventDefault();const a=document.activeElement;if(a?.matches?.('input,textarea'))a.blur()},{passive:false});
 box.addEventListener('touchstart',e=>{far9=0;if(e.touches.length>1&&e.cancelable&&!hold&&!roll&&!sheet)e.preventDefault()},{passive:false});
 box.addEventListener('touchmove',e=>{
  if(e.touches.length<2)return;if(e.cancelable)e.preventDefault();if(fingers.size>1||!own())return;
@@ -458,7 +481,7 @@ const still=()=>{if(!root)return;keys.clear();drop();fingers.clear();Walk.hold(0
 let coming=0;
 function boot(canvas){
  const host=document.querySelector('#play9');root=host.shadowRoot||host.attachShadow({mode:'open'});root.innerHTML=PLAY_HTML;G=root.querySelector('#g');sea=canvas;stick=$('#stick');nub=$('#stick i');
- try{S=JSON.parse(localStorage[KEY]||'null')}catch{}if(S?.v!==4)begin();S.phone=A().phone();
+ try{S=JSON.parse(localStorage[KEY]||'null')}catch{}if(S?.v!==4)begin();for(const c of S.cookies)if(c.told&&!c.found&&!c.opened&&c.how==='mail')c.found=c.told;S.phone=A().phone();
  $('#tags').innerHTML=TAGS.map(([id,t])=>'<button id="tag-'+id+'"'+(id==='log'||id==='dex'?' class="nm"':GAME[id]?' class="gm" aria-label="'+GAME[id]+' 놀이"':' aria-label="'+t+'"')+' data-do="'+id+'"><span>'+(GAME[id]?STICK:t)+'</span></button>').join('');
  root.addEventListener('click',clicks);root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ctx'&&!e.isComposing)e.target.blur()});hands();
  let ok=false;try{ok=Walk.init(sea,[{id:0,look:{hat:0}},{id:1,look:{hat:-1,glasses:true}}],(k,...a)=>fire[k]?.(...a))}catch(e){console.error(String(e&&e.stack||e))}

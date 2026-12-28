@@ -386,6 +386,10 @@ html,body{overscroll-behavior-x:none}#body{touch-action:pan-y}
 :is(#pal,#pal2) .sf>.del[data-do],:is(#pal,#pal2) .sf>.del[data-do=allann]{color:#22252a!important}
 /* Deleting always looks the same, wherever it stands. */
 :is(#pal,#pal2) .sf>.del[data-do=delplan]{background:#ffe9eb;color:#d22f3d!important}:is(#pal,#pal2) .sf>.del[data-do=delplan]:active{background:#ffdcdf}
+/* Nothing on the island can be selected, so a double tap leaves no blue behind. */
+#isle,#isle *,#nav,#nav *,#play9,#toast{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#isle :is(input,textarea){-webkit-user-select:text;user-select:text}
+.ntf9 .ds9{width:54px;height:54px;flex:none;display:grid;place-items:center;border-radius:50%;background:#eef1f3}.ntf9 .ds9 svg{width:42px;height:42px;display:block}
 </style>
 <div id="app"><div id="body"><div id="top"><div></div></div><div id="cards"></div></div></div>
 <div id="isle" hidden><canvas id="sea3" tabindex="0" aria-label="둘의 섬. 끌어서 시점을 옮기고, 바닥을 누르면 돌멩이가 걸어가요."></canvas><div id="pins3"></div><div id="hud3"></div><div id="play9"></div></div><div id="book" inert></div><div id="news" role="status"></div>
