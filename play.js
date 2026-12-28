@@ -124,8 +124,7 @@ function overview(){
  Walk.mode('map');Walk.guide(null);trip=null;practice=null;view('map');Walk.room(112,112);line(null);on('#act',0);scene()
 }
 function greet(){
- // One thing at a time, the most pressing first.
- const news=S.news[mine()];if(news.length){const n=news.length,days=[...new Set(news.map(x=>x.d))];S.news[mine()]=[];save();hud();return say(ga(other())+' 해변에서 모래쿠키 '+n+'개를 주워뒀어',other(),6000,'<div><button data-do="days" data-d="'+days.join()+'">그날 보기</button></div>')}
+ // Only my own pebble speaks, one thing at a time; what the other one did comes as a notice.
  if(BOTTLES&&S.bottles.some(b=>!b.opened))return say('우리 섬에 뭐가 떠내려왔어!');
  if(R.hidden(S,mine()))return say('어디서 고소한 냄새 안 나?<br>돌아다니면서 찾아보자',mine(),6500);
  if(!S.seen['s'+mine()]&&S.recs.some(r=>!r.got)){S.seen['s'+mine()]=1;save();return say('저기 반짝이는 거 보여?')}
@@ -216,9 +215,10 @@ function notice(){
  if(c)return{seen:()=>c.toldw=now(),t:ga(c.to)+' 쿠폰을 사용했어요',s:'‘'+cut9(c.text)+'’',art:cookieBit,yes:'알겠어요',go(){c.seenw=now();save();hud()}};
  // A challenge can be taken up right from its notice, wherever the other one is.
  const d=S.duel,on9=f=>A().tab()==='isle'?f():over9(()=>there(f));
- if(d?.state==='sent'&&d.first!==m&&d.told===false)return{seen:()=>d.told=now(),t:ga(d.first)+' 물수제비 도전장을 보냈어요',s:'기록은 '+R.sum(d.th[d.first])+'번이에요. 이길 수 있을까요?',art:'<i class="ds9">'+art(d.first)+'</i>',no:'나중에 하기',yes:'받아주기',off(){},go(){on9(()=>S.duel&&atPier())}};
+ if(d?.state==='sent'&&d.first!==m&&d.told===false)return{seen:()=>d.told=now(),t:ga(d.first)+' 물수제비 도전장을 보냈어요',s:d.bet?'‘'+cut9(d.bet)+'’':'기록은 '+R.sum(d.th[d.first])+'번이에요. 이길 수 있을까요?',art:'<i class="ds9">'+art(d.first)+'</i>',no:'나중에 하기',yes:'받아주기',off(){},go(){on9(()=>S.duel&&atPier())}};
  const w=S.duelNews;
- if(w&&w.to===m)return{seen(){S.duelNews=null},t:w.w===2?'물수제비에서 비겼어요':ga(w.w)+' 물수제비에서 이겼어요',s:call(m)+' '+w.s[m]+'번, '+call(1-m)+' '+w.s[1-m]+'번',art:'<i class="ds9">'+art(w.w===2?1-m:w.w)+'</i>',yes:'한 판 더',no:'닫기',off(){},go(){on9(()=>pier())}}
+ if(w&&w.to===m)return{seen(){S.duelNews=null},t:w.w===2?'물수제비에서 비겼어요':ga(w.w)+' 물수제비에서 이겼어요',s:call(m)+' '+w.s[m]+'번, '+call(1-m)+' '+w.s[1-m]+'번'+(w.bet?' · ‘'+cut9(w.bet)+'’':''),art:'<i class="ds9">'+art(w.w===2?1-m:w.w)+'</i>',yes:'한 판 더',no:'닫기',off(){},go(){on9(()=>pier())}};
+ const l=S.news[m];if(l.length){const days=[...new Set(l.map(x=>x.d))].join();return{seen(){S.news[m]=[]},t:ga(1-m)+' 모래쿠키 '+l.length+'개를 주웠어요',s:'어느 날의 쿠키인지 볼까요?',art:'<i class="ds9">'+soraArt+'</i>',no:'닫기',yes:'그날 보기',off(){},go(){acts.days({dataset:{d:days}})}}}
 }
 function ring9(){
  if(root&&A().tab()!=='isle'&&S.phone!==A().phone()){S.phone=A().phone();save();hud();if(bell9){bell9.remove();bell9=null}}
@@ -265,10 +265,12 @@ const pressed=b=>b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribu
 function leaveHide(){if(!hiding)return;hiding=null;Walk.view.el=.98;overview()}
 // ---------- Skipping stones ----------
 let duel=null;
+// What was said with the challenge, in the words it was written.
+const bet9=t=>t?'<div class="say9">'+esc(t)+'</div>':'';
 function pier(){
  const d=S.duel,far=d?.state==='sent';
- if(far&&d.first!==mine())return card('<div class="pals">'+art(d.first)+'</div><h2>'+ga(d.first)+' 도전장을 보냈어요</h2><p>'+call(d.first)+' 기록은 '+R.sum(d.th[d.first])+'번이에요.'+(d.bet?' 내기는 '+d.bet+'!':'')+'</p><button class="go" data-do="accept">'+(d.th[mine()].length?'이어서 던지기':'받아주기')+'</button><button class="no" data-do="shut">나중에 하기</button>'+(d.th[mine()].length?'':'<button class="no" data-do="refuse">거절하기</button>'));
- if(far)return card('<div class="pals">'+art(d.first)+'</div><h2>도전장을 보냈어요</h2><p>내 기록은 모두 '+R.sum(d.th[d.first])+'번이에요. '+ga(other())+' 던지면 결과가 나와요.</p><button class="lk9" data-do="phone">시연: '+call(other())+' 폰에서 받아보기</button><button class="no" data-do="calloff">도전장 취소</button>');
+ if(far&&d.first!==mine())return card('<div class="pals">'+art(d.first)+'</div><h2>'+ga(d.first)+' 도전장을 보냈어요</h2><p>'+call(d.first)+' 기록은 '+R.sum(d.th[d.first])+'번이에요.'+'</p>'+bet9(d.bet)+'<button class="go" data-do="accept">'+(d.th[mine()].length?'이어서 던지기':'받아주기')+'</button><button class="no" data-do="shut">나중에 하기</button>'+(d.th[mine()].length?'':'<button class="no" data-do="refuse">거절하기</button>'));
+ if(far)return card('<div class="pals">'+art(d.first)+'</div><h2>도전장을 보냈어요</h2><p>내 기록은 모두 '+R.sum(d.th[d.first])+'번이에요. '+ga(other())+' 던지면 결과가 나와요.</p>'+bet9(d.bet)+'<button class="lk9" data-do="phone">시연: '+call(other())+' 폰에서 받아보기</button><button class="no" data-do="calloff">도전장 취소</button>');
  if(d?.state==='play')return resume();
  card('<h2>물수제비 뜨기</h2><div class="pals face9"><span>'+art(mine())+'</span><span>'+art(other())+'</span></div><p>세기의 한판 승부!</p>'+(S.log.length?'':'<button class="lk9" data-do="prac">처음이면 연습부터 해볼까요?</button>')+'<button class="go" data-do="duo">한 폰으로 하기</button><button class="go g2" data-do="far">도전장 보내기</button>')
 }
@@ -317,14 +319,14 @@ function sunk(n,w,at){
   if(a===3&&b===3)return result();next()
  },wait9)
 }
-const askSend=()=>{const d=S.duel;on('#rings',0);card('<h2>모두 '+R.sum(d.th[d.first])+'번!</h2><p>'+call(1-d.first)+'에게 도전장을 보낼까요?</p><button class="go" data-do="send">도전장 보내기</button><button class="no" data-do="calloff">그만두기</button>',false)};
+const askSend=()=>{const d=S.duel;on('#rings',0);card('<h2>모두 '+R.sum(d.th[d.first])+'번!</h2><p>'+call(1-d.first)+'에게 도전장을 보낼까요?</p><label class="bt9"><span>도전장 한마디 <small>안 써도 돼요</small></span><input id="dbet" maxlength="24" enterkeyhint="done" autocomplete="off" placeholder="예) 설거지 내기야"></label><button class="go" data-do="send">도전장 보내기</button><button class="no" data-do="calloff">그만두기</button>',false)};
 async function result(){
- const d=S.duel,w=R.winner(...d.th);S.flag={w};S.log.push({w,th:d.th,bet:d.bet,t:now()});if(S.log.length>30)S.log.shift();d.state='done';if(d.far)S.duelNews={to:d.first,w,s:d.th.map(R.sum)};save();
+ const d=S.duel,w=R.winner(...d.th);S.flag={w};S.log.push({w,th:d.th,bet:d.bet,t:now()});if(S.log.length>30)S.log.shift();d.state='done';if(d.far)S.duelNews={to:d.first,w,s:d.th.map(R.sum),bet:d.bet};save();
  const me9=duel,best=d.th.map(t=>Math.max(...t));duel.show=true;duel.pins=[];Walk.aimer(null);scene();on('#rings',0);$('#dt').innerHTML='<b>가장 멋진 한 번</b>';$('#dots').innerHTML='';$('#cnt').innerHTML='';
  await wait(500);if(duel!==me9)return;Walk.throw(best[0],0);Walk.throw(best[1],1);await wait(1500+Math.max(...best)*330);if(duel!==me9)return;
  if(w<2){Walk.cheer(w);Walk.sad(1-w)}else{Walk.cheer(0);Walk.cheer(1)}ding();
  const col=i=>'<div class="'+(w===i||w===2?'win':'')+'">'+art(i)+'<b>'+R.sum(d.th[i])+'</b></div>';
- card('<h2>'+(w===2?'비겼어요':ga(w)+' 이겼어요!')+'</h2><div class="vs">'+col(mine())+'<i>:</i>'+col(other())+'</div><button class="go" data-do="rematch">한 판 더</button>',false)
+ card('<h2>'+(w===2?'비겼어요':ga(w)+' 이겼어요!')+'</h2><div class="vs">'+col(mine())+'<i>:</i>'+col(other())+'</div>'+bet9(d.bet)+'<button class="go" data-do="rematch">한 판 더</button>',false)
 }
 function offPier(){duel=null;press=null;Walk.pier(false);overview()}
 // ---------- Bottles ----------
@@ -373,7 +375,7 @@ const acts={
  gull(){practice={spot:Object.keys(SPOT)[Math.floor(Math.random()*6)],seen:[],hint:0};shut();if(Walk.mode()!=='walk'){walk()}else scene();line('갈매기가 종이 쿠키를 숨겼어. 끼룩!',4000)},
  duo(){setDuel(false)},far(){setDuel(true)},prac(){shut();if(duel){duel.prac=true;return next()}atPier(true)},pracend(){offPier();pier()},
  accept(){atPier()},refuse(){S.duel=null;save();shut();toast('다음에 하자고 했어요');scene()},calloff(){S.duel=null;save();shut();if(duel)offPier();else scene();toast('승패 없이 끝냈어요')},
- send(){S.duel.state='sent';S.duel.told=false;save();shut();offPier();toast(call(other())+'에게 도전장을 보냈어요')},hand(){shut();next()},rematch(){const d=S.duel;shut();if(d.far){offPier();return pier()}setDuel(false,1-d.first)},offpier(){shut();offPier()},
+ send(){S.duel.bet=($('#dbet')?.value||'').trim();S.duel.state='sent';S.duel.told=false;save();shut();offPier();toast(call(other())+'에게 도전장을 보냈어요')},hand(){shut();next()},rematch(){const d=S.duel;shut();if(d.far){offPier();return pier()}setDuel(false,1-d.first)},offpier(){shut();offPier()},
  quitd(){const d=S.duel;offPier();if(d?.state==='play'||d?.state==='sent')toast('던진 기록은 남아 있어요. 이어서 할 수 있어요')},
  buy(b){const [k,n,c]=SHOP.find(s=>s[0]===b.dataset.k);if(S.sora<c)return toast('모래쿠키 '+(c-S.sora)+'개가 더 필요해요');card('<h2>'+n+'</h2><div class="buy9">'+ware(k)+'</div><p>우리 모래쿠키 '+c+'개로 살까요? '+(S.sora-c)+'개가 남아요.</p><button class="go" data-do="buyok" data-k="'+k+'">살게요</button><button class="no" data-do="bagopen">돌아가기</button>')},
  buyok(b){const [k,n,c]=SHOP.find(s=>s[0]===b.dataset.k);if(S.sora<c||S.shop.some(s=>s.k===k))return;S.sora-=c;S.shop.push({k,by:mine(),t:now()});save();shut();if(Walk.mode()!=='map')endWalk();scene();Walk.poke(k);ding();toast('섬에 놓았어요')},
@@ -488,7 +490,7 @@ function boot(canvas){
  const host=document.querySelector('#play9');root=host.shadowRoot||host.attachShadow({mode:'open'});root.innerHTML=PLAY_HTML;G=root.querySelector('#g');sea=canvas;stick=$('#stick');nub=$('#stick i');
  try{S=JSON.parse(localStorage[KEY]||'null')}catch{}if(S?.v!==4)begin();for(const c of S.cookies)if(c.told&&!c.found&&!c.opened&&c.how==='mail')c.found=c.told;S.phone=A().phone();
  $('#tags').innerHTML=TAGS.map(([id,t])=>'<button id="tag-'+id+'"'+(id==='log'||id==='dex'?' class="nm"':GAME[id]?' class="gm" aria-label="'+GAME[id]+' 놀이"':' aria-label="'+t+'"')+' data-do="'+id+'"><span>'+(GAME[id]?STICK:t)+'</span></button>').join('');
- root.addEventListener('click',clicks);root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ctx'&&!e.isComposing)e.target.blur()});hands();
+ root.addEventListener('click',clicks);root.addEventListener('keydown',e=>{if(e.key==='Enter'&&/^(ctx|dbet)$/.test(e.target.id)&&!e.isComposing)e.target.blur()});hands();
  let ok=false;try{ok=Walk.init(sea,[{id:0,look:{hat:0}},{id:1,look:{hat:-1,glasses:true}}],(k,...a)=>fire[k]?.(...a))}catch(e){console.error(String(e&&e.stack||e))}
  setInterval(()=>{if(A().tab()==='isle'&&!duel&&!Island.editing())scene()},60000);setTimeout(sync,400);setInterval(ring9,1500);return ok
 }
