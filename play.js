@@ -235,7 +235,7 @@ function there(f){
 function home9(){solo=false;const p=document.querySelector('#play9');p.classList.remove('solo');document.querySelector('#isle').append(p);G.dataset.view='map'}
 function basket(tab='in'){
  unask9();
- const m=mine(),wrap=S.cookies.filter(c=>c.to===m&&c.open&&(c.opened||c.found)&&!c.out).reverse().sort((a,b)=>!!a.opened-!!b.opened),out=S.cookies.filter(c=>c.from===m).reverse(),h=R.hidden(S,m);
+ const m=mine(),wrap=S.cookies.filter(c=>c.to===m&&c.open&&(c.opened||c.found)&&!c.out).reverse().sort((a,b)=>!!a.opened-!!b.opened),out=S.cookies.filter(c=>c.from===m&&!c.out).reverse(),h=R.hidden(S,m);
  const inn=wrap.map(c=>'<div class="it'+(c.want?' used':'')+'"><i class="ci">'+(c.opened?cookieBit:cookieArt)+'</i>'+(c.opened?'<div><b>'+esc(c.text)+'</b><span>'+(c.want?'사용 완료':c.type==='쪽지'?'읽은 쪽지':c.type)+'</span></div>'+(c.type==='쿠폰'?'<button data-do="'+(c.want?'done9':'want')+'" data-id="'+c.id+'">'+(c.want?'완료':'쓸래')+'</button>':'<button data-do="done9" data-id="'+c.id+'">완료</button>'):'<div><b>아직 안 연 쿠키</b><span>'+ga(c.from)+' 보냈어요</span></div><button data-do="openc" data-id="'+c.id+'">열기</button>')+'</div>').join('');
  const ot=out.map(c=>'<div class="it"><div><b>'+esc(c.text)+'</b><span>'+(c.want?ga(c.to)+' 사용했어요':c.opened?ga(c.to)+' 열어봤어요':c.how==='mail'?'바로 보냈어요 · 아직 안 열었어요':c.found?ga(c.to)+' 바구니에 넣었어요':SPOT[c.spot].slice(0,2).join(' ')+' · '+(c.open?'찾는 중':'둘이 이어 찍으면'))+'</span></div>'+(!c.found&&!c.opened&&c.how==='isle'?'<button data-do="edit" data-id="'+c.id+'">바꾸기</button>':'')+'</div>').join('');
  const hot=tab==='in'&&h?'<div class="it hot"><i class="ci">'+cookieArt+'</i><div><b>섬 어딘가에 쿠키가 있어요</b><span>'+ga(h.from)+' 숨겼어요</span></div><button data-do="walk">찾으러 가기</button></div>':'';
