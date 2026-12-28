@@ -317,6 +317,8 @@ html,body{overscroll-behavior-x:none}#body{touch-action:pan-y}
 /* On the day the words take the same width and lines as when they were written, so the two small buttons stand one above the other. */
 #body:not(.month) #cards .photo .tag{right:74px}#body:not(.month) #cards .photo.ask .tag{right:96px}#body:not(.month) #cards .photo .ex.own{right:13px;bottom:62px}
 #body:not(.month) #cards .photo .tag em{margin-top:2px;font-size:16px;line-height:22px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}#body:not(.month) #cards .photo::after{height:min(190px,60%);background:linear-gradient(#0b1d2a00,#0b1d2aa8)}
+/* A lone photo opens at a press, so its corner button is only there for people moving by keyboard. */
+#body:not(.month) #cards .duo .ex:not(.own):not(:focus-visible){opacity:0;pointer-events:none}#body:not(.month) #cards .duo .ex.own{bottom:13px}#body:not(.month) #cards .duo .photo:has(.own) .ex:not(.own){bottom:62px}
 /* A day with one photo opens it whole, over a blurred copy. With two, each half shows its square and as much of the picture around it as there is room for. */
 #days .pic{overflow:hidden;background:#0f2231}#days .pic i.mid{position:absolute;inset:0;background:center/cover no-repeat}#days .pic i.blr,#days .pic i.org{position:absolute;inset:0;background:center/cover no-repeat}#days .pic i.blr{inset:-40px;filter:blur(26px) brightness(.72) saturate(1.1)}#days .pic i.org{background-size:contain}#one .pan,#one .pan button{grid-template:minmax(0,100%)/minmax(0,100%)}#one img{min-height:0}
 /* The 3D island: canvas behind, a layer for taps on the pebbles, and the same glass buttons as before on top. */
