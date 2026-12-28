@@ -764,16 +764,15 @@ void main(){
    base+=.46*smoothstep(.972,.996,dot(n,h1))*vis+.12*pow(max(0.,dot(n,h1)),20.);
    base+=.06*smoothstep(.95,.995,dot(n,h2));
   }
-  // Mother-of-pearl: pink, mint and lilac drift over the shell as it turns.
+  // Pressed sand: warm dough with fine grains, darker and paler ones, and here and there one that catches the light.
   if(mode>1.21&&mode<1.23){
-   float f=1.-clamp(dot(n,cam),0.,1.),w=smoothstep(.72,.95,min(hue.r,min(hue.g,hue.b)));
-   // Pink pearl: milky white where it faces us, blushing toward the edge, with a wide soft light and a small bright one.
-   vec3 sheen=.5+.5*cos(6.2832*(vec3(.0,.3,.62)+f*1.05+localPoint.x*.9+localPoint.y*.6)),h1=normalize(cam+sun);
-   base=hue*(.875+.1*max(0.,l)*vis+.06*n.y);
-   vec3 blush=hue.b>.93?vec3(1.,.79,.85):vec3(.99,.87,.70);
-   base*=mix(vec3(1.,.972,.975),blush,smoothstep(.1,.95,f));
-   base+=(sheen-.5)*vec3(.05,.06,.07)*w*(.5+f);
-   base+=.13*pow(max(0.,dot(n,h1)),7.)*vis*vec3(1.,.97,.98)+.34*pow(max(0.,dot(n,h1)),55.)*vis;
+   vec3 g1=vec3(localPoint.x,localPoint.y,localPoint.z);vec2 a=grain3(g1*31.+7.),b=grain3(g1*50.+31.);
+   float d1=1.-smoothstep(.12,.34,a.x),d2=1.-smoothstep(.12,.34,b.x),soft=noise(vec2(localPoint.x+.48*localPoint.z,localPoint.y-.32*localPoint.z)*17.)-.5;
+   base=hue*(.83+.22*max(0.,l)*mix(.45,1.,vis)+.075*n.y);
+   base*=1.+.05*soft;
+   if(hue.r>.6)base*=1.+(d1*(a.y<.45?-.2:.19)+d2*(b.y<.45?-.15:.14))*vec3(.6,1.,1.35);
+   if(hue.r>.6)base+=d1*step(.84,a.y)*vis*.24*vec3(1.,.95,.8);
+   base+=.05*pow(max(0.,dot(n,normalize(cam+sun))),14.)*vis;
   }else if(mode>1.205&&mode<1.29){
    float glaze=pow(max(0.,dot(n,normalize(cam+sun))),36.);
    float gloss=mix(.057,.11,smoothstep(.28,.66,hue.g));
@@ -953,7 +952,9 @@ function flag(shape){
 }
 
 // ---------- The plan ----------
-const PLAN={start:[0,1.5],mate:[-1.75,.55],house:[-.68,-1.62],lawn:[6,4],shore:[8,6],walk:[7.42,5.5],dock:{w:.62,from:4.25,to:7.02},
+// The diary's scroll on the lawn rests for now, since the button below leads back. true brings it back.
+const SCROLL=false;
+const PLAN={scroll:SCROLL,start:[0,1.5],mate:[-1.75,.55],house:[-.68,-1.62],lawn:[6,4],shore:[8,6],walk:[7.42,5.5],dock:{w:.62,from:4.25,to:7.02},
  // Where a coupon may hide: the thing itself, where one stands to rummage, and how close that must be.
  spots:[
   {id:'bench',at:[-4.78,-2.2],stand:[-4.8,-3.1],r:1.05},
@@ -968,7 +969,7 @@ const PLAN={start:[0,1.5],mate:[-1.75,.55],house:[-.68,-1.62],lawn:[6,4],shore:[
 const solids=[...PLAN.trees.map(([x,z])=>[x,z,.2]),[4.2,-2.1,.22],
  [-5.2,-2.2,.3],[-4.78,-2.2,.3],[-4.36,-2.2,.3],[-.78,-3.2,.34],[-.3,-3.2,.34],[.18,-3.2,.34],
  [4.55,1.62,.32],[5.2,1.5,.42],[5.68,1.95,.28],[-4.62,1.95,.42],[-3.62,1.5,.45],[-3.85,2.2,.38],[-4.4,2.62,.36],
- [2.6,1.35,.3],[-2.55,1.35,.32],[1.3,-1.15,.12],[1.2,2.5,.36],[-6.05,-.05,.34],[-2.65,-.6,.2],[.43,4.9,.2]];
+ ...(SCROLL?[[2.6,1.35,.3]]:[]),[-2.55,1.35,.32],[1.3,-1.15,.12],[1.2,2.5,.36],[-6.05,-.05,.34],[-2.65,-.6,.2],[.43,4.9,.2]];
 const grown=[];
 const HOUSE=[-1.92,-2.62,.56,-.62],FAT=.34;
 // Slide along whatever is in the way; the shore holds, and only the pier leads out over the water.
@@ -996,14 +997,25 @@ function sheet(h,w,f,c,face=1){
  const e=.004;grid(h,w,(u,v)=>{const p=f(u,v),a=sub(f(u+e,v),f(u-e,v)),b=sub(f(u,v+e),f(u,v-e));vtx(p,mul(unit(cross(a,b)),face),c(u,v))})
 }
 const mixc=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t));
-// A pearl resting in the sand: mine blushes pink, the other one glows like champagne.
-function shell(who,sand=true){
- const c=who?'#fff5e4':'#fff6f7';
- if(sand)ball('#f3d793',0,.035,.02,.36,.03,.3,22);
- group([0,0,0],0,()=>ball(c,0,sand?.25:0,0,.3,.3,.3,40),1,1.22)
+// The sand cookie the sea brings: a leaning oval as plump as our pebbles, with two round eyes pressed in and a few pricks, baked paler in the middle.
+const OVAL9=[0.492,0.475,0.452,0.426,0.4,0.378,0.359,0.345,0.335,0.329,0.325,0.327,0.333,0.343,0.357,0.377,0.402,0.434,0.47,0.503,0.525,0.53,0.517,0.491,0.456,0.42,0.387,0.358,0.336,0.318,0.304,0.296,0.291,0.29,0.294,0.301,0.312,0.327,0.348,0.373,0.402,0.433,0.461,0.484,0.5,0.508,0.509,0.504],EYES9=[[-0.067,0.006],[0.219,0.089]],DOTS9=[[0.069,0.207],[-0.061,0.167],[-0.178,0.086],[-0.309,-0.012],[-0.218,-0.039],[-0.053,-0.106],[-0.15,-0.179],[0.121,-0.159],[0.223,-0.059],[0.338,0.068],[0.248,0.211],[0.09,0.008],[-0.361,-0.117],[-0.185,-0.245]];
+function shell(who,sand=true,fine=true,lean=.72){
+ if(sand)ball('#f3d793',0,.03,.02,.44,.03,.32,22);
+ const W=.9,H=1.2,N=OVAL9.length,pale=rgb('#ffca74'),warm=rgb('#f9a440'),toast=rgb('#d8761f'),
+  edge=v=>{const x=((v%1)+1)%1*N,i=x|0,f=x-i,q=(1-cos(f*PI))/2;return mix(OVAL9[i],OVAL9[(i+1)%N],q)*W},
+  puff=q=>pow(max(0,1-pow(min(1,abs(q)),2.5)),.56),
+  far=(x,y)=>{const a=Math.atan2(-y/H,x)/TAU;return hypot(x,y/H)/edge(a)},
+  up=(x,y)=>puff(far(x,y))*.25,
+  skin=d=>(u,v)=>{const q=edge(v)*u,a=v*TAU;return[q*cos(a),-q*sin(a)*H,puff(u)*d]},
+  tone=(u,v)=>{const y=-sin(v*TAU)*u,e=clamp(pow(abs(u),2.4)*.85-y*.62+.12,0,1);return mixc(mixc(pale,warm,min(1,e*1.35)),toast,max(0,e-.62)*1.25)};
+ group([0,.345*W*H*cos(lean),0],tilt(-lean),()=>{
+  sheet(fine?96:44,fine?20:10,skin(.25),tone,-1);sheet(fine?48:28,8,skin(-.15),()=>toast,1);
+  for(const [x,y] of EYES9){const X=x*W,Y=y*W*H,z=up(X,Y);ball('#ffd08a',X,Y-.012,z-.008,.066,.064,.022,20);ball('#6d3816',X,Y,z,.054,.054,.02,20)}
+  if(fine)for(const [x,y] of DOTS9){const X=x*W,Y=y*W*H;ball('#dc9a4e',X,Y,up(X,Y)-.004,.0135,.0135,.0075,8)}
+ },1,1.22)
 }
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-function heap(){ball('#f3d793',0,.035,0,.8,.035,.66,26);for(const [x,y,z,w] of [[-.36,.25,.02,0],[.3,.25,.16,1],[.02,.25,-.34,0],[-.06,.25,.42,1],[.42,.25,-.24,0],[.02,.68,.03,0]])group([x,y,z],0,()=>shell(w,false),1)}
+function heap(){ball('#f3d793',0,.035,0,.9,.035,.72,26);for(const [x,y,z,a,l] of [[-.46,0,-.1,.35,.8],[.46,0,-.06,-.4,.85],[.02,.06,-.36,.1,.5],[-.28,.1,.32,-.3,1.15],[.36,.12,.36,.45,1.2],[.02,.3,.02,.05,.95]])group([x,y,z],a,()=>shell(0,false,false,l),.82)}
 // A wide woven basket with a checked cloth hanging over its rim.
 function basket(){
  const R0=.46,R1=.62,H=.4,rad=y=>mix(R0,R1,pow(y/H,.8));cyl('#a86a38',0,.02,0,R0*.98,.05,R0,28);
@@ -1057,7 +1069,7 @@ const PLANTS={
  daepa(){cyl('#fffdf2',0,-.05,0,.17,.62,.15,20);cyl('#cfe9a5',0,.55,0,.15,.22,.15,20);for(const [a,l] of [[-.42,1.05],[-.14,1.35],[.16,1.3],[.45,1]])tube('#4fae4a',[a*.18,.72,0],[a*1.15,.72+l*.62,.05*a],.085,.03,12);for(let i=0;i<5;i++)tube('#f4ecd8',[0,0,0],[.2*cos(i*1.3),-.02,.2*sin(i*1.3)],.025,.01,6)},
  mushroom(){cyl('#fff3dc',0,0,0,.2,.5,.17,22);const c='#a6adbb';ball(c,0,.62,0,.52,.36,.5,26,.9);for(const [x,y,z] of [[-.3,.84,.12],[.28,.86,.05],[0,.97,-.05]])ball('#d5dae3',x,y,z,.09,.05,.09,10);eyes(0,.6,.46,1)},
  cactus(){for(const s of [-1,1]){tube('#4fae6b',[s*.12,0,0],[s*.3,.62,0],.15,.17,16);ball('#4fae6b',s*.3,.62,0,.17,.17,.16,16);tube('#5fbe78',[s*.3,.62,0],[s*.05,.98,0],.15,.11,16);ball('#5fbe78',s*.05,.98,0,.11,.11,.11,14)}ball('#ff7f9c',0,1.12,.02,.09,.09,.09,12);for(let i=0;i<8;i++)ball('#fffdf2',(i%2?1:-1)*(.2+.04*(i%3)),.15+i*.1,.16,.018,.018,.018,6)},
- bell(){tube('#58a23d',[0,0,0],[.04,.95,0],.045,.03,10);for(const [x,y,a,w] of [[-.3,.62,.5,0],[.33,.78,-.5,1],[.04,1.04,0,0]]){line('#58a23d',[.03,y+.12,0],[x*.8,y+.16,0],.025);group([x,y-.12,.06],a,()=>shell(w,false),.6)}},
+ bell(){tube('#58a23d',[0,0,0],[.04,.95,0],.045,.03,10);for(const [x,y,a,w] of [[-.3,.62,.5,0],[.33,.78,-.5,1],[.04,1.04,0,0]]){line('#58a23d',[.03,y+.12,0],[x*.8,y+.16,0],.025);group([x,y-.12,.06],a,()=>shell(w,false,false,0),.5)}},
  sunflower(){for(const s of [-1,1]){tube('#58a23d',[0,0,0],[s*.28,.85+.1*s,0],.045,.035,10);group([s*.28,.95+.1*s,.04],s*-.45,()=>{for(let i=0;i<12;i++)ball('#ffc42e',.24*cos(i*PI/6),.24*sin(i*PI/6),0,.09,.09,.035,8);ball('#8a5631',0,0,.03,.18,.18,.07,16);eyes(0,.02,.09,.55)})}ball('#6bbf3e',-.16,.3,.03,.14,.05,.08,10);ball('#6bbf3e',.16,.38,.03,.14,.05,.08,10)}
 };
 function log(x,y,z,r,l){
@@ -1118,7 +1130,7 @@ function build(looks){
  piece('bud',()=>{tube('#58a23d',[0,.5,0],[0,1.0,0],.04,.03,8);for(const s of [-1,1])group([0,.74,0],roll(-s*.4),()=>ball('#7cc64a',s*.18,.02,0,.19,.04,.1,12));ball('#a9d86a',0,1.12,0,.17,.22,.17,16);ball('#ffd873',0,1.26,0,.08,.1,.08,12)});
  for(const n in PLANTS)piece(n,PLANTS[n]);
  piece('flower',()=>{for(const [x,z,c] of [[-.2,0,'#ff9db1'],[.18,.08,'#fff3ce'],[0,-.14,'#ffca2b']])flower(x,-.02,z,c,1.9)});
- piece('chime',()=>{cyl(wood,0,0,0,.055,1.35,.045,12);tube(wood,[-.02,1.32,0],[.6,1.32,0],.045,.04,10);for(const [x,l,w] of [[.18,.36,0],[.36,.52,1],[.54,.3,0]]){tube('#f0e2c0',[x,1.32,0],[x,1.32-l,0],.012,.012,6);group([x,1.32-l-.22,0],0,()=>shell(w,false),.42)}});
+ piece('chime',()=>{cyl(wood,0,0,0,.055,1.35,.045,12);tube(wood,[-.02,1.32,0],[.76,1.32,0],.045,.04,10);for(const [x,l,w] of [[.14,.42,0],[.4,.62,1],[.62,.26,0]]){tube('#f0e2c0',[x,1.32,0],[x,1.32-l,0],.012,.012,6);group([x-.055,1.32-l-.235,.02],0,()=>shell(w,false,false,0),.4)}});
  piece('leaf',()=>ball('#7cc64a',0,0,0,.12,.025,.07,8));piece('petal',()=>ball('#ffb0bb',0,0,0,.1,.025,.08,8));piece('sand',()=>ball('#ffe9b4',0,0,0,.09,.09,.09,8));piece('gold',()=>ball('#ffcf4d',0,0,0,.07,.07,.07,8));piece('chip',()=>ball('#d9953f',0,0,0,.06,.05,.06,8));piece('drop',()=>ball('#c9f4f6',0,0,0,.08,.1,.08,8));
  piece('disc',()=>ball('#8b93a5',0,0,0,.24,.09,.2,18));piece('slate',()=>{ball('#8b93a5',0,.07,0,.3,.085,.24,18);ball('#a5adbd',.05,.2,.02,.24,.075,.2,18);ball('#7d8698',-.03,.31,0,.18,.065,.16,16)});
  // Where I have already looked.
@@ -1165,7 +1177,7 @@ function fits(x,z,r=.26){
  const e=hypot(x/PLAN.walk[0],z/PLAN.walk[1]);if(e>.93||z>4.1&&abs(x)<1.1)return false;
  for(const l of [solids,grown])for(const [a,b,q] of l)if(hypot(x-a,z-b)<q+r+.12)return false;
  if(x>HOUSE[0]-r-.1&&x<HOUSE[2]+r+.1&&z>HOUSE[1]-r-.1&&z<HOUSE[3]+r+.4)return false;
- for(const o of [PLAN.mail,PLAN.basket,PLAN.bottle,PLAN.start,PLAN.log,PLAN.dex,...PLAN.spots.map(s=>s.stand)])if(hypot(x-o[0],z-o[1])<.95)return false;
+ for(const o of [PLAN.mail,PLAN.basket,PLAN.bottle,PLAN.start,...(SCROLL?[PLAN.log]:[]),PLAN.dex,...PLAN.spots.map(s=>s.stand)])if(hypot(x-o[0],z-o[1])<.95)return false;
  return passes(x,z,r)
 }
 function passes(x,z,r){
@@ -1252,7 +1264,7 @@ function look(dt){
  if(!edit?.wear&&spin9){spin9=Math.atan2(sin(spin9),cos(spin9));spin9-=spin9*min(1,dt*8);if(abs(spin9)<.004)spin9=0}
  const turning=active9>0||view.spin||view.home||view.hold||view.goal!=null;
  for(const q in to)cam[q]=q==='yaw'?turn(cam.yaw,to.yaw,turning?1-Math.exp(-dt*22):ease):mix(cam[q],to[q],q==='el'&&turning||q==='k'&&active9>0?1-Math.exp(-dt*22):ease);
- {const e=active9>0||view.vx||view.vz?1-Math.exp(-dt*26):1-Math.exp(-dt*5);slid[0]=mix(slid[0],view.px,e);slid[1]=mix(slid[1],view.pz,e)}
+ {const e=active9>0||view.vx||view.vz?1-Math.exp(-dt*26):1-Math.exp(-dt*5);const go=mode==='skip'?0:1;slid[0]=mix(slid[0],view.px*go,e);slid[1]=mix(slid[1],view.pz*go,e)}
  basisNow=basis(cam.yaw,cam.el);k=cam.k;const y9=cos(cam.yaw),s9=sin(cam.yaw),c=[cam.x+slid[0]*y9+slid[1]*s9,.5,cam.z+slid[1]*y9-slid[0]*s9];cx=W/2-k*dot(c,basisNow[0]);cy=cam.y+k*dot(c,basisNow[1])
 }
 let trail=false,goal9=0,goalY=0,active9=0,spin9=0,fall=null,thud=null,thuds=0,cheers=null,sizes=[];
@@ -1318,11 +1330,12 @@ return {PLAN,U,free,open:open9,
  places(l){spots9=l},near:()=>near,refresh(){near=null},poke(id){const o=scene.things.find(o=>o.id===id);if(o)o.poke=performance.now()},
  search(id,win){const o=place9(id);me.path=[];me.a=Math.atan2(o.at[0]-me.x,o.at[1]-me.z);search={id,win,t:performance.now(),last:0}},lower(){lift=null},rustle(id){const o=place9(id),t0=performance.now();burst('chip',[o.at[0]*U,height(...o.at)+.7,o.at[1]*U],1,.5);const f=()=>{const u=(performance.now()-t0)/520;shake[id]=u<1?sin(u*26)*.035*(1-u):0;if(u<1)requestAnimationFrame(f)};f()},
  guide(id){birds=birds.filter(b=>!b.guide);if(id){const o=place9(id);birds.push({guide:true,t:0,p:[(me.x+.8)*U,0,(me.z-.5)*U],to:[o.stand[0]*U+.75,o.stand[1]*U-.1]})}},
- goto(x,z){me.path=route([me.x,me.z],[x,z]);still=0;return me.path.length>0},fits,ground,
+ halt(){me.path=[]},goto(x,z){me.path=route([me.x,me.z],[x,z]);still=0;return me.path.length>0},fits,ground,
  cheer(i){folk[i].joy=folk[i].hop=performance.now()},sad(i){folk[i].sad=performance.now()},hop(i){folk[i].hop=performance.now()},
  burst(kind,x,z,n,y=.8){burst(kind,[x*U,height(x,z)+y,z*U],n)},
  me:()=>me,you:()=>you,put(x,z){me.x=x;me.z=z;me.path=[];still=0;focus.x=x;focus.z=z},
- pier(on){if(on){this.back=folk.map(o=>[o.x,o.z]);mode='skip';near=null;folk[0].x=.43;folk[1].x=-.43;for(const o of folk){o.z=6.62;o.a=0;o.path=[];o.moved=0}flights=[];rips=[]}else{mode='map';aimer=null;flights=[];folk.forEach((o,i)=>{if(this.back)[o.x,o.z]=this.back[i]})}},
+ // The game always looks out from the pier, wherever the view had wandered; afterwards the island is seen from its usual place.
+ pier(on){view.px=view.pz=view.vx=view.vz=view.spin=0;view.home=false;trail=false;if(!on)view.zoom=HOME9;if(on){this.back=folk.map(o=>[o.x,o.z]);mode='skip';near=null;folk[0].x=.43;folk[1].x=-.43;for(const o of folk){o.z=6.62;o.a=0;o.path=[];o.moved=0}flights=[];rips=[]}else{mode='map';aimer=null;flights=[];folk.forEach((o,i)=>{if(this.back)[o.x,o.z]=this.back[i]})}},
  aimer(i){aimer=i},clearFlights(){flights=[]},zOf,
  // n touches of the water, then it sinks. With none it goes straight down.
  throw(n,who){

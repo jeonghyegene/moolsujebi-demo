@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:,"><link rel="preload" as="image" href="img/sandcookie.webp">
 <title>물수제비 섬 산책</title>
 <meta name="claude:search" content="커플 앱 물수제비 시안. 휴대폰 홈 화면 위젯에서 시작해, 앱을 열면 한 주와 오늘 사진, 나도 찍기 버튼만 보인다. 초록 버튼이 카메라가 되고 찍으면 그 자리가 내 사진이 된다. 1주, 2주, 한 달, 모아 보기로 지난 날을 본다. 흰 바탕의 커플 사진 앱.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -90,7 +90,7 @@ button,label.b{border:0;background:none;padding:0;font:inherit;font-weight:650;l
 .dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dates button{position:relative;height:148px;border-radius:22px;overflow:hidden;background:var(--mist);display:block;text-align:left}.dates .pic{position:absolute;inset:0;filter:grayscale(1) contrast(.75) brightness(1.35);opacity:.5;transition:filter .8s,opacity .8s}.dates [aria-pressed=true] .pic{filter:none;opacity:1}.dates [aria-pressed=true]::after{content:"";position:absolute;inset:auto 0 0;height:100px;background:linear-gradient(#0000,#0b1d2ab8)}
 .dates b{position:absolute;z-index:1;left:14px;right:12px;bottom:12px;font-size:16px;line-height:1.3;font-weight:700}.dates [aria-pressed=true] b{color:#fff;text-shadow:0 1px 6px #0b1d2a99}.dates u{position:absolute;z-index:1;right:11px;top:11px;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #cfd7dc;display:grid;place-items:center;color:#fff}.dates [aria-pressed=true] u{background:var(--green);border-color:#fff}.dates u svg{opacity:0}.dates [aria-pressed=true] u svg{opacity:1}
 #bar{position:absolute;left:50%;bottom:0;width:180px;height:26px;margin-left:-90px;z-index:20;display:none}#bar::after{content:"";width:134px;height:5px;border-radius:3px;background:var(--text)}.in #bar{display:flex}
-.ring{position:absolute;border:3px solid var(--me);border-radius:50%;translate:-50% -50%;pointer-events:none;z-index:30;animation:rg .8s ease-out both}@keyframes rg{from{transform:scale(.08)}to{transform:none;opacity:0}}.peb{position:absolute;left:0;top:0;width:46px;pointer-events:none;z-index:31}
+.ring{position:absolute;border:3px solid var(--me);border-radius:50%;translate:-50% -50%;pointer-events:none;z-index:30;animation:rg .8s ease-out both}@keyframes rg{from{transform:scale(.08)}to{transform:none;opacity:0}}
 .pop{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}@keyframes pop{from{transform:scale(.7)}}
 dialog{border:0;padding:0;max-width:none;max-height:none;width:min(100%,430px);color:inherit}#day{height:100vh;height:100dvh;margin:auto;background:#0f2231;overflow:hidden}
 :is(#pal,#pal2){max-height:94vh;overflow:auto;margin:auto auto 0;border-radius:30px 30px 0 0;background:#fff;padding:22px 20px calc(24px + env(safe-area-inset-bottom,0px))}:is(#pal,#pal2) h2{font-size:21px;margin-bottom:4px}:is(#pal,#pal2) .pk{display:flex;align-items:center;gap:12px;font-weight:700;margin:18px 0 10px}:is(#pal,#pal2) .pk svg{width:40px}:is(#pal,#pal2) .cs{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}:is(#pal,#pal2) .cs button{aspect-ratio:1;border-radius:50%;background:var(--c);color:#14303a}:is(#pal,#pal2) .cs button[aria-disabled=true]{opacity:1;cursor:default;background:color-mix(in srgb,var(--c) 26%,#fff);display:grid;place-items:center;padding:0}:is(#pal,#pal2) .cs button[aria-disabled=true] svg{width:72%;height:72%}
@@ -225,7 +225,7 @@ html,body{overscroll-behavior-x:none}#body{touch-action:pan-y}
 /* The grey button at the bottom is the same button without the colour: flat, no shadow, a breath of light at the top. */
 :is(#pal,#pal2) .ok:not(.red):not(.pri){--rim:0 0 #0000;background:radial-gradient(90% 120% at 50% 0,#ffffff8c,#ffffff33 50%,#fff0 100%),#e6e8eb!important;color:#22252a!important;text-shadow:none!important;font-weight:650!important}:is(#pal,#pal2) .ok:not(.red):not(.pri):active{background:#dfe2e6!important}
 :is(#pal,#pal2) .ics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px}:is(#pal,#pal2) .ics button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:600;letter-spacing:-.04em;color:var(--soft)}:is(#pal,#pal2) .ics i{width:58px;height:58px;border-radius:20px;background:#f4f5f6;color:#8995a0;display:grid;place-items:center;transition:background .2s,color .2s}:is(#pal,#pal2) .ics [aria-checked=true]{color:var(--text);outline:0;font-weight:700}:is(#pal,#pal2) .ics [aria-checked=true] i{background:#e6e8eb;color:#24262a}
-#phone>.wat,#phone>.drp,#phone>.skd{position:absolute;translate:-50% -50%;pointer-events:none;border-radius:50%;z-index:30}#phone>.wat{border:2.4px solid #fff;filter:drop-shadow(0 1px 1px #14161a40)}#phone>.drp{background:#fff;box-shadow:0 1px 2px #14161a40}#phone>.skd{width:4.5px;height:4.5px;background:#fff;box-shadow:0 0 2px #14161a66;z-index:29}
+#phone>.wat{border:2.4px solid #fff;filter:drop-shadow(0 1px 1px #14161a40)}#phone>.drp{background:#fff;box-shadow:0 1px 2px #14161a40}#phone>.skd{width:4.5px;height:4.5px;background:#fff;box-shadow:0 0 2px #14161a66;z-index:29}
 /* The note after sending is the app's own glass, with its time running out in my colour. It comes once the stone has gone by. */
 .sent{background:#ffffffd9;-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:#5d636a;font-weight:500;letter-spacing:-.02em;box-shadow:inset 0 0 0 1px #ffffff80,0 4px 14px -6px #14161a40}.sent button{color:#22252a;font-weight:700}.sent::after{background:var(--cam)}
 @media(prefers-reduced-motion:no-preference){.sent{animation:sentin .35s 1.15s cubic-bezier(.25,.95,.3,1) both}@keyframes sentin{from{opacity:0;transform:translateY(-8px)}}}
@@ -359,6 +359,21 @@ html,body{overscroll-behavior-x:none}#body{touch-action:pan-y}
 #cards .golab.sm .nx{position:relative;inset:auto;grid-area:2/1;justify-self:start;margin:-14px 0 -14px 59px;width:44px;height:44px;padding:0;font-size:0;gap:0;display:grid;place-items:center;transform:translateY(7px)}
 #cards .golab.sm .lens{position:relative;inset:auto;grid-area:1/2/5/3;width:60px;height:60px;transform:none}
 .tk i{background:#fff;color:#24262a}::backdrop{background:#14161a99}
+/* Every box you type in wears the same quiet line while it is in use. */
+:is(.inp,.rows input:not([type=checkbox]),.in9 input,.own9 input,.pf .ttl9):is(:focus,:focus-visible){outline:0!important}
+:is(.inp,.rows input:not([type=checkbox])):focus{border-color:#8b9198!important;box-shadow:inset 0 0 0 .5px #8b9198!important}
+:is(.in9,.own9,.own9.on):focus-within{outline:0!important;box-shadow:inset 0 0 0 1.5px #8b9198!important}
+.sent.wash9{padding:0 17px 0 13px;gap:7px;color:#22252a;font-size:14.5px;line-height:1.38;letter-spacing:-.03em;font-weight:600;animation:wash9 5.2s var(--w,0ms) both}.wash9 img{width:29px;display:block}.sent.wash9::after{display:none}
+@keyframes wash9{0%{opacity:0;transform:translateY(-6px)}7%,92%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+#nav .prl9::before{content:"";position:absolute;left:calc(50% + 8px);top:0;width:19px;height:14px;background:url(img/sandcookie.webp) center/contain no-repeat;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px #7a4a1a66);animation:prl9 2.8s ease-in-out infinite;pointer-events:none}
+#nav .prl9::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0C5.4 3.4 6.600 4.600 10 5C6.600 5.400 5.400 6.600 5 10C4.600 6.600 3.400 5.400 0 5C3.400 4.600 4.600 3.400 5 0Z' fill='%23f5b544'/%3E%3C/svg%3E") calc(50% + 29px) 5px/9px 9px no-repeat;animation:twk9 2.8s ease-in-out infinite}
+@keyframes prl9{0%,50%,100%{transform:none}68%{transform:scale(1.16)}}
+@keyframes twk9{0%,48%,92%,100%{opacity:0}68%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.sent.wash9,#nav .prl9::before,#nav .prl9::after{animation:none}}
+.pk9{position:absolute;width:90px;height:60px;overflow:hidden;z-index:17;pointer-events:none}.pk9 img{position:absolute;left:20px;top:0;width:50px;transform-origin:50% 70%}
+/* The way back to the diary, always in the same place. */
+#phone.g3 #hud3>.acts .bk9{position:absolute!important;left:50%!important;top:0!important;transform:translateX(-50%)!important;width:auto!important;height:50px!important;padding:0 22px 0 16px!important;border-radius:25px!important;display:flex!important;align-items:center;gap:7px;font-size:16px;font-weight:650;letter-spacing:-.03em;color:#17191c;white-space:nowrap;pointer-events:auto}
+#phone.g3 #hud3>.acts .bk9:active{transform:translateX(-50%) scale(.97)!important}
 </style>
 <div id="app"><div id="body"><div id="top"><div></div></div><div id="cards"></div></div></div>
 <div id="isle" hidden><canvas id="sea3" tabindex="0" aria-label="둘의 섬. 끌어서 시점을 옮기고, 바닥을 누르면 돌멩이가 걸어가요."></canvas><div id="pins3"></div><div id="hud3"></div><div id="play9"></div></div><div id="book" inert></div><div id="news" role="status"></div>
@@ -418,10 +433,10 @@ stir=()=>{paint();if(D.on)return;D.on=true;D.at=performance.now();requestAnimati
 dropTo=t=>{D.to=mid(t);if(still||!phone.classList.contains('in')){Object.assign(D,{x:D.to,v:0,l:0,lv:0,s:0,sv:0});return wet()}D.til=performance.now()+150;stir()};
 wet();setTimeout(paint,600);
 // The drop comes to the finger, follows it along the bar, and settles on the nearest menu when let go.
-{const n=$('#nav');let from=null;const near=e=>{const b=n.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*(TW*2+8);return[x,x<4+TW?'log':'isle']};
+{const n=$('#nav');let from=null;n.held9=()=>!!from;const near=e=>{const b=n.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*(TW*2+8);return[x,x<4+TW?'log':'isle']};
 n.addEventListener('pointerdown',e=>{if(e.button||still)return;from={t:near(e)[1],x:e.clientX,go:false};D.held=true;D.to=mid(from.t);D.til=performance.now()+170;stir()});
 addEventListener('pointermove',e=>{if(!from)return;if(Math.abs(e.clientX-from.x)>7)from.go=true;if(from.go){D.to=Math.min(mid('isle'),Math.max(mid('log'),near(e)[0]));stir()}});
-const up=e=>{if(!from)return;const f=from,t=near(e)[1];from=null;D.held=false;if(e.type==='pointerup'&&f.go&&t!==f.t){D.to=mid(t);$('#nav [data-t='+t+']').click()}else if(e.type==='pointerup'&&t===f.t)D.to=mid(t);else D.to=mid(tab);D.til=performance.now()+90;setTimeout(()=>{if(!from){D.to=mid(tab);stir()}},120);stir()};
+const up=e=>{if(!from)return;const f=from,t=near(e)[1];from=null;D.held=false;if(e.type==='pointerup'&&f.go&&t!==f.t){D.to=mid(t);$('#nav [data-t='+t+']').click()}else if(e.type==='pointerup'&&t===f.t){D.to=mid(t);if(t!==tab)$('#nav [data-t='+t+']').click()}else D.to=mid(tab);D.til=performance.now()+90;setTimeout(()=>{if(!from){D.to=mid(tab);stir()}},120);stir()};
 addEventListener('pointerup',up);addEventListener('pointercancel',up)}
 const at=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d},key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),
 date=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c,12)},plus=(k,n)=>{const d=date(k);d.setDate(d.getDate()+n);return key(d)},today=()=>key(at(0)),img=n=>'img/'+n+'.webp',uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -531,6 +546,11 @@ function glide(n,from=0){
 }
 const soft=()=>{if(same0)return;const c=$('#cards');c.classList.remove('in');void c.offsetWidth;c.classList.add('in')};
 
+// Once a sent photo can no longer be taken back, its sand cookie lies on the beach. Now and then the photo says so, and the island on the menu carries a small one until I go and look.
+let washed=null,wash0=0,washT=0;
+const wash9=p=>p.id===washed&&mode==='1'?'<div class="sent wash9" role="status" style="--w:'+(wash0-performance.now()|0)+'ms"><img alt="" src="img/sandcookie.webp"><span>'+esc(isle9())+'에 모래쿠키가 왔어요</span></div>':'',
+ pearl9=on=>{if(on!==undefined){const w=S.prl9??=[0,0];if(on)w[0]=w[1]=1;else w[S.flip?1:0]=0;save()}const b=$('#nav [data-t=isle]'),v=!!S.prl9?.[S.flip?1:0]&&tab!=='isle';b.classList.toggle('prl9',v);b.setAttribute('aria-label',v?'둘의 섬, 새 모래쿠키가 왔어요':'둘의 섬')},
+ settled=()=>{const p=of(today()).find(x=>x.id===sentId);sentId=null;draft=null;if(!p||!G3||Play.had(today(),S.flip?1:0))return false;const n=S.wsh9=(S.wsh9||0)+1,tell=n===1||Math.random()<.34;pearl9(true);if(tell){washed=p.id;wash0=performance.now();clearTimeout(washT);washT=setTimeout(()=>{washed=null;document.querySelectorAll('.wash9').forEach(e=>e.remove())},5200)}return tell};
 const photoCard=(p,extra='',solo)=>'<div class="card photo pic'+(solo?' solo':'')+(solo==='mine'?' ask':'')+'" data-do="see" data-k="'+p.d+'" data-by="'+p.by+'" '+(mode==='1'||!solo?sq(p):bg(p))+'>'+tag(p,true)+'<button class="ex" data-do="see" data-k="'+p.d+'" data-by="'+p.by+'" aria-label="'+who(p)+' 사진 크게 보기">'+icon('Maximize',20)+'</button>'+(p.by==='me'&&p.id!==sentId?'<button class="ex own" data-do="own" data-id="'+p.id+'" aria-label="내 사진 고치거나 지우기">'+icon('Ellipsis',22)+'</button>':'')+extra+'</div>',
 dday=k=>{const n=Math.round((date(k)-date(today()))/864e5);return n===0?'오늘':n>0?'D-'+n:''},
 gap9=(a,b)=>Math.round((date(b)-date(a))/864e5),
@@ -675,11 +695,11 @@ const room9=box=>{const e=box.querySelector(':scope>.fl9,:scope>.duo>.photo');if
  const kids=[...box.children].flatMap(x=>x.matches('.duo')?[...x.children]:x.matches('.side')?[]:[x]).filter(x=>x!==e&&x.offsetHeight),room=box.lim??=c.offsetHeight-Math.max(0,a.scrollHeight-a.clientHeight),w=Math.floor(Math.min(W,Math.max(W*.62,room-kids.reduce((t,x)=>t+x.offsetHeight+12,0))));if(w<W)e.style.setProperty('--ph',w+'px')},
 fitAll=()=>{const c=$('#cards');if(c){delete c.lim;room9(c)}};
 const STAY=3000,
-flip9=(k,l)=>{const s=[...l].sort((a,b)=>(a.by==='me')-(b.by==='me')).slice(0,2);return'<div class="fl9" data-k="'+k+'" data-i="0"><div class="sb9">'+[0,1,2,3,4,5,6].map(i=>'<i class="ly" style="--z:'+((i*1.1-3.3).toFixed(1))+'px"></i>').join('')+s.map(p=>photoCard(p,'<i class="sh9"></i>'+(p.id===sentId?'<div class="sent" role="status">보냈어요<button data-do="undo">되돌리기</button></div>':''),'only').replace('data-do="see"','data-do="flip"')).join('')+'</div><button class="br9" data-do="flip" aria-label="다른 사진 보기">'+s.map(p=>'<span><b style="--c:var(--'+p.by+')"></b></span>').join('')+'</button></div>'},
+flip9=(k,l)=>{const s=[...l].sort((a,b)=>(a.by==='me')-(b.by==='me')).slice(0,2);return'<div class="fl9" data-k="'+k+'" data-i="0"><div class="sb9">'+[0,1,2,3,4,5,6].map(i=>'<i class="ly" style="--z:'+((i*1.1-3.3).toFixed(1))+'px"></i>').join('')+s.map(p=>photoCard(p,'<i class="sh9"></i>'+(p.id===sentId?'<div class="sent" role="status">보냈어요<button data-do="undo">되돌리기</button></div>':wash9(p)),'only').replace('data-do="see"','data-do="flip"')).join('')+'</div><button class="br9" data-do="flip" aria-label="다른 사진 보기">'+s.map(p=>'<span><b style="--c:var(--'+p.by+')"></b></span>').join('')+'</button></div>'},
 faces9=()=>F.e.querySelectorAll('.photo'),
 flipBars=()=>{const b=F.e.querySelector('.br9');b.classList.toggle('off9',F.done);b.querySelectorAll('b').forEach((x,i)=>x.style.transform='translateX('+((i===F.i?Math.min(1,F.t/STAY):F.was===i?1:0)*100-100)+'%)')},
 flipSet=()=>{F.e.dataset.i=F.i;faces9().forEach((x,i)=>x.inert=i!==F.i);flipBars()},
-flipFree=()=>!F.hold&&!F.busy&&!document.hidden&&!cam&&tab==='log'&&!page?.go&&phone.classList.contains('in')&&!document.querySelector('dialog[open]'),
+flipFree=()=>!washed&&!F.hold&&!F.busy&&!document.hidden&&!cam&&tab==='log'&&!page?.go&&phone.classList.contains('in')&&!document.querySelector('dialog[open]'),
 flipOn=()=>{
  const e=$('#cards>.fl9');if(!e){F=null;return}const k=e.dataset.k,sent=!!e.querySelector('.sent');
  if(F?.k!==k)F={k,i:sent?1:0,t:0,done:still};else if(sent&&F.s!==sentId){F.i=1;F.t=0;F.done=still}
@@ -701,7 +721,7 @@ new ResizeObserver(()=>{if(!page)fitAll()}).observe($('#app'));
 function dayCards(k){
  const l=of(k),now=k===today(),mine=l.some(p=>p.by==='me'),b=banners(k);
  if(l.length>1&&mode==='1')return b+flip9(k,l);
- return b+(l.length?'<div class="duo">':'')+l.map(p=>(h=>mode==='1'?h.replace('data-do="see"','data-do="quake"'):h)(photoCard(p,p.id===sentId?'<div class="sent" role="status">보냈어요<button data-do="undo">되돌리기</button></div>':now&&!mine?'<button class="lens" data-do="shoot" aria-label="나도 찍기">'+icon('Camera',30)+'</button>':'',l.length===1&&(now&&!mine?'mine':'only')))).join('')+(l.length?'</div>':'')+(now&&!mine&&l.length&&mode!=='m'?'<div class="ts"><span><small>찍을 게 떠오르지 않는다면</small>'+topic()+'</span></div>':'')+
+ return b+(l.length?'<div class="duo">':'')+l.map(p=>(h=>mode==='1'?h.replace('data-do="see"','data-do="quake"'):h)(photoCard(p,p.id===sentId?'<div class="sent" role="status">보냈어요<button data-do="undo">되돌리기</button></div>':p.id===washed?wash9(p):now&&!mine?'<button class="lens" data-do="shoot" aria-label="나도 찍기">'+icon('Camera',30)+'</button>':'',l.length===1&&(now&&!mine?'mine':'only')))).join('')+(l.length?'</div>':'')+(now&&!mine&&l.length&&mode!=='m'?'<div class="ts"><span><small>찍을 게 떠오르지 않는다면</small>'+topic()+'</span></div>':'')+
  (now?mine||l.length?'':'<div class="golab'+(mode==='m'?' sm':'')+'"><div class="card go alone"><span class="pals">'+ME+YOU+'</span><span class="tp">찍을 게 떠오르지 않는다면</span><span class="tq">'+topic()+'</span></div><button class="nx" data-do="topic">'+icon('RotateCcw',17)+'다른 힌트</button><button class="lens" data-do="shoot" aria-label="사진 찍어 보내기">'+icon('Camera',30)+'</button></div>':
  k>today()?dates(k).length?wait9(k):'<button class="empty hop" data-do="plan"><b>약속 잡기</b><span class="stn">'+ME+'</span><svg class="way" viewBox="0 0 200 72" preserveAspectRatio="none" aria-hidden="true"><path d="M2 62Q36-8 74 62Q102 10 133 62Q155 26 178 62Q188 46 200 42"/></svg><em style="left:calc(78px + (100% - 170px)*0.370)"></em><em style="left:calc(78px + (100% - 170px)*0.665)"></em><em style="left:calc(78px + (100% - 170px)*0.890)"></em><i>'+icon('Plus',26)+'</i></button>':l.length?'':dates(k).length?wait9(k):b?'':rest9())
 }
@@ -820,7 +840,7 @@ function flip8(){
  lookOf('me');tint();const a=S.alt??={name:'자기'};S.flip=!S.flip;
  S.photos.forEach(p=>{p.by=p.by==='me'?'you':'me';p.tp??=''});for(const o of[S.col,S.look])[o.me,o.you]=[o.you,o.me];
  S.name=NAME;for(const k of['name','logi','push','quiet','read','at3']){const v=S[k];S[k]=a[k];a[k]=v;if(S[k]===undefined)delete S[k]}
- NAME=S.name;clearTimeout(replyT);clearTimeout(sentT);sentId=null;draft=null;save();faceUp();tint();navIcon();home();draw();if(tab!=='log')isle();toast(S.flip?her9()+' 폰이에요':'내 폰이에요')
+ NAME=S.name;clearTimeout(replyT);clearTimeout(sentT);sentId=null;draft=null;save();faceUp();tint();navIcon();pearl9();home();draw();if(tab!=='log')isle();toast(S.flip?her9()+' 폰이에요':'내 폰이에요')
 }
 const phones=()=>'<div class="sky9"><span>누구 폰으로 볼까요?</span><div class="sg9" role="radiogroup" aria-label="누구 폰으로 볼까요?" style="--n:2;--i:'+(S.flip?1:0)+'"><i></i>'+['내 폰',esc(her9())+' 폰'].map((t,i)=>'<button type="button" role="radio" data-do="flip8" data-v="'+i+'" aria-checked="'+(!!i===!!S.flip)+'">'+t+'</button>').join('')+'</div></div>';
 // The flag on the island wears our colours, so it is sewn again the moment they change.
@@ -871,8 +891,8 @@ function isle3(){
 }
 // The menu belongs to the log. It slides away once the island is fully open, and comes back with the log.
 const nav3=()=>$('#nav').classList.toggle('off',tab==='isle'&&(deco||!window1&&!sailing3));let sailing3=false;
-let soras=0;const SORA='<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><defs><radialGradient id="prC" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff3f4"/><stop offset=".8" stop-color="#fbd3dd"/><stop offset="1" stop-color="#efb9cb"/></radialGradient></defs><circle cx="12" cy="12" r="9" fill="url(#prC)"/><ellipse cx="8.800" cy="8" rx="2.600" ry="1.800" fill="#fff" transform="rotate(-35 8.800 8)"/></svg>';
-const bar3=()=>'<button class="me1" data-do="annivs" aria-label="'+esc(isle9()+', '+stay9())+', 우리의 기념일 보기"><span>'+ME+YOU+'</span>'+sign9()+'</button><div class="tl"><button data-do="bell" class="'+(S.read===today()?'':'new')+'" aria-label="알림">'+icon('Bell',22)+'</button><button data-do="set" aria-label="초대와 설정">'+icon('Settings',22)+'</button></div><div class="so9"><button data-do="bag9" aria-label="주머니 보기">'+SORA+'<b>'+(soras||0)+'</b></button></div><div class="acts"><button class="dc9" data-do="deco" aria-label="섬 꾸미기">'+icon('Paintbrush',22)+'</button></div>',
+let soras=0;const SORA='<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><image href="img/sandcookie.webp" x="0" y="2.17" width="24" height="19.66"/></svg>';
+const bar3=()=>'<button class="me1" data-do="annivs" aria-label="'+esc(isle9()+', '+stay9())+', 우리의 기념일 보기"><span>'+ME+YOU+'</span>'+sign9()+'</button><div class="tl"><button data-do="bell" class="'+(S.read===today()?'':'new')+'" aria-label="알림">'+icon('Bell',22)+'</button><button data-do="set" aria-label="초대와 설정">'+icon('Settings',22)+'</button></div><div class="so9"><button data-do="bag9" aria-label="주머니 보기">'+SORA+'<b>'+(soras||0)+'</b></button></div><div class="acts"><button class="dc9" data-do="deco" aria-label="섬 꾸미기">'+icon('Paintbrush',22)+'</button><button class="bk9" data-do="tab" data-t="log" aria-label="섬 일지로 돌아가기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg>섬 일지</button></div>',
 gear3=h=>{if(h<0)return'<i class="x3">'+icon('X',26)+'</i>';if(h===9)return'<i class="v3"><svg viewBox="0 0 100 100"><path d="M4 41Q4 34 10 34Q50 28 90 34Q96 34 96 41L97 58Q97 65 90 64Q50 57 10 64Q3 65 3 58Z" fill="#0b9a80"/><path d="M4 44Q50 37 96 44M3 53Q50 46 97 53" stroke="#fff1cf" stroke-width="4" fill="none"/></svg></i>';if(h===8)return'<i class="v3"><svg viewBox="0 0 100 100" fill="none"><path d="M9 60C5 4 95 4 91 60" stroke="#28569B" stroke-width="7"/><rect x="2" y="47" width="19" height="42" rx="9" fill="#497DCA"/><rect x="79" y="47" width="19" height="42" rx="9" fill="#497DCA"/></svg></i>';if(h===10)return'<i class="v3"><svg viewBox="0 0 100 100" fill="none" stroke="#e4a02a" stroke-width="7"><path d="M44 48h12"/><circle cx="25" cy="50" r="19"/><circle cx="75" cy="50" r="19"/></svg></i>';const n=12+h;return'<i class="w3" style="--q:'+n%4*100/3+'% '+(n>>2)*25+'%"></i>'};
 function hud3(){
  const h=$('#hud3'),x=h.querySelector('.box')?.scrollLeft||0,keep=h.dataset.k;if(!deco||!ed3){h.innerHTML=bar3();return}
@@ -928,12 +948,12 @@ setInterval(()=>{if(on3&&tab==='isle'&&!document.hidden)sky3(true)},6e4);
 const shelf=on=>{if(on)book();$('#book').classList.toggle('on',on);$('#book').inert=!on;$('#isle').inert=on;$('#nav').classList.toggle('off',on||G3&&tab==='isle'&&!sailing3);$('#news').classList.remove('on')};
 const count=()=>{$('#cnt').textContent=done().length?done().length+'가지 해봤어요':'해보면 색이 채워져요'};
 // keep: the log stays on screen exactly as it is while the island opens over it.
-function show(t,keep){tab=t;deco=false;held=null;const b=t==='isle';if(!keep)$('#body').hidden=b;$('#isle').hidden=!b;$('#nav').classList.toggle('b',b);$('#nav').querySelectorAll('button').forEach(x=>x.dataset.t===t?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));if(!keep){$('#app').scrollTop=0;$('#app').style.overflow=b?'hidden':''}shelf(false);$('#add').classList.toggle('off',b||wide()||!sel);if(b){if(G3)fresh3=true;isle()}else if(G3&&still)rest3();dropTo(t)}
+function show(t,keep){$('.pk9')?.remove();if(t==='isle'&&sentId)after9();tab=t;deco=false;held=null;const b=t==='isle';if(!keep)$('#body').hidden=b;$('#isle').hidden=!b;$('#nav').classList.toggle('b',b);$('#nav').querySelectorAll('button').forEach(x=>x.dataset.t===t?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));if(!keep){$('#app').scrollTop=0;$('#app').style.overflow=b?'hidden':''}pearl9(b?false:undefined);shelf(false);$('#add').classList.toggle('off',b||wide()||!sel);if(b){if(G3)fresh3=true;isle()}else if(G3&&still)rest3();dropTo(t)}
 // Going to the island: a round window opens at the button, floats up to our stones, waits a beat, then opens wide. Coming back it closes the same way.
 let window1=null,port=null;
-// The diary opens like a scroll, with nothing drawn: the page itself unrolls up and down from where the scroll stands.
+// The diary opens like a scroll, with nothing drawn: the page itself unrolls up and down from the button that leads back.
 function unfold(){
- window1?.finish();const app=$('#app'),h=P0().height,y=Math.min(h-60,Math.max(60,(Island.where('log')||[0,h/2])[1]+34)),e=$('#isle'),T=820;
+ window1?.finish();const app=$('#app'),h=P0().height,q=$('#hud3 .bk9')?.getBoundingClientRect(),y=q?.height?q.top-P0().top+q.height/2:h/2,e=$('#isle'),T=820;
  const p=shotNow();if(p)S.shot3=p;show('log');e.hidden=false;e.inert=true;$('#nav').classList.add('off');$('#add').classList.add('off');app.style.zIndex=17;app.style.transition='none';
  const m=window1=app.animate([{clipPath:'inset('+y+'px 0px '+(h-y)+'px 0px round 28px)'},{clipPath:'inset(0px 0px 0px 0px round 28px)',offset:.97},{clipPath:'inset(0px 0px 0px 0px round 0px)'}],{duration:T,easing:'cubic-bezier(.55,0,.15,1)',fill:'both'});
  for(const x of[...$('#hud3').children,$('#play9')])x.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});$('#pins3').animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards',id:'pin'});
@@ -1017,8 +1037,11 @@ for(const t of['pointerup','pointercancel'])document.addEventListener(t,e=>{if(!
 document.addEventListener('wheel',e=>{if(e.target.id==='crop'){e.preventDefault();e.target.classList.add('told');nudge(0,0,draft.z*Math.exp(-e.deltaY/400))}},{passive:false});
 function send(){
  if(!draft)return;const d=draft,p={id:uid(),d:today(),by:'me',src:d.src,r:d.r,x:d.x,y:d.y,z:d.z,cap:d.cap.trim(),tp:d.tp?topic():'',ts:Date.now()};
- clearTimeout(replyT);shut();old=of(today()).find(x=>x.by==='me')||null;if(old){p.ts=Date.now();S.photos.splice(S.photos.indexOf(old),1,p)}else S.photos.push(p);S.quiet=today();save();sentId=p.id;draw();$('#app').scrollTop=0;const r=$('#cards .photo[data-by=me]').getBoundingClientRect();skip(r);
- sentT=setTimeout(()=>{sentId=null;draft=null;cards();if(!of(today()).some(x=>x.by==='you'))replyT=setTimeout(()=>{if(!cam){theirs(0);save();if(sel===today()||wide())draw();else top();home();land()}},1500)},5000)
+ clearTimeout(replyT);shut();old=of(today()).find(x=>x.by==='me')||null;if(old){p.ts=Date.now();S.photos.splice(S.photos.indexOf(old),1,p)}else S.photos.push(p);S.quiet=today();save();sentId=p.id;draw();$('#app').scrollTop=0;fly9();
+ sentT=setTimeout(after9,5000)
+}
+function after9(){
+ clearTimeout(sentT);const told=settled();cards();if(!of(today()).some(x=>x.by==='you'))replyT=setTimeout(()=>{if(!cam){theirs(0);save();if(sel===today()||wide())draw();else top();home();land()}},told?5600:1500)
 }
 function own(id,sure){
  const p=S.photos.find(p=>p.id===id),now=p.d===today();
@@ -1075,19 +1098,18 @@ document.addEventListener('pointerup',()=>{if(!g)return;const{c,go,l}=g;g=null;i
 let eat9=0;
 const P0=()=>phone.getBoundingClientRect(),ring=(x,y,s)=>{const r=document.createElement('i');r.className='ring';r.style.cssText='left:'+x+'px;top:'+y+'px;width:'+s+'px;height:'+s+'px';phone.append(r);setTimeout(()=>r.remove(),850)};
 function land(){const c=dayEl();if(!c||still||!phone.classList.contains('in'))return;const b=c.getBoundingClientRect(),o=P0(),x=b.left-o.left+b.width/2,y=b.top-o.top+b.height/2;[60,120,210].forEach((s,i)=>setTimeout(()=>ring(x,y,s),i*100));c.classList.add('pop');return[x,y]}
-// The pebble carries the photo from my card up to today's circle in the week.
-// It leans up and down as a flat stone does, touches twice with flat rings and drops, and leaves dots like the ones on the plan card.
-const bit=(css,cls)=>{const b=document.createElement('i');b.className=cls;b.style.cssText=css;phone.append(b);return b},
-water=(x,y,s)=>{for(const[k,n]of[[1,0],[.6,110]]){const w=s*k,b=bit('left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+w*.32+'px','wat');b.animate([{transform:'scale(.12)',opacity:0},{transform:'scale(.45)',opacity:1,offset:.25},{transform:'none',opacity:0}],{duration:800,delay:n,easing:'ease-out',fill:'both'}).onfinish=()=>b.remove()}
- for(const[dx,dy,z]of[[-24,-26,6],[-10,-38,5],[9,-34,7],[25,-22,5]]){const k=s/110,b=bit('left:'+x+'px;top:'+y+'px;width:'+z*k+'px;height:'+z*k+'px','drp');b.animate([{transform:'none',opacity:1},{transform:'translate('+dx*k*.7+'px,'+dy*k+'px)',opacity:1,offset:.45,easing:'ease-in'},{transform:'translate('+dx*k+'px,4px) scale(.5)',opacity:0}],{duration:460,easing:'ease-out',fill:'both'}).onfinish=()=>b.remove()}};
-function skip(r){
- if(still||document.hidden)return;const wait=dayEl()?.animate([{opacity:.25},{opacity:.25}],{duration:3000});setTimeout(()=>{
-  const c=dayEl();if(!c||cam||!sentId)return wait?.cancel();const b=c.getBoundingClientRect(),o=P0(),B=[b.left-o.left+b.width/2,b.top-o.top+b.height/2],far=B[0]<r.left-o.left+r.width/2,A=[r.left-o.left+(far?r.width-34:34),Math.min(o.height-150,r.bottom-o.top-96)],at=(x,y)=>[A[0]+(B[0]-A[0])*x,A[1]+(B[1]-A[1])*y],Q=[A,at(.4,.36),at(.7,.68),B],T=[400,320,280],H=[74,48,40],d=far?-1:1,e=bit('','peb');e.innerHTML=ME;let i=0,t0=performance.now(),px=A;
-  const f=t=>{const q=Math.min(1,Math.max(0,(t-t0)/T[i])),a=Q[i],z=Q[i+1],S0=1.4-.24*(i+q),x=a[0]+(z[0]-a[0])*q,y=a[1]+(z[1]-a[1])*q-Math.sin(q*Math.PI)*H[i],hit=i&&q<.2?1-q/.2:0;
-   e.style.transform='translate('+(x-23)+'px,'+(y-23)+'px) rotate('+-d*Math.cos(q*Math.PI)*15+'deg) scale('+S0*(1+.16*hit)+','+S0*(1-.2*hit)+')';
-   if(Math.hypot(x-px[0],y-px[1])>13){const s=bit('left:'+px[0]+'px;top:'+px[1]+'px','skd');s.animate([{opacity:.95},{opacity:.95,offset:.45},{opacity:0}],{duration:850,fill:'both'}).onfinish=()=>s.remove();px=[x,y]}
-   if(q<1)return requestAnimationFrame(f);if(++i===3){e.remove();wait?.cancel();land();return}water(z[0],z[1]+17*S0,i===1?120:86);t0=t;requestAnimationFrame(f)};
-  requestAnimationFrame(f);setTimeout(()=>{e.remove();wait?.cancel()},2600)},380)
+// The sent photo stays as it is. A sand cookie looks out from behind the island on the menu, to one side and the other, and goes back in.
+let was9=null;
+function fly9(){
+ was9=[...(S.prl9||[0,0])];const id=sentId,due=G3&&!Play.had(today(),S.flip?1:0),on=()=>{if(due&&tab==='log'&&S.photos.some(p=>p.id===id))pearl9(true)};
+ if(!due)return;if(still||document.hidden)return on();$('.pk9')?.remove();
+ requestAnimationFrame(()=>{
+  if(cam||sentId!==id||tab!=='log')return on();
+  const o=P0(),n=$('#nav [data-t=isle]').getBoundingClientRect(),m=$('#nav').getBoundingClientRect(),b=document.createElement('i'),p=document.createElement('img'),y=(q,r=0)=>'translateY('+q+'px) rotate('+r+'deg)',soft='cubic-bezier(.45,0,.35,1)';
+  // The box ends where the menu begins, so the cookie is only ever seen above it.
+  b.className='pk9';b.style.cssText='left:'+(n.left-o.left+n.width/2-45)+'px;top:'+(m.top-o.top-58)+'px';p.alt='';p.src='img/sandcookie.webp';b.append(p);phone.append(b);
+  p.animate([{transform:y(62),easing:'cubic-bezier(.2,.9,.35,1)'},{transform:y(24),offset:.24},{transform:y(24),offset:.34,easing:soft},{transform:y(24,-11),offset:.45},{transform:y(24,-11),offset:.53,easing:soft},{transform:y(24,9),offset:.66},{transform:y(24,9),offset:.76,easing:'cubic-bezier(.5,0,.8,.6)'},{transform:y(62)}],{duration:3380,delay:700,fill:'both'}).onfinish=()=>{b.remove();on()}
+ })
 }
 // A day is one screen: two photos sit one above the other, and a swipe goes to another day.
 document.addEventListener('keydown',e=>{if(/^(Tab|Arrow|Enter$| $)/.test(e.key)&&!e.target.matches?.('input,textarea'))document.documentElement.classList.add('kb')},true);document.addEventListener('pointerdown',()=>document.documentElement.classList.remove('kb'),true);
@@ -1135,8 +1157,8 @@ function whole(id){
  const p=S.photos.find(p=>p.id===id);if(!p)return;$('#one').classList.remove('big');
  $('#one').innerHTML='<div class="pan"><button data-do="closer" aria-label="더 크게 보기"><img src="'+p.src+'" alt="'+who(p)+'의 사진" draggable="false"></button></div><div class="cap">'+who(p)+'<small>'+md(p.d)+' '+clock(p)+'</small>'+(p.cap?'<em>'+esc(p.cap)+'</em>':'')+(p.tp?tick(esc(p.tp)):'')+'</div><button class="r50 x" data-do="unwhole" aria-label="닫기">'+icon('X')+'</button>';if(!$('#one').open)$('#one').showModal()
 }
-let warm3=0;const enter=()=>{if(G3&&!warm3)warm3=setTimeout(()=>{if(on3)return;boot3();Island.show(data3(),who3('me'),null,true);if(tab!=='isle')Island.hide()},1400);phone.classList.add('in');$('#home').inert=true;$('#app').inert=false},settle=()=>{const[a,b]=range(),T=today(),l=days().filter(k=>k>=a&&k<=b);if(T>=a&&T<=b)return sel=T;if(l.length)return sel=l.at(-1);sel=null;if(a>T){sel=a;for(let k=a;k<=b;k=plus(k,1))if(mark(k)||dates(k).length){sel=k;break}}},
-only=f=>{clearTimeout(sentT);clearTimeout(replyT);shut();sentId=null;S.photos=S.photos.filter(p=>p.d!==today());S.tpn=null;f();save();mode='1';sel=anchor=today();draw();home()};
+let warm3=0;const enter=()=>{if(G3&&!warm3)warm3=setTimeout(function warm(){if(on3)return;if($('#nav').held9())return setTimeout(warm,500);boot3();Island.show(data3(),who3('me'),null,true);if(tab!=='isle')Island.hide()},1400);phone.classList.add('in');$('#home').inert=true;$('#app').inert=false},settle=()=>{const[a,b]=range(),T=today(),l=days().filter(k=>k>=a&&k<=b);if(T>=a&&T<=b)return sel=T;if(l.length)return sel=l.at(-1);sel=null;if(a>T){sel=a;for(let k=a;k<=b;k=plus(k,1))if(mark(k)||dates(k).length){sel=k;break}}},
+only=f=>{washed=null;S.wsh9=0;S.prl9=[0,0];Play.forget(today());pearl9();clearTimeout(sentT);clearTimeout(replyT);shut();sentId=null;S.photos=S.photos.filter(p=>p.d!==today());S.tpn=null;f();save();mode='1';sel=anchor=today();draw();home()};
 const acts={
  colors:palette,logi(b){S.logi=b.dataset.l;save();navIcon();palette();$('#pal [data-l="'+S.logi+'"]').focus({preventScroll:true})},shutpal(){$('#pal').close()},okc(){was=null;$('#pal').close();home();if(tab==='log')draw()},shape(b){S.shape=b.dataset.k;save();tint();palette();$('#pal [data-k="'+S.shape+'"]').focus({preventScroll:true})},paintme(b){if(b.getAttribute('aria-disabled'))return tell9('이미 '+jo('이','가')+' 골랐어요');const{x,c}=b.dataset;S.col[x]=c;save();tint();palette();$('#pal [data-x="'+x+'"][data-c="'+c+'"]').focus({preventScroll:true})},
  tab(b){if(b.dataset.t===tab)return $('#app').scrollTo({top:0,behavior:still?'auto':'smooth'});sail(b.dataset.t)},
@@ -1159,7 +1181,7 @@ const acts={
  plan:b=>planner(b.dataset.id),annivs(){allA=false;annivs()},allann(){const p=$('#pal'),h=p.offsetHeight;allA=!allA;annivs();if(still||!p.animate)return;const n=p.offsetHeight;p.animate([{height:h+'px'},{height:n+'px'}],{duration:320,easing:'cubic-bezier(.25,.95,.3,1)'});p.querySelector('.sb').animate([{opacity:0},{opacity:1}],{duration:260})},addann:()=>$('#pal').over(()=>planner(null,'ann',true)),editann(b){const i=b.dataset.id;$('#pal').over(()=>planner(i,'ann',true))},annsee(b){if(performance.now()-eat9>250)see(b.dataset.k)},accp(b){const w=b.closest('.ac9');w.classList.contains('on')?planner(b.dataset.id):acts.acc(b)},acc(b){const w=b.closest('.ac9'),on=!w.classList.contains('on');acc=on?w.dataset.k:null;w.classList.toggle('on',on);w.querySelector('.ch').setAttribute('aria-expanded',on);w.querySelector('.rs>div').inert=!on},
  saveplan(){const t=$('#pt').value.trim();if(!t)return $('#pt').focus();const no=clash();if(no)return deny(no);form.d=$('#pd').value||form.d;delete form.now;delete form.e;if(form.k==='plan'&&$('#ml').checked&&$('#pe').value>form.d)form.e=$('#pe').value;if(!form.back&&(!sel||sel<form.d||sel>last(form)))sel=anchor=form.d;const back=form.back;delete form.back;form.t=t.slice(0,Math.max(MAX9,form.t.length));form.h=form.k==='ann'||form.e?'':$('#ph').value;form.y=form.k!=='ann'||$('#yr9').checked;S.plans=[...plans().filter(p=>p.id!==form.id),{...form,id:form.id||uid()}];save();if(back){draw();$('#pal').under(annhtml());return $('#pal').close()}$('#pal').close();draw();soft()},delplan(){S.plans=plans().filter(p=>p.id!==form.id);save();draw();if(form.back)$('#pal').under(annhtml());$('#pal').close()},goplan(b){$('#pal').close();mode='1';sel=anchor=b.dataset.d;draw();show('log')},turn(){face=face==='user'?'environment':'user';live()},
  snap(){const b=$('#shot .lensbox'),v=b.querySelector('video'),q=b.getBoundingClientRect();if(v){if(v.videoWidth)take(...shrink(v,v.videoWidth,v.videoHeight,face==='user',q.width/q.height))}else if(b.querySelector('.fake')){const n=img(fake());take(n,n.includes('/o')?619/410:1)}},
- undo(){clearTimeout(sentT);const i=S.photos.findIndex(p=>p.id===sentId);if(i>=0)S.photos.splice(i,1,...(old?[old]:[]));old=null;save();sentId=null;const d=draft;draw();if(d){cam=true;$('#shot').inert=false;$('#app').inert=true;$('#shot').classList.add('on');edit()}else shoot()},
+ undo(){$('.pk9')?.remove();clearTimeout(sentT);const i=S.photos.findIndex(p=>p.id===sentId);if(i>=0)S.photos.splice(i,1,...(old?[old]:[]));old=null;if(was9){S.prl9=was9;was9=null}save();sentId=null;pearl9();const d=draft;draw();if(d){cam=true;$('#shot').inert=false;$('#app').inert=true;$('#shot').classList.add('on');edit()}else shoot()},
  see:b=>see(b.dataset.k,b.dataset.id,b.dataset.by),shut(){$('#day').close()},unwhole(){$('#one').close()},closer(){const o=$('#one'),n=o.classList.toggle('big'),e=o.querySelector('.pan');if(n){e.scrollLeft=(e.scrollWidth-e.clientWidth)/2;e.scrollTop=(e.scrollHeight-e.clientHeight)/2}},first:()=>only(()=>{S.quiet='';theirs(10)}),none:()=>only(()=>{S.quiet=today()})
 };
 document.addEventListener('click',e=>{if(e.target.id==='pal')return e.target.close();const b=e.target.closest('[data-do]');if(b&&!b.disabled)acts[b.dataset.do]?.(b)});
@@ -1178,12 +1200,12 @@ tint();home();draw();show('log');$('#app').inert=true;
 try{const t=+sessionStorage.getItem('week.cam');sessionStorage.removeItem('week.cam');if(t&&Date.now()-t<9e4)acts.quick()}catch{}
 
 // What the games on the island may ask of the app. People are 0 and 1 there, whichever phone is in hand.
-{const abs=b=>(b==='me')===!S.flip?0:1,flat=p=>({d:p.d,by:abs(p.by),src:p.src}),PEARL='<svg viewBox="0 0 24 24" class="hopsh"><defs><radialGradient id="prB" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff3f4"/><stop offset=".8" stop-color="#fbd3dd"/><stop offset="1" stop-color="#efb9cb"/></radialGradient></defs><circle cx="12" cy="12" r="9" fill="url(#prB)"/><ellipse cx="8.800" cy="8" rx="2.600" ry="1.800" fill="#fff" transform="rotate(-35 8.800 8)"/></svg>';
+{const abs=b=>(b==='me')===!S.flip?0:1,flat=p=>({d:p.d,by:abs(p.by),src:p.src});
 window.App9={toast:t=>toast(t),again(){S.at3=0;save();sail('log');setTimeout(()=>tab==='log'&&$('#nav [data-t=isle]').click(),1500)},today,phone:()=>S.flip?1:0,name:()=>NAME,her:her9,art:()=>[ME,YOU],tint:i=>S.col[i===(S.flip?1:0)?'me':'you'],tab:()=>tab,modal:()=>!!document.querySelector('dialog[open]')||$('#book').classList.contains('on')||cam,
  photos:d=>of(d).map(flat),todays:()=>of(today()).filter(p=>p.id!==sentId).map(flat),before:()=>S.photos.filter(p=>p.d<today()).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.by<b.by?1:-1).map(flat),
  busy(v){$('#isle').toggleAttribute('data-busy',v)},hud(n,news){soras=n;const b=$('.so9 b');if(b)b.textContent=n;$('.tl [data-do=bell]')?.classList.toggle('new',news>0||S.read!==today())},
- // A small pearl leaps toward the island on the menu; the app stays where it is.
- hop(t){toast(t);if(tab!=='log'||still)return;const n=$('#nav [data-t=isle]').getBoundingClientRect(),o=P0(),x=n.left-o.left+n.width/2-19,y=n.top-o.top-6;phone.insertAdjacentHTML('beforeend',PEARL);const e=phone.lastElementChild;e.animate([{transform:'translate('+(o.width/2-19)+'px,'+o.height*.42+'px) scale(0)'},{transform:'translate('+(o.width/2-19)+'px,'+o.height*.38+'px) scale(1.5)',offset:.25,easing:'ease-in'},{transform:'translate('+(x+o.width/2-19)/2+'px,'+o.height*.5+'px) scale(1.2)',offset:.55},{transform:'translate('+x+'px,'+y+'px) scale(.9)',offset:.85},{transform:'translate('+x+'px,'+(y+14)+'px) scale(0)'}],{duration:1500,easing:'ease-out'}).onfinish=()=>e.remove()},
+ // In the diary a new sand cookie only glints on the menu; on the island a line says so.
+ hop(t){if(tab==='log')pearl9(true);else toast(t)},
  see:d=>see(d),log(){sail('log')},dex(){dex3()},theme(){palette()},deco(){acts.deco()},shoot(){sail('log');setTimeout(shoot,1000)},flip(){acts.flip8({dataset:{}})},
  first(){if(of(today()).some(p=>p.by==='you'))return toast(jo('은','는')+' 오늘 벌써 사진을 올렸어요');S.quiet='';theirs(1);save();draw();home()}};
 setInterval(()=>Play.sync(),4000)}
