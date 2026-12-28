@@ -578,9 +578,11 @@ function glide(n,from=0){
  const an=x.animate([{transform:'translateX('+from+'px)'},{transform:'translateX('+-n*w+'px)'}],{duration:Math.max(170,340*(1-Math.min(.5,Math.abs(from)/w))),easing:'cubic-bezier(.22,.85,.3,1)',fill:'forwards'});let once=false;const fin=()=>{if(once)return;once=true;x.style.transform='';end();if(!n)an.cancel()};an.onfinish=fin;setTimeout(fin,520)
 }
 // The new day comes up over the old one, which stays under it until then, so the white of the page never shows between two photos.
-const soft=()=>{if(same0)return;const c=$('#cards'),was=gone9;gone9=null;
+const soft=()=>{if(same0)return;const c=$('#cards'),was=gone9;gone9=null;if(was&&!still&&split9(c,was))return;
  if(was&&!still&&c.animate){
   const g=document.createElement('div'),kids=[...c.children];g.className='gh9';g.inert=true;g.setAttribute('aria-hidden','true');g.append(...was);g.querySelectorAll('.play').forEach(x=>x.classList.remove('play'));g.querySelectorAll('.sent,.lens,.ex,.tag').forEach(x=>x.remove());c.classList.remove('in');c.append(g);
+  // A day without a photo has nothing to cover the old one with, and its words would stand on top of it: there the photo goes first.
+  if(!kids.some(x=>x.matches('.photo,.fl9')||x.querySelector('.photo'))){for(const x of kids)x.animate([{opacity:0},{opacity:1}],{duration:260,delay:130,easing:'ease-out',fill:'backwards'});g.animate([{opacity:1},{opacity:0}],{duration:180,easing:'ease-out',fill:'both'});setTimeout(()=>g.remove(),190);return}
   for(const x of kids)x.animate([{opacity:0},{opacity:1}],{duration:300,delay:40,easing:'ease-out',fill:'backwards'});
   g.animate([{opacity:1},{opacity:0}],{duration:140,delay:320,fill:'both'});setTimeout(()=>g.remove(),470);return}
  c.classList.remove('in');void c.offsetWidth;c.classList.add('in')};
@@ -715,9 +717,25 @@ async function cutdraw(){
 const cutname=()=>'물수제비_우리두컷_'+cutk+'.jpg',cutmsg=t=>{const e=$('#phint');if(e)e.textContent=t},
 cutkeep=async(ok='이미지를 저장했어요')=>{if(!shotImg)return;if(!saver)return cutmsg('위 그림을 길게 누르면 저장할 수 있어요');try{await saver.save({filename:cutname(),data:shotImg});cutmsg(ok)}catch{cutmsg('저장하지 못했어요. 그림을 길게 눌러보세요')}},
 cutsend=async()=>{if(!shotImg)return;const f=new File([shotImg],cutname(),{type:'image/jpeg'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}await cutkeep('여기선 공유 창이 안 열려서 이미지로 저장했어요')};
-let gone9=null;
+let gone9=null,mor9=null;
+// In the month one photo is large and two are small squares. From one to two the large photo parts in the middle and each half draws in to its square, with the new photo coming up inside it; from two to one the squares grow and join. The new photo is always above the old one, so no white shows and nothing is left behind.
+const inn9=(c,e)=>{const a=c.getBoundingClientRect(),b=e.getBoundingClientRect();return{x:b.left-a.left,y:b.top-a.top,w:b.width,h:b.height}},
+half9=(r,a,b)=>{const q=(v,x,y)=>v?'A'+v+' '+v+' 0 0 1 '+x+' '+y:'',R=r.x+r.w,B=r.y+r.h;return'M'+(r.x+a)+' '+r.y+'H'+(R-b)+q(b,R,r.y+b)+'V'+(B-b)+q(b,R-b,B)+'H'+(r.x+a)+q(a,r.x,B-a)+'V'+(r.y+a)+q(a,r.x+a,r.y)+'Z'},
+split9=(c,was)=>{
+ const ph=x=>x.matches('.duo')?[...x.children].filter(e=>e.matches('.photo')):[],now=[...c.children].flatMap(ph),old=was.flatMap(ph);if(mode!=='m'||!was.r9||now.length+old.length!==3||!now.length||!old.length)return false;
+ const two=now.length===2,rs=now.map(e=>inn9(c,e)),big=two?old[0]:now[0],B=two?was.r9[0]:rs[0],sm=two?now:old,S2=two?rs:was.r9,duo=now[0].parentElement,g=document.createElement('div'),rad=parseFloat(getComputedStyle(now[0]).borderTopLeftRadius)||26,rest=[...c.children].filter(x=>x!==duo),m=(a,b,t)=>a+(b-a)*t,rp=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+ g.className='gh9';g.inert=true;g.setAttribute('aria-hidden','true');g.append(...was);c.classList.remove('in');c.append(g);
+ duo.style.minHeight=inn9(c,duo).h+'px';duo.style.flex='none';
+ const put=(e,r)=>{Object.assign(e.style,{position:'absolute',margin:0,flex:'none',aspectRatio:'auto',minHeight:0,left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'})},over=l=>l.flatMap(e=>[...e.querySelectorAll('.tag,.ex,.sent,.lens,.ckb')]),on=over(now),off=over(old);if(two)put(big,B);
+ const at=t=>{const e=1-(1-t)**3,k=two?e:1-e,mid=B.x+B.w/2,q=[{x:m(B.x,S2[0].x,k),y:m(B.y,S2[0].y,k),w:m(B.w/2,S2[0].w,k),h:m(B.h,S2[0].h,k)},{x:m(mid,S2[1].x,k),y:m(B.y,S2[1].y,k),w:m(B.w/2,S2[1].w,k),h:m(B.h,S2[1].h,k)}],i=rad*k,join=k<.12?.6:0;
+  q.forEach((r,n)=>{put(sm[n],r);sm[n].style.borderRadius=n?i+'px '+rad+'px '+rad+'px '+i+'px':rad+'px '+i+'px '+i+'px '+rad+'px'});
+  big.style.clipPath='path("'+q.map((r,n)=>half9({x:r.x-B.x,y:r.y-B.y,w:r.w+(n?0:join),h:r.h},n?i:rad,n?rad:i)).join('')+'")';
+  for(const x of now)x.style.opacity=rp(t,.04,.62);for(const x of on)x.style.opacity=rp(t,.4,.85);for(const x of off)x.style.opacity=1-rp(t,0,.22);for(const x of rest)x.style.opacity=rp(t,.1,.7);for(const x of was)if(!x.matches('.duo'))x.style.opacity=1-rp(t,0,.5)};
+ let id=0;const t0=performance.now(),end=()=>{cancelAnimationFrame(id);mor9=null;g.remove();for(const x of[duo,...now,...on,...rest])for(const k of['position','margin','flex','aspectRatio','minHeight','left','top','width','height','borderRadius','clipPath','opacity'])x.style[k]=''},f=n=>{const t=Math.min(1,Math.max(0,(n-t0)/420));at(t);if(t<1)id=requestAnimationFrame(f);else end()};
+ mor9=end;at(0);id=requestAnimationFrame(f);return true
+};
 function cards(){
- const box=$('#cards');
+ const box=$('#cards');mor9?.();
  if(wide()){last0='';same0=false;box.classList.remove('hopon')}
  if(mode==='y'){box.innerHTML=year();return}
  if(wide()){const m={};days().reverse().forEach(k=>(m[k.slice(0,7)]??=[]).push(k));
@@ -725,7 +743,7 @@ function cards(){
  // The same card as on the day before, such as an empty day ahead, stays where it is instead of coming in again.
  const h=sel?dayCards(sel):rest9();same0=h===last0&&!!box.firstElementChild&&!box.querySelector('.side');if(!same0){
   // A day swiped in is already drawn beside the old one, so those very cards move over: drawn again, their photos would be blank for a moment.
-  const in9=[...box.querySelectorAll(':scope>.side')].find(x=>x.h9===h),kids=[...box.children].filter(x=>!x.matches('.side,.gh9'));gone9=in9||!kids.length||box.m9!==mode?null:kids;
+  const in9=[...box.querySelectorAll(':scope>.side')].find(x=>x.h9===h),kids=[...box.children].filter(x=>!x.matches('.side,.gh9'));gone9=in9||!kids.length||box.m9!==mode?null:kids;if(gone9&&mode==='m')gone9.r9=kids.flatMap(x=>x.matches('.duo')?[...x.children].filter(e=>e.matches('.photo')):[]).map(e=>inn9(box,e));
   in9?box.replaceChildren(...in9.children):box.innerHTML=h}
  box.m9=mode;last0=h;fitAll();flipOn();
  // The stone skips once, on coming to an empty day from another kind of day; between empty days the card just stands there.
@@ -1249,7 +1267,7 @@ near8=(l,x,y)=>l.map(e=>({e,r:at8(e)})).sort((a,b)=>Math.hypot(a.r.x-x,a.r.y-y)-
 // dir is 1 for more time or more photos, -1 for less.
 function begin8(dir,x,y,k){
  const app=$('#app'),all=mode==='all',i=(all?COLS8:ORD8).indexOf(all?fine8():mode)+dir,to=(all?COLS8:ORD8)[i];if(!to||zm)return false;
- cancelAnimationFrame(run);run=0;const was={mode,anchor,sel,top:app.scrollTop,gc:fine8()},o=P0(),mine=(sel||anchor).slice(0,7)+'-01';if(mode==='y'&&x===undefined&&$('#app [data-do=mon][data-k="'+mine+'"]'))k??=mine;x??=o.left+o.width/2;y??=o.top+o.height*.4;
+ mor9?.();cancelAnimationFrame(run);run=0;const was={mode,anchor,sel,top:app.scrollTop,gc:fine8()},o=P0(),mine=(sel||anchor).slice(0,7)+'-01';if(mode==='y'&&x===undefined&&$('#app [data-do=mon][data-k="'+mine+'"]'))k??=mine;x??=o.left+o.width/2;y??=o.top+o.height*.4;
  if(mode==='y')k??=near8([...document.querySelectorAll('#app [data-do=mon]')],x,y)?.e.dataset.k;const tile=all&&near8([...document.querySelectorAll('#app .tiles button')],x,y);if(all&&!tile)return false;
  $('.gh9')?.remove();const old=body.cloneNode(true),n9=tile?[...document.querySelectorAll('#app .tiles button')].indexOf(tile.e):0,h9=last0,sheet9=document.createElement('div');sheet9.className='sn9 zm9';sheet9.inert=true;sheet9.setAttribute('aria-hidden','true');sheet9.append(old);app.after(sheet9);
  // The photos already on the screen go up with the leaving view and their copies stay below, since a fresh copy is blank until its photo is read.
