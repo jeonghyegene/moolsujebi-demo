@@ -40,12 +40,10 @@ button,label.b{border:0;background:none;padding:0;font:inherit;font-weight:650;l
 <div id="home" aria-label="휴대폰 홈 화면"></div>
 <style>
 #app{background:#fff;transform:translateY(100%);visibility:hidden;transition:transform .42s cubic-bezier(.25,.95,.3,1),visibility 0s .42s}.in #app{transform:none;visibility:visible;transition:transform .42s cubic-bezier(.25,.95,.3,1)}
-#body{overflow-x:clip;min-height:100%;display:flex;flex-direction:column;padding:16px 18px 82px;transition:padding .4s}.shoot#body{padding-bottom:34px}
+#body{overflow-x:clip;min-height:100%;display:flex;flex-direction:column;padding:16px 18px 82px}.shoot#body{padding-bottom:34px}
 #top{display:grid;grid-template-rows:1fr;transition:grid-template-rows .42s cubic-bezier(.25,.95,.3,1),opacity .25s}#top>div{overflow:clip;min-height:0;padding:0 18px;margin:0 -18px}.shoot #top{grid-template-rows:0fr;opacity:0}
-.hd{display:flex;justify-content:space-between;align-items:center;min-height:36px}.hd h1{font-size:24px;font-weight:750}.hr{display:flex;align-items:center;gap:3px;margin-right:-9px}.hd .dt{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;color:var(--text);transition:background .25s,color .25s}.dt[aria-expanded=true]{background:var(--text);color:#fff!important}.hd span{color:var(--soft);font-weight:600;font-size:16.5px}.hd button{min-height:36px;color:var(--green);font-size:15.5px;padding:0 6px}
+.hd{display:flex;justify-content:space-between;align-items:center;min-height:36px}.hd h1{font-size:24px;font-weight:750}.hr{display:flex;align-items:center;gap:3px;margin-right:-9px}.hd .dt{width:42px;height:42px;min-height:0;padding:0;border-radius:50%;color:var(--text);transition:background .25s,color .25s}.hd span{color:var(--soft);font-weight:600;font-size:16.5px}.hd button{min-height:36px;color:var(--green);font-size:15.5px;padding:0 6px}
 .hd .dt svg{stroke-width:1.85}.hd .us{color:var(--text);font-weight:550;font-size:16.5px;gap:0;min-height:44px;margin:-4px 0}.us i{width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 2px #fff}.us i+i{margin:0 7px 0 -5px}
-#fold{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .34s cubic-bezier(.25,.95,.3,1),opacity .25s,visibility 0s .34s}#fold.on{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .34s cubic-bezier(.25,.95,.3,1),opacity .3s}#fold>div{overflow:hidden}
-.sw{display:flex;gap:7px;padding:7px 0 5px}.sw button{flex:1 1 auto;min-height:40px;border-radius:20px;background:var(--mist);font-size:15px;color:var(--soft);white-space:nowrap;padding:0 8px}.sw [aria-pressed=true]{background:var(--text);color:#fff}
 .h7{margin:9px 0 0!important}#strip,.stage{user-select:none;-webkit-user-select:none}:is(#pal,#pal2) h2:focus{outline:0}
 #strip{position:relative;overflow:hidden;margin:0 -18px 12px;touch-action:pan-y;cursor:grab;transition:height .3s cubic-bezier(.25,.95,.3,1)}#track{display:flex;width:300%;margin-left:-100%;align-items:flex-start;will-change:transform}#track>div{flex:0 0 33.3334%;padding:5px 21px 6px}#track .wk{margin:0;padding:0}#cards.in>*{animation:soft .34s ease-out both}@keyframes soft{from{opacity:.25;transform:translateY(5px)}}
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 7px;text-align:center;margin-bottom:18px;padding:0 3px;touch-action:pan-y}.wk .h{font-size:14px;color:var(--soft)}.wk .h.t{color:var(--text);font-weight:750}
@@ -68,7 +66,7 @@ button,label.b{border:0;background:none;padding:0;font:inherit;font-weight:650;l
 .more{position:absolute;right:14px;bottom:13px;width:46px;height:46px;border-radius:50%;background:#0f2231b8;color:#fff}
 .sent{position:absolute;right:12px;top:12px;background:#0f2231ee;color:#fff;border-radius:23px;height:46px;display:flex;align-items:center;padding-left:17px;font-size:15px;font-weight:600;overflow:hidden}.sent button{color:#7fe8c5;height:46px;padding:0 16px 0 12px}.sent::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:#7fe8c5;transform-origin:left;animation:run 5s linear both}@keyframes run{to{transform:scaleX(0)}}
 .calm{margin:auto;color:var(--soft);padding:30px 0}
-.mh{font-size:15.5px;color:var(--soft);margin:16px 3px 9px;font-weight:650}.year+.mh{margin-top:2px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tiles button{aspect-ratio:.8;border-radius:18px;overflow:hidden;position:relative;flex-direction:column;gap:3px;align-items:stretch}.tiles .pic{flex:1}.tiles b{position:absolute;left:0;right:0;bottom:0;text-align:left;padding:24px 13px 10px;color:#fff;font-size:15px;font-weight:550;background:linear-gradient(#0000,#0b1d2a94)}
+.mh{font-size:15.5px;color:var(--soft);margin:16px 3px 9px;font-weight:650}.year+.mh{margin-top:2px}.tiles{display:grid;grid-template-columns:repeat(var(--gc,3),1fr);gap:8px}.tiles button{aspect-ratio:.8;border-radius:18px;overflow:hidden;position:relative;flex-direction:column;gap:3px;align-items:stretch}.tiles .pic{flex:1}.tiles b{position:absolute;left:0;right:0;bottom:0;text-align:left;padding:24px 13px 10px;color:#fff;font-size:15px;font-weight:550;background:linear-gradient(#0000,#0b1d2a94)}
 #nav{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:18;display:none;background:#ffffffd9;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-radius:22px;padding:4px;box-shadow:0 6px 26px #0b1d2a2e,0 0 0 1px #0b1d2a0d;transition:transform .35s cubic-bezier(.25,.95,.3,1),opacity .25s}.in #nav{display:flex}#nav.off{transform:translate(-50%,110px);opacity:0;visibility:hidden}
 #nav button{height:36px;padding:0 15px;border-radius:18px;font-size:14px;color:var(--soft);position:relative;white-space:nowrap;flex:1 1 0;min-width:86px}#nav button::after{content:"";position:absolute;inset:-8px 0}#nav [aria-current=page]{color:#fff}#nav::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:18px;background:var(--text);transition:transform .36s cubic-bezier(.3,1.25,.45,1)}#nav.b::before{transform:translateX(100%)}
 #isle{position:absolute;inset:0;background:#4fc9d6;overflow:hidden}.stage{position:absolute;aspect-ratio:430/932;background:url(img/land-1.webp) center/100% 100%}
@@ -101,8 +99,8 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:min(100%,430px);c
 .inp,.rows input:not([type=checkbox]){border:1px solid #dfe2e6!important;background:#fafbfb!important;border-radius:13px!important;font-weight:500!important;font-size:16px;height:47px!important;padding:0 12px!important}.inp::placeholder{color:#8995a0}.inp:focus-visible,.rows input:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
 .lb{display:grid;gap:7px;font-size:14px;font-weight:600;flex:none}:is(#pal,#pal2) .lb{margin-top:14px}:is(#pal,#pal2) .lb .inp{margin:0}
 .ok,.ok2,.tray .th button{background:var(--green)!important;color:#fff!important;border-radius:16px!important;font-weight:650;text-shadow:0 1px 2px #0000}.ok,.ok2{height:52px!important;font-size:17px!important}.go,.lens{text-shadow:0 1px 2px #0000}.go .tb{text-shadow:none;border-radius:16px!important;color:var(--deep)!important}
-.sw button,.two2 button,:is(#pal,#pal2) .two2 button,.chips button{background:#fff!important;border:1px solid #dfe2e6;color:#8995a0!important}.sw [aria-pressed=true],.two2 [aria-checked=true],:is(#pal,#pal2) .two2 [aria-checked=true]{background:var(--tint)!important;border-color:var(--brand);color:var(--deep)!important}
-#nav::before{background:var(--green)}#nav [aria-current=page]{text-shadow:0 1px 2px #0000}.dt[aria-expanded=true]{background:var(--tint)!important;color:var(--deep)!important}
+.two2 button,:is(#pal,#pal2) .two2 button,.chips button{background:#fff!important;border:1px solid #dfe2e6;color:#8995a0!important}.two2 [aria-checked=true],:is(#pal,#pal2) .two2 [aria-checked=true]{background:var(--tint)!important;border-color:var(--brand);color:var(--deep)!important}
+#nav::before{background:var(--green)}#nav [aria-current=page]{text-shadow:0 1px 2px #0000}
 .ckrow{background:#fff;border:1px solid #dfe2e6;border-radius:16px}.again{background:#f0f4f7;color:#8995a0;border-radius:16px}.c[aria-pressed=true]{outline-color:var(--brand)}
 .us .both{width:20px;height:20px;margin-right:7px}.c b{font-weight:400}.c.t:not(.r) b{font-weight:600}
 /* A chosen anniversary deepens instead of getting a ring */
@@ -186,12 +184,11 @@ html,body{overscroll-behavior-x:none}#body{touch-action:pan-y}
 #toast,.tst9{max-width:calc(100% - 28px);width:max-content;white-space:normal;text-align:center;text-wrap:balance;word-break:keep-all}:has(>#shot.on)>#toast{bottom:134px}
 /* Choices and fields: round, flat and without outlines. The chosen one is only a shade deeper. */
 :root{--stone:#f5f6f7;--lift:none;--press:none}
-.sw{gap:8px;padding:9px 2px 12px}.sw button,.two2 button,:is(#pal,#pal2) .two2 button,.chips button{border:0;background:var(--stone)!important;box-shadow:var(--lift);color:#4d5157!important;font-weight:550;transition:box-shadow .22s,background-color .22s,transform .16s}.sw button{min-height:42px;border-radius:21px}
-.sw [aria-pressed=true],.two2 [aria-checked=true],:is(#pal,#pal2) .two2 [aria-checked=true]{background:#e6e8eb!important;box-shadow:var(--press);color:var(--text)!important;font-weight:650}
-.sw button:active,.two2 button:active,.chips button:active{box-shadow:var(--press);transform:scale(.975)}
-:is(#pal,#pal2) .two2{gap:9px}:is(#pal,#pal2) .two2 button{height:48px;border-radius:24px}.chips{gap:9px}.chips button{height:42px;border-radius:21px;padding:0 16px}#fold>div{margin:0 -12px;padding:0 12px}
+.two2 button,:is(#pal,#pal2) .two2 button,.chips button{border:0;background:var(--stone)!important;box-shadow:var(--lift);color:#4d5157!important;font-weight:550;transition:box-shadow .22s,background-color .22s,transform .16s}
+.two2 [aria-checked=true],:is(#pal,#pal2) .two2 [aria-checked=true]{background:#e6e8eb!important;box-shadow:var(--press);color:var(--text)!important;font-weight:650}
+.two2 button:active,.chips button:active{box-shadow:var(--press);transform:scale(.975)}
+:is(#pal,#pal2) .two2{gap:9px}:is(#pal,#pal2) .two2 button{height:48px;border-radius:24px}.chips{gap:9px}.chips button{height:42px;border-radius:21px;padding:0 16px}
 .ckrow{border:0;background:#f4f5f6;border-radius:24px}.ckrow .inp{background:#fff!important}.ckrow .two2{gap:8px;padding:2px 0}.ckrow .two2 button{height:42px;border-radius:21px}
-.dt[aria-expanded=true]{background:#e6e8eb!important;box-shadow:var(--press)}
 .tmh{display:none;position:absolute;right:0;width:158px;text-align:center;font-style:normal;font-weight:500;color:#8995a0;pointer-events:none}@supports(-webkit-touch-callout:none){.rows label:has(#ph:invalid) .tmh,.rows span:has(>#ph:invalid)>.tmh{display:block}.rows span:has(>#ph){position:relative}}
 .empty{border:0;background:#f4f5f6;color:var(--text);border-radius:28px;height:auto;flex:1 0 auto;min-height:104px;max-height:132px;flex-direction:row;justify-content:space-between;text-align:left;padding:12px 20px 12px 24px;font-size:21px;font-weight:700;letter-spacing:-.035em}.empty small{display:block;font-size:15px;font-weight:500;color:#8995a0;margin-bottom:2px;letter-spacing:-.02em}.empty i{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 1px 3px #14161a14,0 6px 16px -6px #14161a24;flex:none}.empty:active i{background:#f0f1f3}
 /* Before sending: title above and button below stay, only the middle scrolls. */
@@ -319,6 +316,11 @@ html,body{overscroll-behavior-x:none}#body{touch-action:pan-y}
 #body:not(.month) #cards .photo .tag em{margin-top:2px;font-size:16px;line-height:22px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere}#body:not(.month) #cards .photo::after{height:min(190px,60%);background:linear-gradient(#0b1d2a00,#0b1d2aa8)}
 /* A lone photo opens at a press, so its corner button is only there for people moving by keyboard. */
 #body:not(.month) #cards .duo .ex:not(.own):not(:focus-visible){opacity:0;pointer-events:none}#body:not(.month) #cards .duo .ex.own{bottom:13px}#body:not(.month) #cards .duo .photo:has(.own) .ex:not(.own){bottom:62px}
+/* Two fingers on the diary: a week, a month, a year; in the gallery, how many photos stand side by side. */
+.hd h1{display:flex}.hd h1 button{font:inherit;letter-spacing:inherit;color:inherit;min-height:44px;margin:-4px 0;padding:0}.hd .dt svg{stroke-width:1.85}
+.wide9#body{padding-top:0}.wide9 #top{position:sticky;top:0;z-index:4}.wide9 #top>div{background:#fff;padding-top:16px;padding-bottom:4px}
+[data-gc="2"] .tiles b{font-size:17px}[data-gc="5"] .tiles{gap:5px}[data-gc="5"] .tiles button{border-radius:11px}[data-gc="5"] .tiles b{padding:16px 0 5px 7px;font-size:12.5px}[data-gc="7"] .tiles{gap:3px}[data-gc="7"] .tiles button{border-radius:7px;gap:1.5px}[data-gc="7"] .tiles b{display:none}
+.sn9{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}.zm9 :is(#strip,#top>div){overflow:visible}.zm9 #track>[inert]{visibility:hidden}.zm9 :is(button,#strip,#track){transition:none!important}.zm9 #cards.in>*{animation:none}
 /* A day with one photo opens it whole, over a blurred copy. With two, each half shows its square and as much of the picture around it as there is room for. */
 #days .pic{overflow:hidden;background:#0f2231}#days .pic i.mid{position:absolute;inset:0;background:center/cover no-repeat}#days .pic i.blr,#days .pic i.org{position:absolute;inset:0;background:center/cover no-repeat}#days .pic i.blr{inset:-40px;filter:blur(26px) brightness(.72) saturate(1.1)}#days .pic i.org{background-size:contain}#one .pan,#one .pan button{grid-template:minmax(0,100%)/minmax(0,100%)}#one img{min-height:0}
 /* The 3D island: canvas behind, a layer for taps on the pebbles, and the same glass buttons as before on top. */
@@ -503,7 +505,6 @@ function home(){
 }
 const range=(at=anchor)=>{return mode==='1'?[plus(at,-6),at]:[at.slice(0,8)+'01',key(new Date(+at.slice(0,4),+at.slice(5,7),0,12))]},
 near=n=>{const[a,b]=range(),k=n<0?plus(a,-1):plus(b,1);return k},ahead=()=>true;
-let open=false;
 let acc=null; // the day whose plans are unfolded
 // What the two stones say on a day that has a plan but no photo yet. A plan over several days may be anything, so it gets the plain line.
 // Asleep: each open eye becomes a closed lid. Glasses stay on.
@@ -521,13 +522,13 @@ function circle(k){
  return'<button class="'+c+(tr?' tp9':'')+'" data-do="pick" data-k="'+k+'" aria-pressed="'+(k===sel)+'" aria-label="'+md(k)+(l.length?', 사진 있음':'')+(l.length>1&&l.every(p=>p.tp)?', 둘 다 힌트대로 찍음':'')+(m?', '+esc(m):'')+(pl?', 약속 있음':'')+'">'+(tr?'<i class="bnd'+(tr.d===k?' s':dot&&(date(k).getDay()===0||n===1)?' l':'')+(tr.e===k?' e':dot&&(date(k).getDay()===6||plus(k,1).slice(8)==='01')?' r1':'')+'"></i>':'')+(l.length&&!dot?'<span class="half">'+l.slice(0,2).sort((a,b)=>(b.by===(S.flip?'you':'me'))-(a.by===(S.flip?'you':'me'))).map(p=>'<span class="pic" '+sq({...p,src:thumbs[p.src]||p.src})+'></span>').join('')+'</span>':'')+(l.length?'':'<b>'+n+'</b>')+(m&&l.length?'<span class="hm">'+icon('Heart',11)+'</span>':'')+(l.length>1&&l.every(p=>p.tp)?'<span class="hm spk'+(m?' l':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.500C13.300 7.800 16.200 10.700 22.500 12C16.200 13.300 13.300 16.200 12 22.500C10.700 16.200 7.800 13.300 1.500 12C7.800 10.700 10.700 7.800 12 1.500Z"/></svg></span>':'')+(one?'<span class="pd"></span>':'')+'</button>'
 }
 const panel=at=>{const[a,b]=range(at);let h='<div class="wk">'+(mode==='m'?'<span></span>'.repeat(date(a).getDay()):'');for(let k=a;k<=b;k=plus(k,1))h+=circle(k);return h+'</div>'},
-MODES=[['1','1주'],['m','1달'],['y','1년'],['all','모아 보기']];
+SPAN9={1:['1주','1달'],m:['1달','1년'],y:['1년','1주']};
 let ribbon=null;
 function top(){
  const T=today(),all=wide(),[a,b]=range(),t=mode==='y'?'우리의 1년':all?'모아 보기':sel?md(sel):mode==='m'?yr4(a)+ +a.slice(5,7)+'월':md(a)+' ~ '+(a.slice(5,7)===b.slice(5,7)?+b.slice(8)+'일':md(b));
- let h='<div class="hd"><h1>'+t+'</h1><div class="hr">'+(sel===T||all?'<button class="us" data-do="annivs" aria-label="함께한 지 '+nth(T)+'일, 우리의 기념일 보기"><i class="both"></i>'+nth(T)+'일</button>':'<button data-do="now">오늘로</button>')+'<button class="dt" data-do="fold" aria-expanded="'+open+'" aria-controls="fold" aria-label="보기 방식 바꾸기">'+icon('CalendarDays',22)+'</button></div></div><div id="fold"'+(open?' class="on"':'')+'><div><div class="sw">'+MODES.map(([m,x])=>'<button data-do="mode" data-m="'+m+'" aria-pressed="'+(mode===m)+'">'+x+'</button>').join('')+'</div></div></div>';
+ let h='<div class="hd"><h1>'+(mode==='all'?t:'<button data-do="step9" aria-label="'+t+', '+SPAN9[mode][0]+' 보기. 누르면 '+SPAN9[mode][1]+' 보기">'+t+'</button>')+'</h1><div class="hr">'+(sel===T||all?'<button class="us" data-do="annivs" aria-label="함께한 지 '+nth(T)+'일, 우리의 기념일 보기"><i class="both"></i>'+nth(T)+'일</button>':'<button data-do="now">오늘로</button>')+'<button class="dt" data-do="gal9" aria-label="'+(mode==='all'?'달력으로 돌아가기':'사진 모아 보기')+'">'+icon(mode==='all'?'CalendarDays':'LayoutGrid',22)+'</button></div></div>';
  if(mode!=='1'&&!all)h+='<div class="wk h7" aria-hidden="true">'+W.map((w,i)=>'<span class="h'+(i===date(T).getDay()&&T>=a&&T<=b?' t':'')+'">'+w+'</span>').join('')+'</div><div id="strip" role="group" aria-label="옆으로 밀면 다른 날짜가 나와요"><div id="track"><div inert>'+panel(near(-1))+'</div><div>'+panel(anchor)+'</div><div inert>'+(ahead()?panel(near(1)):'')+'</div></div></div>';
- const box=$('#top>div');if(mode==='1'){if(!ribbon){ribbon=document.createElement('div');ribbon.id='strip';ribbon.className='flow';ribbon.setAttribute('role','group');ribbon.setAttribute('aria-label','옆으로 밀면 다른 날짜가 나와요');ribbon.innerHTML='<div id="flow"></div>'}if(ribbon.parentNode===box)while(box.firstChild!==ribbon)box.firstChild.remove();else box.replaceChildren(ribbon);ribbon.insertAdjacentHTML('beforebegin',h)}else box.innerHTML=h;body.className=mode==='m'?'month':'';const x=$('#track');if(x)$('#strip').style.height=x.children[1].offsetHeight+'px';if(mode==='1')flowSet(ix(anchor)-6,true)
+ const box=$('#top>div');if(mode==='1'){if(!ribbon){ribbon=document.createElement('div');ribbon.id='strip';ribbon.className='flow';ribbon.setAttribute('role','group');ribbon.setAttribute('aria-label','옆으로 밀면 다른 날짜가 나와요');ribbon.innerHTML='<div id="flow"></div>'}if(ribbon.parentNode===box)while(box.firstChild!==ribbon)box.firstChild.remove();else box.replaceChildren(ribbon);ribbon.insertAdjacentHTML('beforebegin',h)}else box.innerHTML=h;body.className=mode==='m'?'month':all?'wide9':'';const x=$('#track');if(x)$('#strip').style.height=x.children[1].offsetHeight+'px';if(mode==='1')flowSet(ix(anchor)-6,true)
 }
 S.photos.forEach(p=>mini(p.src));
 // The week is one long ribbon. It runs as hard as it was thrown, then stops with a day that has a photo at the right end.
@@ -556,7 +557,7 @@ function roll(to,v=0){
 }
 // The ribbon runs from an earlier place to where it now rests.
 const slip=p0=>{const to=fp,D=to-p0,T=Math.min(750,300+Math.abs(D)*14),t0=performance.now(),f=t=>{const q=Math.min(1,Math.max(0,(t-t0)/T));flowSet(to-D*(1-q)**3);run=q<1?requestAnimationFrame(f):0};if(still||!D)return;flowSet(p0);run=requestAnimationFrame(f)};
-const say7=()=>{const h=$('.hd h1');if(h)h.textContent=md(plus(today(),Math.round(fp)+6))};
+const say7=()=>{const h=$('.hd h1 button');if(h)h.textContent=md(plus(today(),Math.round(fp)+6))};
 document.addEventListener('pointerdown',e=>{if(mode!=='1'||cam||page||!e.isPrimary||area(e)!=='strip')return;const moving=!!run;cancelAnimationFrame(run);run=0;hand={x:e.clientX,y:e.clientY,p:fp,go:moving,caught:moving,l:[[performance.now(),e.clientX]]}});
 document.addEventListener('pointermove',e=>{
  const p=hand;if(!p||p.end||!e.isPrimary)return;const d=e.clientX-p.x;
@@ -732,7 +733,7 @@ flip9=(k,l)=>{const s=[...l].sort((a,b)=>(a.by==='me')-(b.by==='me')).slice(0,2)
 faces9=()=>F.e.querySelectorAll('.photo'),
 flipBars=()=>{const b=F.e.querySelector('.br9');b.classList.toggle('off9',F.done);b.querySelectorAll('b').forEach((x,i)=>x.style.transform='translateX('+((i===F.i?Math.min(1,F.t/STAY):F.was===i?1:0)*100-100)+'%)')},
 flipSet=()=>{F.e.dataset.i=F.i;faces9().forEach((x,i)=>x.inert=i!==F.i);flipBars()},
-flipFree=()=>!washed&&!F.hold&&!F.busy&&!document.hidden&&!cam&&tab==='log'&&!page?.go&&phone.classList.contains('in')&&!document.querySelector('dialog[open]'),
+flipFree=()=>!zm&&!washed&&!F.hold&&!F.busy&&!document.hidden&&!cam&&tab==='log'&&!page?.go&&phone.classList.contains('in')&&!document.querySelector('dialog[open]'),
 flipOn=()=>{
  const e=$('#cards>.fl9');if(!e){F=null;return}const k=e.dataset.k,sent=!!e.querySelector('.sent');
  if(F?.k!==k)F={k,i:sent?1:0,t:0,done:still};else if(sent&&F.s!==sentId){F.i=1;F.t=0;F.done=still}
@@ -1202,8 +1203,80 @@ function whole(id){
  const p=S.photos.find(p=>p.id===id);if(!p)return;$('#one').classList.remove('big');
  $('#one').innerHTML='<div class="pan"><button data-do="closer" aria-label="더 크게 보기"><img src="'+p.src+'" alt="'+who(p)+'의 사진" draggable="false"></button></div><div class="cap">'+who(p)+'<small>'+md(p.d)+' '+clock(p)+'</small>'+(p.cap?'<em>'+esc(p.cap)+'</em>':'')+(p.tp?tick(esc(p.tp)):'')+'</div><button class="r50 x" data-do="unwhole" aria-label="닫기">'+icon('X')+'</button>';if(!$('#one').open)$('#one').showModal()
 }
-let warm3=0;const enter=()=>{if(G3&&!warm3)warm3=setTimeout(function warm(){if(on3)return;if($('#nav').held9())return setTimeout(warm,500);boot3();Island.show(data3(),who3('me'),null,true);if(tab!=='isle')Island.hide()},1400);phone.classList.add('in');$('#home').inert=true;$('#app').inert=false},settle=()=>{const[a,b]=range(),T=today(),l=days().filter(k=>k>=a&&k<=b);if(T>=a&&T<=b)return sel=T;if(l.length)return sel=l.at(-1);sel=null;if(a>T){sel=a;for(let k=a;k<=b;k=plus(k,1))if(mark(k)||dates(k).length){sel=k;break}}},
+let warm3=0;const enter=()=>{if(G3&&!warm3)warm3=setTimeout(function warm(){if(on3)return;if($('#nav').held9()||pn8||zm)return setTimeout(warm,500);boot3();Island.show(data3(),who3('me'),null,true);if(tab!=='isle')Island.hide()},1400);phone.classList.add('in');tell8();$('#home').inert=true;$('#app').inert=false},settle=()=>{const[a,b]=range(),T=today(),l=days().filter(k=>k>=a&&k<=b);if(T>=a&&T<=b)return sel=T;if(l.length)return sel=l.at(-1);sel=null;if(a>T){sel=a;for(let k=a;k<=b;k=plus(k,1))if(mark(k)||dates(k).length){sel=k;break}}},
 only=f=>{washed=null;S.wsh9=0;S.prl9=[0,0];Play.forget(today());pearl9();clearTimeout(sentT);clearTimeout(replyT);shut();sentId=null;S.photos=S.photos.filter(p=>p.d!==today());S.tpn=null;f();save();mode='1';sel=anchor=today();draw();home()};
+// Time by two fingers. Pinching in shows more of it, spreading shows less: a week, a month, a year. In the gallery the same two fingers set how many photos stand side by side.
+// The view being left is copied and laid on top, the one to come is drawn beneath, and both are moved by one number, t, so that they go wherever the fingers go. Let go early and all is as it was.
+let zm=null,back8=null,pn8=null;
+const ORD8=['1','m','y'],COLS8=[2,3,5,7],mix8=(a,b,t)=>a+(b-a)*t,ramp8=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a))),at8=e=>{const r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,l:r.left,t:r.top,w:r.width,h:r.height}},
+fine8=()=>S.gc9||3,cols8=n=>{body.style.setProperty('--gc',n);body.dataset.gc=n};cols8(fine8());
+// Zooms a box about a point that stays where it is.
+const about8=(e,r,cx,cy,kx,ky)=>{e.style.transformOrigin='0 0';e.style.transform='translate('+(cx-r.l)*(1-kx)+'px,'+(cy-r.t)*(1-ky)+'px) scale('+kx+','+ky+')'},
+// The week slides until the chosen day stands in its own column, and the other weeks of the month unfold above and below it.
+weekMonth=(wk,mo,up)=>{
+ const q='[data-k="'+sel+'"]',wc=wk.querySelector('#flow '+q),mc=mo.querySelector('#track>:nth-child(2) '+q);if(!wc||!mc)return null;
+ const a=at8(wc),b=at8(mc),dx=b.x-a.x,dy=b.y-a.y,ws=wk.querySelector('#strip'),wd=wk.querySelector('#cards'),md=mo.querySelector('#cards'),dc=at8(md).t-at8(wd).t,h7=mo.querySelector('.h7'),
+ cells=[...mo.querySelectorAll('#track>:nth-child(2) .c')].map(e=>({e,r:at8(e)})),row=new Set(cells.filter(c=>Math.abs(c.r.y-b.y)<9).map(c=>c.e.dataset.k)),fds=[...ws.querySelectorAll('.fd')].map(e=>({c:e.querySelector('.c'),s:e.querySelector('small'),on:row.has(e.dataset.k0)}));
+ return t=>{const p=up?t:1-t,over=1-ramp8(t,.25,.8),under=ramp8(t,0,.12);
+  ws.style.transform='translate('+dx*p+'px,'+dy*p+'px)';for(const f of fds){f.s.style.opacity=1-ramp8(p,0,.35);f.c.style.opacity=f.on?up?over:under:1-ramp8(p,0,.5)}
+  for(const{e,r}of cells){const on=row.has(e.dataset.k);e.style.transform=on?'translate('+-dx*(1-p)+'px,'+-dy*(1-p)+'px)':'translateY('+(a.y-r.y)*(1-p)+'px) scale('+Math.max(.3,p)+')';e.style.opacity=on?up?under:over:ramp8(p,.1,.75)}
+  h7.style.opacity=ramp8(p,.5,1);wd.style.transform='translateY('+dc*p+'px)';md.style.transform='translateY('+-dc*(1-p)+'px)';wd.style.opacity=up?1-ramp8(t,.1,.7):ramp8(t,0,.4);md.style.opacity=up?ramp8(t,0,.4):1-ramp8(t,.1,.7)}
+},
+// The month's pattern shrinks into its own place in the year, and the other months come into sight around it.
+monthYear=(mo,yr,up,k)=>{
+ const ends=l=>{const x=l.map(r=>r.x),y=l.map(r=>r.y);return[Math.min(...x),Math.max(...x),Math.min(...y),Math.max(...y)]},ms=mo.querySelector('#strip'),mb=mo.querySelector('#cards'),yb=yr.querySelector('#cards'),h7=mo.querySelector('.h7'),
+ m=ends([...mo.querySelectorAll('#track>:nth-child(2) .c')].map(at8)),ds=[...yr.querySelectorAll('[data-do=mon][data-k="'+k+'"] i:not(.no)')].map(at8),rs=at8(ms),ry=at8(yb),o=P0();
+ let sx=3.4,sy=3.4,cx=o.left+o.width/2,cy=o.top+o.height*.35;if(ds.length){const y=ends(ds);sx=(m[1]-m[0])/(y[1]-y[0]);sy=(m[3]-m[2])/(y[3]-y[2]);cx=(m[0]-sx*y[0])/(1-sx);cy=(m[2]-sy*y[2])/(1-sy)}
+ const h1=mo.querySelector('.hd h1'),h2=yr.querySelector('.hd h1');
+ return t=>{const p=up?t:1-t;about8(yb,ry,cx,cy,sx**(1-p),sy**(1-p));about8(ms,rs,cx,cy,sx**-p,sy**-p);
+  ms.style.opacity=up?1-ramp8(t,.3,.85):ramp8(t,0,.15);yb.style.opacity=up?ramp8(t,0,.2):1-ramp8(t,.3,.9);h7.style.opacity=1-ramp8(p,0,.25);mb.style.opacity=1-ramp8(p,0,.22);mb.style.transform='translateY('+90*p+'px)';h1.style.opacity=1-ramp8(p,.1,.5);h2.style.opacity=ramp8(p,.5,.9)}
+},
+// The photo under the fingers stays there while the rows around it are laid out anew.
+grid8=(a,b,ra,rb)=>{const x=a.querySelector('#cards'),y=b.querySelector('#cards'),r=at8(x),q=at8(y),k=rb.w/ra.w,put=(e,box,f,g,z)=>{e.style.transformOrigin='0 0';e.style.transform='translate('+(g.x-box.l-(f.x-box.l)*z)+'px,'+(g.y-box.t-(f.y-box.t)*z)+'px) scale('+z+')'};
+ return t=>{const g={x:mix8(ra.x,rb.x,t),y:mix8(ra.y,rb.y,t)};put(x,r,ra,g,k**t);put(y,q,rb,g,k**(t-1));x.style.opacity=1-ramp8(t,.25,.8);y.style.opacity=ramp8(t,0,.15)}},
+near8=(l,x,y)=>l.map(e=>({e,r:at8(e)})).sort((a,b)=>Math.hypot(a.r.x-x,a.r.y-y)-Math.hypot(b.r.x-x,b.r.y-y))[0];
+// dir is 1 for more time or more photos, -1 for less.
+function begin8(dir,x,y,k){
+ const app=$('#app'),all=mode==='all',i=(all?COLS8:ORD8).indexOf(all?fine8():mode)+dir,to=(all?COLS8:ORD8)[i];if(!to||zm)return false;
+ cancelAnimationFrame(run);run=0;const was={mode,anchor,sel,top:app.scrollTop,gc:fine8()},o=P0(),mine=(sel||anchor).slice(0,7)+'-01';if(mode==='y'&&x===undefined&&$('#app [data-do=mon][data-k="'+mine+'"]'))k??=mine;x??=o.left+o.width/2;y??=o.top+o.height*.4;
+ if(mode==='y')k??=near8([...document.querySelectorAll('#app [data-do=mon]')],x,y)?.e.dataset.k;const tile=all&&near8([...document.querySelectorAll('#app .tiles button')],x,y);if(all&&!tile)return false;
+ const old=body.cloneNode(true),sheet9=document.createElement('div');sheet9.className='sn9 zm9';sheet9.inert=true;sheet9.setAttribute('aria-hidden','true');sheet9.append(old);app.after(sheet9);sheet9.scrollTop=was.top;$('#cards').classList.remove('in');old.querySelector('#cards').classList.remove('in');
+ let pose=null;body.classList.add('zm9');
+ if(all){const e=tile.e,n=[...document.querySelectorAll('#app .tiles button')].indexOf(e);cols8(to);app.scrollTop+=at8(e).y-tile.r.y;pose=grid8(old,body,at8(old.querySelectorAll('.tiles button')[n]),at8(e));sheet9.style.clipPath='inset('+(at8($('#top')).t+at8($('#top')).h-o.top)+'px 0 0)'}
+ else{
+  if(mode==='y'){if(sel?.slice(0,7)!==k.slice(0,7)){anchor=k;mode=to;settle()}else anchor=sel}
+  else if(to==='1'){if(!sel)sel=range()[1];anchor=sel}else if(to==='m'){if(!sel)settle();sel??=anchor;anchor=sel}
+  mode=to;draw();body.classList.add('zm9');$('#cards').classList.remove('in');app.scrollTop=0;
+  if(to==='y'){const m=(sel||anchor).slice(0,7)+'-01',e=$('#app [data-do=mon][data-k="'+m+'"]'),r=e&&at8(e),h=app.clientHeight;if(r&&(r.t+r.h-o.top>h-96||r.t-o.top<64))app.scrollTop=r.y-o.top-h*.42;pose=monthYear(old,body,true,m)}
+  else if(was.mode==='y'){sheet9.style.clipPath='inset('+(at8($('.hd')).t+at8($('.hd')).h-o.top)+'px 0 0)';pose=monthYear(body,old,false,k)}
+  else{old.querySelector('.hd').style.visibility='hidden';pose=weekMonth(to==='m'?old:body,to==='m'?body:old,to==='m')}
+ }
+ const clear=()=>{sheet9.remove();body.classList.remove('zm9');body.querySelectorAll('[style]').forEach(e=>{e.style.transform=e.style.opacity=e.style.transformOrigin=''})};
+ zm={t:0,run:0,set(t){zm.t=t;pose?.(t)},end(ok){cancelAnimationFrame(zm.run);zm=null;if(!ok){if(all)cols8(was.gc);else{({mode,anchor,sel}=was);draw()}$('#cards').classList.remove('in')}else if(all){S.gc9=to;save()}clear();if(!ok)app.scrollTop=was.top;if(mode==='1')flowSet(ix(anchor)-6,true)},
+  go(to1){const a=zm.t,T=130+300*Math.abs(to1-a),t0=performance.now(),me=zm;me.goal=to1;const f=now=>{if(zm!==me)return;const q=Math.min(1,Math.max(0,(now-t0)/T));me.set(mix8(a,to1,1-(1-q)**3));if(q<1)me.run=requestAnimationFrame(f);else me.end(!!to1)};me.run=requestAnimationFrame(f)}};
+ zm.set(0);return true
+}
+const step8=(dir,k)=>{if(zm||!free8())return;if(!begin8(dir,undefined,undefined,k))return;if(still)zm.end(true);else zm.go(1)},
+free8=()=>tab==='log'&&!cam&&!gliding&&!window1&&phone.classList.contains('in')&&!document.querySelector('dialog[open]'),
+// A second finger ends whatever the first had begun.
+calm8=()=>{if(page){const c=$('#cards');page=null;c.style.transform='';c.querySelectorAll('.side').forEach(x=>x.remove())}if(pull){pull=null;const x=$('#track');if(x)x.style.transform=''}if(hand||run){hand=null;cancelAnimationFrame(run);run=0;if(mode==='1')flowSet(ix(anchor)-6,true)}if(F?.hold){F.hold=false;F.e.classList.remove('hd9')}},
+// How far apart the fingers are is all that counts. Halving the distance, or doubling it, is one whole step; a long pinch can take two.
+pinch8=d=>{const g=pn8;if(!g)return;const q=Math.log(d/g.d);
+ if(!g.dir){if(Math.abs(q)<.06)return;const n=q<0?1:-1;g.d*=Math.exp(-n*.06);if(!begin8(n,g.x,g.y)){g.d=d;return}g.dir=n;g.v=0;g.at=performance.now();g.t=0}
+ const t=-g.dir*Math.log(d/g.d)/.6,now=performance.now();if(t<-.06){zm?.end(false);g.dir=0;g.d=d;return}if(t>=1){zm?.end(true);g.dir=0;g.d=d;return}
+ const u=Math.max(0,t);g.v=g.v*.6+.4*(u-g.t)/Math.max(8,now-g.at);g.t=u;g.at=now;if(!still)zm?.set(u);else if(zm)zm.t=u},
+drop8=()=>{const g=pn8;pn8=null;eat=performance.now();if(!g?.dir||!zm)return;const ok=zm.t>.4&&g.v>-.0012||g.v>.0012&&zm.t>.06;if(still)zm.end(ok);else zm.go(ok?1:0)};
+{const gap=e=>{const[a,b]=e.touches;return Math.max(24,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))},
+// A touch keeps reporting to the element it began on, even once the new view has taken that element away. So the two elements are listened to, not the page.
+held=[],moves=e=>{if(!pn8||e.touches.length<2)return;if(e.cancelable)e.preventDefault();pinch8(gap(e))},ends=e=>{if(e.touches.length>1)return;for(const x of held.splice(0)){x.removeEventListener('touchmove',moves);x.removeEventListener('touchend',ends);x.removeEventListener('touchcancel',ends)}if(pn8)drop8()};
+document.addEventListener('touchstart',e=>{if(e.touches.length!==2||!free8()||!e.target.closest?.('#app'))return;if(e.cancelable)e.preventDefault();if(zm)zm.end(zm.goal===1);calm8();const[a,b]=e.touches;pn8={d:gap(e),dir:0,x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2};for(const x of new Set([a.target,b.target])){held.push(x);x.addEventListener('touchmove',moves,{passive:false});x.addEventListener('touchend',ends);x.addEventListener('touchcancel',ends)}},{passive:false});
+// Safari would zoom the page itself.
+for(const t of['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(tab==='log'&&e.target.closest?.('#app'))e.preventDefault()},{passive:false});
+// On a trackpad a pinch arrives as a wheel with Ctrl held; a mouse wheel with Ctrl, and the + and - keys, take one step.
+let idle=0,far=100;document.addEventListener('wheel',e=>{if(!e.ctrlKey||!e.target.closest?.('#app')||!free8())return;e.preventDefault();if(Math.abs(e.deltaY)>=50)return step8(e.deltaY>0?1:-1);if(zm&&!pn8)return;if(!pn8){far=100;calm8();pn8={d:far,dir:0,x:e.clientX,y:e.clientY}}far*=Math.exp(-e.deltaY*.012);pinch8(far);clearTimeout(idle);idle=setTimeout(drop8,170)},{passive:false});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||!/^[-+=_]$/.test(e.key)||e.target.matches?.('input,textarea'))return;step8(/[-_]/.test(e.key)?1:-1)})}
+// Nothing on the page tells of the two fingers, so a line says it once.
+const tell8=()=>{if(S.pz9)return;setTimeout(()=>{if(S.pz9||zm||!free8()||mode!=='1')return;S.pz9=1;save();toast(matchMedia('(pointer:coarse)').matches?'두 손가락으로 오므려 보세요':'날짜를 누르면 한 달이 보여요')},1400)};
 const acts={
  colors:palette,logi(b){S.logi=b.dataset.l;save();navIcon();palette();$('#pal [data-l="'+S.logi+'"]').focus({preventScroll:true})},shutpal(){$('#pal').close()},okc(){was=null;$('#pal').close();home();if(tab==='log')draw()},shape(b){S.shape=b.dataset.k;save();tint();palette();$('#pal [data-k="'+S.shape+'"]').focus({preventScroll:true})},paintme(b){if(b.getAttribute('aria-disabled'))return tell9('이미 '+jo('이','가')+' 골랐어요');const{x,c}=b.dataset;S.col[x]=c;save();tint();palette();$('#pal [data-x="'+x+'"][data-c="'+c+'"]').focus({preventScroll:true})},
  tab(b){if(b.dataset.t===tab)return $('#app').scrollTo({top:0,behavior:still?'auto':'smooth'});sail(b.dataset.t)},
@@ -1219,8 +1292,11 @@ const acts={
  land(b){sail('isle',b)},
  enter(){show('log');mode='1';sel=anchor=today();draw();$('#app').scrollTop=0;enter()},quick(){show('log');mode='1';enter();shoot()},dots(){show('log');mode='m';sel=anchor=today();draw();$('#app').scrollTop=0;enter()},
  home(){if(G3)rest3();if(cam)acts.cancel();$('#add').classList.add('off');deco=false;held=null;shelf(false);home();phone.classList.remove('in');$('#home').inert=false;$('#app').inert=true},
- mode(b){const m=b.dataset.m;open=false;$('#fold').classList.remove('on');$('.dt').setAttribute('aria-expanded','false');if(m===mode)return;if(!wide(m)&&sel)anchor=sel;mode=m;if(!wide(m)&&!sel)settle();setTimeout(()=>{draw();soft();$('#app').scrollTop=0;$('.dt').focus({preventScroll:true})},still?0:170)},
- flip(b){if(!F)return;const c=F.e.getBoundingClientRect();turn(1-F.i,F.x<c.left+c.width*.35?-1:1)},poster:b=>poster(+b.dataset.y,b.dataset.c),cut:b=>cut(b.dataset.k),cutopt(b){const o=cutOn();o[b.dataset.q]=!o[b.dataset.q];b.setAttribute('aria-pressed',o[b.dataset.q]);save();cutmsg('');cutdraw()},cutset:b=>cutset(b.dataset.q,b.dataset.v),cutsave:()=>cutkeep(),cutshare:()=>cutsend(),async saveimg(b){try{await saver.save({filename:b.dataset.y+'_우리의_무늬.png',data:shotImg});$('#phint').textContent='저장했어요.'}catch{$('#phint').textContent='저장하지 못했어요. 그림을 길게 눌러보세요.'}},mon(b){mode='m';anchor=b.dataset.k;settle();draw();soft();$('#app').scrollTop=0},pick(b){if(sel===b.dataset.k)return;sel=b.dataset.k;draw();soft()},now(){const p=fp;sel=anchor=today();draw();if(mode==='1')slip(p);soft()},fold(){open=!open;$('#fold').classList.toggle('on',open);$('.dt').setAttribute('aria-expanded',open)},
+ // The gallery stands apart from the calendar. Coming back, the calendar is just as it was left.
+ gal9(){if(zm)return;const a=$('#app');if(mode==='all'){({mode,anchor,sel}=back8);draw();soft();a.scrollTop=back8.top}else{back8={mode,anchor,sel,top:a.scrollTop};mode='all';draw();soft();a.scrollTop=0}$('.dt').focus({preventScroll:true})},
+ // Without two fingers the title does it: a week, a month, a year, and a week again.
+ step9(){if(mode!=='y')step8(1);else if(!zm){mode='1';if(!sel)settle();anchor=sel??=today();draw();soft();$('#app').scrollTop=0}$('.hd h1 button')?.focus({preventScroll:true})},
+ flip(b){if(!F)return;const c=F.e.getBoundingClientRect();turn(1-F.i,F.x<c.left+c.width*.35?-1:1)},poster:b=>poster(+b.dataset.y,b.dataset.c),cut:b=>cut(b.dataset.k),cutopt(b){const o=cutOn();o[b.dataset.q]=!o[b.dataset.q];b.setAttribute('aria-pressed',o[b.dataset.q]);save();cutmsg('');cutdraw()},cutset:b=>cutset(b.dataset.q,b.dataset.v),cutsave:()=>cutkeep(),cutshare:()=>cutsend(),async saveimg(b){try{await saver.save({filename:b.dataset.y+'_우리의_무늬.png',data:shotImg});$('#phint').textContent='저장했어요.'}catch{$('#phint').textContent='저장하지 못했어요. 그림을 길게 눌러보세요.'}},mon(b){step8(-1,b.dataset.k)},pick(b){if(sel===b.dataset.k)return;sel=b.dataset.k;draw();soft()},now(){const p=fp;sel=anchor=today();draw();if(mode==='1')slip(p);soft()},
  shoot,own:b=>own(b.dataset.id),own2:b=>own(b.dataset.id,true),again(){$('#pal').close();shoot()},fix(b){$('#pal').close();const p=S.photos.find(p=>p.id===b.dataset.id);draft={src:p.src,r:p.r||1,x:p.x??.5,y:p.y??.5,z:p.z||1,cap:p.cap||'',tp:!!p.tp};cam=true;$('#shot').inert=false;$('#app').inert=true;$('#shot').classList.add('on');edit()},del(b){S.photos=S.photos.filter(p=>p.id!==b.dataset.id);if(sel===today())S.quiet=today();save();$('#pal').close();if(!of(sel).length&&sel!==today())settle();draw();soft();home()},
  say9(){const t=$('#say');t.focus();t.setSelectionRange(t.value.length,t.value.length)},said9(){$('#say').blur()},
  cancel(){draft=null;shut();draw()},retake:shoot,send,topic(b){const n=S.tpn?.d===today()?S.tpn.n+1:1;S.tpn={d:today(),n};if(n>=10){save();return egg(b,n-10)}S.tp=(S.tp||0)+1;save();newTopic(b)},eggno(){$('#egg').close()},eggok(b){asked=true;$('#egg').close();shoot({dataset:{do:'retake'}})},
