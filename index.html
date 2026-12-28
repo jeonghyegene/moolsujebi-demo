@@ -50,7 +50,7 @@ button,label.b{border:0;background:none;padding:0;font:inherit;font-weight:650;l
 .c{aspect-ratio:1;width:100%;max-width:48px;justify-self:center;border-radius:50%;background:var(--mist);display:grid;place-items:center;position:relative;font-size:14px;color:#82909c;font-weight:550}.c.f{background:none;color:#a9b4bd}.c.t:not(.r){color:var(--green);font-weight:800}
 .c .pic,.c .half{position:absolute;inset:0;border-radius:50%;overflow:hidden;display:flex}.c .half .pic{border-radius:0}.c .half .pic+.pic{clip-path:url(#cut)}.c.r b{position:relative;color:#fff;font-weight:750;text-shadow:0 0 3px #0b1d2a,0 1px 4px #0b1d2a}.c.r .half::after{content:"";position:absolute;inset:0;background:#0b1d2a2e}
 .c.dot b{color:#14303a;text-shadow:none}.c[aria-pressed=true]{outline:2.5px solid var(--text);outline-offset:2.5px}
-#cards{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}.side{position:absolute;top:0;width:100%;min-height:100%;display:flex;flex-direction:column;gap:12px}.pv1{right:calc(100% + 36px)}.nx1{left:calc(100% + 36px)}
+#cards{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}.gh9{position:absolute;inset:0;z-index:-1;pointer-events:none}#cards:has(.gh9){isolation:isolate}.gh9,.side{display:flex;flex-direction:column;gap:12px}.side{position:absolute;top:0;width:100%;min-height:100%;display:flex;flex-direction:column;gap:12px}.pv1{right:calc(100% + 36px)}.nx1{left:calc(100% + 36px)}
 #cards{flex:1;display:flex;flex-direction:column;gap:12px}
 .card{flex:1 1 0;min-height:196px;border-radius:26px;position:relative;overflow:hidden;width:100%;display:flex;background-color:var(--mist)}.month .card{min-height:230px}@media(max-height:680px){#body:not(.month) .card{min-height:138px}}.card .tag i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:2px}
 .tag em{display:block;font-style:normal;font-weight:500;font-size:15px;line-height:1.35;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card .tag{right:74px}#days .tag{right:20px}#days .tag em{white-space:normal;font-size:16px}.w.big .tag{right:92px}
@@ -577,7 +577,13 @@ function glide(n,from=0){
  gliding=true;if(n)$('#strip').style.height=x.children[n<0?0:2].offsetHeight+'px';if(still||!x.animate){x.style.transform='';return end()}
  const an=x.animate([{transform:'translateX('+from+'px)'},{transform:'translateX('+-n*w+'px)'}],{duration:Math.max(170,340*(1-Math.min(.5,Math.abs(from)/w))),easing:'cubic-bezier(.22,.85,.3,1)',fill:'forwards'});let once=false;const fin=()=>{if(once)return;once=true;x.style.transform='';end();if(!n)an.cancel()};an.onfinish=fin;setTimeout(fin,520)
 }
-const soft=()=>{if(same0)return;const c=$('#cards');c.classList.remove('in');void c.offsetWidth;c.classList.add('in')};
+// The new day comes up over the old one, which stays under it until then, so the white of the page never shows between two photos.
+const soft=()=>{if(same0)return;const c=$('#cards'),was=gone9;gone9=null;
+ if(was&&!still&&c.animate){
+  const g=document.createElement('div'),kids=[...c.children];g.className='gh9';g.inert=true;g.setAttribute('aria-hidden','true');g.append(...was);g.querySelectorAll('.play').forEach(x=>x.classList.remove('play'));g.querySelectorAll('.sent,.lens,.ex,.tag').forEach(x=>x.remove());c.classList.remove('in');c.append(g);
+  for(const x of kids)x.animate([{opacity:0},{opacity:1}],{duration:300,delay:40,easing:'ease-out',fill:'backwards'});
+  g.animate([{opacity:1},{opacity:0}],{duration:140,delay:320,fill:'both'});setTimeout(()=>g.remove(),470);return}
+ c.classList.remove('in');void c.offsetWidth;c.classList.add('in')};
 
 // Once a sent photo can no longer be taken back, its sand cookie lies on the beach. Now and then the photo says so, and the island on the menu carries a small one until I go and look.
 let washed=null,wash0=0,washT=0;
@@ -709,6 +715,7 @@ async function cutdraw(){
 const cutname=()=>'물수제비_우리두컷_'+cutk+'.jpg',cutmsg=t=>{const e=$('#phint');if(e)e.textContent=t},
 cutkeep=async(ok='이미지를 저장했어요')=>{if(!shotImg)return;if(!saver)return cutmsg('위 그림을 길게 누르면 저장할 수 있어요');try{await saver.save({filename:cutname(),data:shotImg});cutmsg(ok)}catch{cutmsg('저장하지 못했어요. 그림을 길게 눌러보세요')}},
 cutsend=async()=>{if(!shotImg)return;const f=new File([shotImg],cutname(),{type:'image/jpeg'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}await cutkeep('여기선 공유 창이 안 열려서 이미지로 저장했어요')};
+let gone9=null;
 function cards(){
  const box=$('#cards');
  if(wide()){last0='';same0=false;box.classList.remove('hopon')}
@@ -716,7 +723,11 @@ function cards(){
  if(wide()){const m={};days().reverse().forEach(k=>(m[k.slice(0,7)]??=[]).push(k));
   box.innerHTML='<div>'+Object.keys(m).map(x=>'<h2 class="mh">'+(x.slice(0,4)===today().slice(0,4)?'':x.slice(0,4)+'년 ')+ +x.slice(5)+'월</h2><div class="tiles">'+m[x].map(k=>'<button data-do="see" data-k="'+k+'" aria-label="'+md(k)+' 사진 보기">'+of(k).slice(0,2).map(p=>'<span class="pic" '+bg(p)+'></span>').join('')+'<b>'+ +k.slice(8)+'일</b></button>').join('')+'</div>').join('')+'</div>';return}
  // The same card as on the day before, such as an empty day ahead, stays where it is instead of coming in again.
- const h=sel?dayCards(sel):rest9();same0=h===last0&&!!box.firstElementChild&&!box.querySelector('.side');if(!same0)box.innerHTML=h;last0=h;fitAll();flipOn();
+ const h=sel?dayCards(sel):rest9();same0=h===last0&&!!box.firstElementChild&&!box.querySelector('.side');if(!same0){
+  // A day swiped in is already drawn beside the old one, so those very cards move over: drawn again, their photos would be blank for a moment.
+  const in9=[...box.querySelectorAll(':scope>.side')].find(x=>x.h9===h),kids=[...box.children].filter(x=>!x.matches('.side,.gh9'));gone9=in9||!kids.length||box.m9!==mode?null:kids;
+  in9?box.replaceChildren(...in9.children):box.innerHTML=h}
+ box.m9=mode;last0=h;fitAll();flipOn();
  // The stone skips once, on coming to an empty day from another kind of day; between empty days the card just stands there.
  const hop=box.querySelector('.hop'),was=box.classList.contains('hopon');if(hop&&!was)hop.classList.add('play');box.classList.toggle('hopon',!!hop)
 }
@@ -726,7 +737,7 @@ function cards(){
 let F=null;
 // On a short screen the photo gives up a little of its size, still a square, so that the day never has to scroll.
 const room9=box=>{const e=box.querySelector(':scope>.fl9,:scope>.duo>.photo');if(!e||mode!=='1')return;e.style.setProperty('--ph','100%');const c=$('#cards'),a=$('#app'),W=c.clientWidth;if(!W||!c.offsetHeight)return;
- const kids=[...box.children].flatMap(x=>x.matches('.duo')?[...x.children]:x.matches('.side')?[]:[x]).filter(x=>x!==e&&x.offsetHeight),room=box.lim??=c.offsetHeight-Math.max(0,a.scrollHeight-a.clientHeight),w=Math.floor(Math.min(W,Math.max(W*.62,room-kids.reduce((t,x)=>t+x.offsetHeight+12,0))));if(w<W)e.style.setProperty('--ph',w+'px')},
+ const kids=[...box.children].flatMap(x=>x.matches('.duo')?[...x.children]:x.matches('.side,.gh9')?[]:[x]).filter(x=>x!==e&&x.offsetHeight),room=box.lim??=c.offsetHeight-Math.max(0,a.scrollHeight-a.clientHeight),w=Math.floor(Math.min(W,Math.max(W*.62,room-kids.reduce((t,x)=>t+x.offsetHeight+12,0))));if(w<W)e.style.setProperty('--ph',w+'px')},
 fitAll=()=>{const c=$('#cards');if(c){delete c.lim;room9(c)}};
 const STAY=3000,
 flip9=(k,l)=>{const s=[...l].sort((a,b)=>(a.by==='me')-(b.by==='me')).slice(0,2);return'<div class="fl9" data-k="'+k+'" data-i="0"><div class="sb9">'+[0,1,2,3,4,5,6].map(i=>'<i class="ly" style="--z:'+((i*1.1-3.3).toFixed(1))+'px"></i>').join('')+s.map(p=>photoCard(p,'<i class="sh9"></i>'+(p.id===sentId?'<div class="sent" role="status">보냈어요<button data-do="undo">되돌리기</button></div>':wash9(p)),'only').replace('data-do="see"','data-do="flip"')).join('')+'</div><button class="br9" data-do="flip" aria-label="다른 사진 보기">'+s.map(p=>'<span><b style="--c:var(--'+p.by+')"></b></span>').join('')+'</button></div>'},
@@ -772,7 +783,7 @@ let page=null;
 document.addEventListener('pointerdown',e=>{if(cam||gliding||run||hand||wide()||!sel||page||!e.isPrimary||area(e)!=='cards')return;page={x:e.clientX,y:e.clientY,d:0,t:performance.now(),go:false}});
 document.addEventListener('pointermove',e=>{
  const p=page;if(!p||p.end||!e.isPrimary)return;const d=e.clientX-p.x,c=$('#cards');
- if(!p.go){if(Math.abs(e.clientY-p.y)>12&&Math.abs(d)<14)return page=null;if(Math.abs(d)<9)return;p.go=true;p.x=e.clientX;p.to=[beside(-1),beside(1)];c.classList.remove('in');c.insertAdjacentHTML('beforeend',p.to.map((k,i)=>k?'<div class="side '+(i?'nx1':'pv1')+'" inert>'+dayCards(k)+'</div>':'').join(''));c.querySelectorAll('.side').forEach(x=>{x.lim=c.lim;room9(x)});return}
+ if(!p.go){if(Math.abs(e.clientY-p.y)>12&&Math.abs(d)<14)return page=null;if(Math.abs(d)<9)return;p.go=true;p.x=e.clientX;p.to=[beside(-1),beside(1)];c.classList.remove('in');c.insertAdjacentHTML('beforeend',p.to.map((k,i)=>k?'<div class="side '+(i?'nx1':'pv1')+'" inert>'+dayCards(k)+'</div>':'').join(''));c.querySelectorAll('.side').forEach(x=>{x.h9=dayCards(p.to[x.matches('.nx1')?1:0]);x.lim=c.lim;room9(x)});return}
  p.d=d;p.s=p.to[d<0?1:0]?d:d*.25;c.style.transform='translateX('+p.s+'px)'
 });
 for(const t of['pointerup','pointercancel'])document.addEventListener(t,e=>{
