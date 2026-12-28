@@ -50,7 +50,7 @@ button,label.b{border:0;background:none;padding:0;font:inherit;font-weight:650;l
 .c{aspect-ratio:1;width:100%;max-width:48px;justify-self:center;border-radius:50%;background:var(--mist);display:grid;place-items:center;position:relative;font-size:14px;color:#82909c;font-weight:550}.c.f{background:none;color:#a9b4bd}.c.t:not(.r){color:var(--green);font-weight:800}
 .c .pic,.c .half{position:absolute;inset:0;border-radius:50%;overflow:hidden;display:flex}.c .half .pic{border-radius:0}.c .half .pic+.pic{clip-path:url(#cut)}.c.r b{position:relative;color:#fff;font-weight:750;text-shadow:0 0 3px #0b1d2a,0 1px 4px #0b1d2a}.c.r .half::after{content:"";position:absolute;inset:0;background:#0b1d2a2e}
 .c.dot b{color:#14303a;text-shadow:none}.c[aria-pressed=true]{outline:2.5px solid var(--text);outline-offset:2.5px}
-#cards{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}.gh9{position:absolute;inset:0;z-index:-1;pointer-events:none}#cards:has(.gh9){isolation:isolate}.gh9,.side{display:flex;flex-direction:column;gap:12px}.side{position:absolute;top:0;width:100%;min-height:100%;display:flex;flex-direction:column;gap:12px}.pv1{right:calc(100% + 36px)}.nx1{left:calc(100% + 36px)}
+#cards{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}.gh9{position:absolute;inset:0;z-index:-1;pointer-events:none}#cards:has(.gh9){isolation:isolate}.gh9,.side,.here{display:flex;flex-direction:column;gap:12px}.here{position:relative;flex:1 0 auto;width:100%}.here,.side{will-change:transform}.side{position:absolute;top:0;width:100%;min-height:100%;display:flex;flex-direction:column;gap:12px}.im9{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.card.photo{isolation:isolate}.card>.im9{z-index:-1}
 #cards{flex:1;display:flex;flex-direction:column;gap:12px}
 .card{flex:1 1 0;min-height:196px;border-radius:26px;position:relative;overflow:hidden;width:100%;display:flex;background-color:var(--mist)}.month .card{min-height:230px}@media(max-height:680px){#body:not(.month) .card{min-height:138px}}.card .tag i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:2px}
 .tag em{display:block;font-style:normal;font-weight:500;font-size:15px;line-height:1.35;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card .tag{right:74px}#days .tag{right:20px}#days .tag em{white-space:normal;font-size:16px}.w.big .tag{right:92px}
@@ -616,7 +616,9 @@ const soft=()=>{if(same0)return;const c=$('#cards'),was=gone9;gone9=null;if(was&
 
 // A sent photo leaves a sand cookie on the beach. A line says so, and the island on the menu carries a small one until I go and look.
 const pearl9=on=>{if(on!==undefined){const w=S.prl9??=[0,0];if(on)w[0]=w[1]=1;else w[S.flip?1:0]=0;save()}const b=$('#nav [data-t=isle]'),v=!!S.prl9?.[S.flip?1:0]&&tab!=='isle';b.classList.toggle('prl9',v);b.setAttribute('aria-label',v?'둘의 섬, 새 모래쿠키가 왔어요':'둘의 섬')};
-const photoCard=(p,extra='',solo)=>'<div class="card photo pic'+(solo?' solo':'')+(solo==='mine'?' ask':'')+'" data-do="see" data-k="'+p.d+'" data-by="'+p.by+'" '+(mode==='1'||!solo?sq(p):bg(p))+'>'+tag(p,true)+'<button class="ex" data-do="see" data-k="'+p.d+'" data-by="'+p.by+'" aria-label="'+who(p)+' 사진 크게 보기">'+icon('Maximize',20)+'</button>'+(p.by==='me'?'<button class="ex own" data-do="own" data-id="'+p.id+'" aria-label="내 사진 고치거나 지우기">'+icon('Ellipsis',22)+'</button>':'')+extra+(mode==='1'?ann9(p.d):'')+'</div>',
+// The photo of a card is an image, not a background: only an image can be told to be drawn together with the card, and Safari leaves a background blank for a moment each time it draws one anew.
+const im9=(p,sq9)=>{let c='';if(p.r&&sq9){const[w,h]=full1(p.r,p.z);c='inset:auto;object-fit:fill;width:'+w*100+'%;height:'+h*100+'%;left:'+(1-w)*p.x*100+'%;top:'+(1-h)*p.y*100+'%'}else if(p.r)c='object-position:'+p.x*100+'% '+p.y*100+'%';return'<img class="im9" alt="" decoding="sync" draggable="false" src="'+p.src+'"'+(c?' style="'+c+'"':'')+'>'};
+const photoCard=(p,extra='',solo)=>'<div class="card photo pic'+(solo?' solo':'')+(solo==='mine'?' ask':'')+'" data-do="see" data-k="'+p.d+'" data-by="'+p.by+'">'+im9(p,mode==='1'||!solo)+tag(p,true)+'<button class="ex" data-do="see" data-k="'+p.d+'" data-by="'+p.by+'" aria-label="'+who(p)+' 사진 크게 보기">'+icon('Maximize',20)+'</button>'+(p.by==='me'?'<button class="ex own" data-do="own" data-id="'+p.id+'" aria-label="내 사진 고치거나 지우기">'+icon('Ellipsis',22)+'</button>':'')+extra+(mode==='1'?ann9(p.d):'')+'</div>',
 dday=k=>{const n=Math.round((date(k)-date(today()))/864e5);return n===0?'오늘':n>0?'D-'+n:''},
 gap9=(a,b)=>Math.round((date(b)-date(a))/864e5),
 // One plan is a plain pill. Two or more fold into one line, and open into separate pills in the order of the day.
@@ -745,10 +747,13 @@ cutkeep=async(ok='이미지를 저장했어요')=>{if(!shotImg)return;if(!saver)
 cutsend=async()=>{if(!shotImg)return;const f=new File([shotImg],cutname(),{type:'image/jpeg'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}await cutkeep('여기선 공유 창이 안 열려서 이미지로 저장했어요')};
 let gone9=null,mor9=null;
 // In the month one photo is large and two are small squares. From one to two the large photo parts in the middle and each half draws in to its square, with the new photo coming up inside it; from two to one the squares grow and join. The new photo is always above the old one, so no white shows and nothing is left behind.
+// The chosen day stands in a box of its own, .here, and the days beside it in boxes just like it, .side. A day that is swiped in only trades one name for the other and stays where it was drawn.
+const here9=c=>c.querySelector(':scope>.here')||c,kids9=c=>[...here9(c).children].filter(x=>!x.matches('.side,.gh9,.here'));
+let keep9=false;
 const inn9=(c,e)=>{const a=c.getBoundingClientRect(),b=e.getBoundingClientRect();return{x:b.left-a.left,y:b.top-a.top,w:b.width,h:b.height}},
 half9=(r,a,b)=>{const q=(v,x,y)=>v?'A'+v+' '+v+' 0 0 1 '+x+' '+y:'',R=r.x+r.w,B=r.y+r.h;return'M'+(r.x+a)+' '+r.y+'H'+(R-b)+q(b,R,r.y+b)+'V'+(B-b)+q(b,R-b,B)+'H'+(r.x+a)+q(a,r.x,B-a)+'V'+(r.y+a)+q(a,r.x+a,r.y)+'Z'},
 part9=(c,was)=>{
- const ph=x=>x.matches('.duo')?[...x.children].filter(e=>e.matches('.photo')):[],mine=[...c.children].filter(x=>!x.matches('.side,.gh9')),now=mine.flatMap(ph),old=was.flatMap(ph);if(mode!=='m'||!was.r9||now.length+old.length!==3||!now.length||!old.length)return null;
+ const ph=x=>x.matches('.duo')?[...x.children].filter(e=>e.matches('.photo')):[],mine=kids9(c),now=mine.flatMap(ph),old=was.flatMap(ph);if(mode!=='m'||!was.r9||now.length+old.length!==3||!now.length||!old.length)return null;
  const two=now.length===2,rs=now.map(e=>inn9(c,e)),big=two?old[0]:now[0],B=two?was.r9[0]:rs[0],sm=two?now:old,S2=two?rs:was.r9,duo=now[0].parentElement,g=document.createElement('div'),rad=parseFloat(getComputedStyle(now[0]).borderTopLeftRadius)||26,rest=mine.filter(x=>x!==duo),m=(a,b,t)=>a+(b-a)*t,rp=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
  g.className='gh9';g.inert=true;g.setAttribute('aria-hidden','true');g.append(...was);c.classList.remove('in');c.append(g);
  duo.style.minHeight=inn9(c,duo).h+'px';duo.style.flex='none';
@@ -758,7 +763,7 @@ part9=(c,was)=>{
   big.style.clipPath='path("'+q.map((r,n)=>half9({x:r.x-B.x,y:r.y-B.y,w:r.w+(n?0:join),h:r.h},n?i:rad,n?rad:i)).join('')+'")';
   for(const x of now)x.style.opacity=rp(t,.04,.62);for(const x of on)x.style.opacity=rp(t,.4,.85);for(const x of off)x.style.opacity=1-rp(t,0,.22);for(const x of rest)x.style.opacity=rp(t,.1,.7);for(const x of was)if(!x.matches('.duo'))x.style.opacity=1-rp(t,0,.5)};
  const wipe=()=>{g.remove();for(const x of[duo,...now,...on,...rest,...old,...off,...was])for(const k of['position','margin','flex','aspectRatio','minHeight','left','top','width','height','borderRadius','clipPath','opacity'])x.style[k]=''};
- at(0);return{at,wipe,back(){for(const x of mine)x.remove();wipe();c.prepend(...was)}}
+ at(0);return{at,wipe,back(){for(const x of mine)x.remove();wipe();here9(c).prepend(...was)}}
 },
 split9=(c,was)=>{
  const o=part9(c,was);if(!o)return false;let id=0;const t0=performance.now(),f=n=>{const t=Math.min(1,Math.max(0,(n-t0)/420));o.at(t);if(t<1)id=requestAnimationFrame(f);else mor9()};
@@ -771,13 +776,17 @@ function cards(){
  if(wide()){const m={};days().reverse().forEach(k=>(m[k.slice(0,7)]??=[]).push(k));
   box.innerHTML='<div>'+Object.keys(m).map(x=>'<h2 class="mh">'+(x.slice(0,4)===today().slice(0,4)?'':x.slice(0,4)+'년 ')+ +x.slice(5)+'월</h2><div class="tiles">'+m[x].map(k=>'<button data-do="see" data-k="'+k+'" aria-label="'+md(k)+' 사진 보기">'+of(k).slice(0,2).map(p=>'<span class="pic" '+bg(p)+'></span>').join('')+'<b>'+ +k.slice(8)+'일</b></button>').join('')+'</div>').join('')+'</div>';return}
  // The same card as on the day before, such as an empty day ahead, stays where it is instead of coming in again.
- const h=sel?dayCards(sel):rest9();same0=h===last0&&!!box.firstElementChild&&!box.querySelector('.side');if(!same0){
-  // A day swiped in is already drawn beside the old one, so those very cards move over: drawn again, their photos would be blank for a moment.
-  const in9=[...box.querySelectorAll(':scope>.side')].find(x=>x.h9===h),kids=[...box.children].filter(x=>!x.matches('.side,.gh9'));gone9=in9||!kids.length||box.m9!==mode?null:kids;if(gone9&&mode==='m')gone9.r9=kids.flatMap(x=>x.matches('.duo')?[...x.children].filter(e=>e.matches('.photo')):[]).map(e=>inn9(box,e));
-  in9?box.replaceChildren(...in9.children):box.innerHTML=h}
- box.m9=mode;last0=h;fitAll();flipOn();
+ const h=sel?dayCards(sel):rest9(),here=box.querySelector(':scope>.here'),sides=[...box.querySelectorAll(':scope>.side')],keep=keep9;let in9=null;keep9=false;
+ same0=h===last0&&!!here&&(!sides.length||keep&&here.k9===sel);if(!same0){
+  // A day swiped in is already drawn beside the old one, so it stays just as it is: drawn again, or moved elsewhere in the page, its photo would be blank for a moment. Caught on the way, the days around it stay too.
+  in9=sides.find(x=>x.k9===sel&&x.h9===h);const kids=kids9(box);gone9=in9||!kids.length||box.m9!==mode?null:kids;if(gone9&&mode==='m')gone9.r9=kids.flatMap(x=>x.matches('.duo')?[...x.children].filter(e=>e.matches('.photo')):[]).map(e=>inn9(box,e));
+  if(in9){if(keep&&here){here.className='side';here.inert=true}for(const x of[...box.children])if(x!==in9&&!(keep&&x.matches('.side')))x.remove();in9.className='here';in9.inert=false;in9.style.left=''}
+  else box.innerHTML='<div class="here">'+h+'</div>'}
+ const on9=here9(box);on9.k9=sel;on9.h9=h;box.m9=mode;last0=h;
+ // Beside the old day it was already given its size.
+ if(keep||in9&&$('#app').scrollHeight<=$('#app').clientHeight)box.lim??=on9.lim;else fitAll();flipOn();
  // The stone skips once, on coming to an empty day from another kind of day; between empty days the card just stands there.
- const hop=box.querySelector('.hop'),was=box.classList.contains('hopon');if(hop&&!was)hop.classList.add('play');box.classList.toggle('hopon',!!hop)
+ const hop=on9.querySelector('.hop'),was=box.classList.contains('hopon');if(hop&&!was)hop.classList.add('play');box.classList.toggle('hopon',!!hop)
 }
 // Two photos of a day are the two sides of one flat stone. The bar has a part for each, in that person's colour: when it is full the stone turns. It goes away at rest. It shows each side for three seconds, theirs first, and then rests on theirs.
 // A press turns it over, a long press holds it still with nothing in front of the photo, and the corner button opens the day.
@@ -786,7 +795,7 @@ let F=null;
 // On a short screen the photo gives up a little of its size, still a square, so that the day never has to scroll.
 const room9=box=>{const e=box.querySelector(':scope>.fl9,:scope>.duo>.photo');if(!e||mode!=='1')return;e.style.setProperty('--ph','100%');const c=$('#cards'),a=$('#app'),W=c.clientWidth;if(!W||!c.offsetHeight)return;
  const kids=[...box.children].flatMap(x=>x.matches('.duo')?[...x.children]:x.matches('.side,.gh9')?[]:[x]).filter(x=>x!==e&&x.offsetHeight),room=box.lim??=c.offsetHeight-Math.max(0,a.scrollHeight-a.clientHeight),w=Math.floor(Math.min(W,Math.max(W*.62,room-kids.reduce((t,x)=>t+x.offsetHeight+12,0))));if(w<W)e.style.setProperty('--ph',w+'px')},
-fitAll=()=>{const c=$('#cards');if(c){delete c.lim;room9(c)}};
+fitAll=()=>{const c=$('#cards');if(c){const e=here9(c);delete e.lim;room9(e);c.lim=e.lim}};
 const STAY=3000,
 flip9=(k,l)=>{const s=[...l].sort((a,b)=>(a.by==='me')-(b.by==='me')).slice(0,2);return'<div class="fl9" data-k="'+k+'" data-i="0"><div class="sb9">'+[0,1,2,3,4,5,6].map(i=>'<i class="ly" style="--z:'+((i*1.1-3.3).toFixed(1))+'px"></i>').join('')+s.map(p=>photoCard(p,'<i class="sh9"></i>','only').replace('data-do="see"','data-do="flip"')).join('')+'</div><button class="br9" data-do="flip" aria-label="다른 사진 보기">'+s.map(p=>'<span><b style="--c:var(--'+p.by+')"></b></span>').join('')+'</button></div>'},
 faces9=()=>F.e.querySelectorAll('.photo'),
@@ -794,8 +803,8 @@ flipBars=()=>{const b=F.e.querySelector('.br9');b.classList.toggle('off9',F.done
 flipSet=()=>{F.e.dataset.i=F.i;faces9().forEach((x,i)=>x.inert=i!==F.i);flipBars()},
 flipFree=()=>!zm&&!F.hold&&!F.busy&&!document.hidden&&!cam&&tab==='log'&&!page?.go&&phone.classList.contains('in')&&!document.querySelector('dialog[open]'),
 flipOn=()=>{
- const e=$('#cards>.fl9');if(!e){F=null;return}const k=e.dataset.k,sent=!!sentId&&of(k).some(p=>p.id===sentId);
- if(F?.k!==k)F={k,i:sent?1:0,t:0,done:still};else if(sent&&F.s!==sentId){F.i=1;F.t=0;F.done=still}
+ const e=$('#cards>.here>.fl9');if(!e){F=null;return}const k=e.dataset.k,sent=!!sentId&&of(k).some(p=>p.id===sentId);
+ if(F?.k!==k)F={k,i:sent?1:+e.dataset.i||0,t:0,done:still};else if(sent&&F.s!==sentId){F.i=1;F.t=0;F.done=still}
  if(F.e!==e){F.e=e;F.busy=false;F.hold=false}F.s=sentId;flipSet();if(!F.on&&!F.done){const me=F;let last=0;me.on=true;const go=t=>{if(F!==me||me.done){me.on=false;return}if(last&&flipFree()){me.t+=Math.min(60,t-last);if(me.t>=STAY)turn(1-me.i);else flipBars()}last=t;requestAnimationFrame(go)};requestAnimationFrame(go)}
 },
 turn=(n,dir=1)=>{
@@ -803,10 +812,12 @@ turn=(n,dir=1)=>{
  if(still||!sl.animate)return flipSet();f.busy=true;flipBars();a.classList.add('fa');b.classList.add('fb');e.classList.add('tn9');
  const T=820,ease='cubic-bezier(.5,.02,.2,1)',at=(d,z)=>({transform:'translateZ(-3.8px) scale('+z+') rotateY('+d*dir+'deg)'}),m=sl.animate([at(0,1),at(-90,.95),at(-180,1)],{duration:T,easing:ease,fill:'forwards'});
  const s1=a.querySelector('.sh9').animate([{opacity:0},{opacity:.4,offset:.5},{opacity:.4}],{duration:T,easing:ease}),s2=b.querySelector('.sh9').animate([{opacity:.4},{opacity:.4,offset:.5},{opacity:0}],{duration:T,easing:ease});
- let over=false;const end=()=>{if(over)return;over=true;e.classList.remove('tn9');a.classList.remove('fa');b.classList.remove('fb');if(F===f&&f.e===e){f.busy=false;flipSet()}else e.dataset.i=n;for(const x of[m,s1,s2])x.cancel()};m.onfinish=end;setTimeout(end,T+200)
+ let over=false;const end=()=>{if(over)return;over=true;e.classList.remove('tn9');a.classList.remove('fa');b.classList.remove('fb');if(F===f&&f.e===e){f.busy=false;flipSet()}else e.dataset.i=n;for(const x of[m,s1,s2])x.cancel()};m.onfinish=end;setTimeout(end,T+200);
+ // A swipe does not wait for a turn, nor carry the photo off edge-on: the rest of the turn is over in a moment.
+ f.rush=()=>{if(!over)for(const x of[m,s1,s2])x.updatePlaybackRate?.(7)}
 };
 {let t=0,at0=0;const free=()=>{clearTimeout(t);if(F){F.hold=false;F.e.classList.remove('hd9')}};
-document.addEventListener('pointerdown',e=>{const c=e.target.closest?.('#cards>.fl9');if(!c||!F||!e.isPrimary)return;F.x=e.clientX;if(e.target.closest('button'))return;at0=performance.now();F.hold=true;clearTimeout(t);t=setTimeout(()=>F?.hold&&F.e.classList.add('hd9'),260)});
+document.addEventListener('pointerdown',e=>{const c=e.target.closest?.('#cards>.here>.fl9');if(!c||!F||!e.isPrimary)return;F.x=e.clientX;if(e.target.closest('button'))return;at0=performance.now();F.hold=true;clearTimeout(t);t=setTimeout(()=>F?.hold&&F.e.classList.add('hd9'),260)});
 document.addEventListener('pointermove',()=>{if(page?.go&&F?.hold)free()});
 document.addEventListener('pointerup',()=>{if(!F?.hold)return;if(F.e.classList.contains('hd9'))eat=performance.now();free()});document.addEventListener('pointercancel',free);
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.fl9'))e.preventDefault()})}
@@ -828,7 +839,8 @@ const beside=(n,from=sel)=>{
 // A hard throw of the photo in the week runs on over several days, only those with a photo, six at most, and today is always a stop. How far it goes comes from the speed, as for the days above it.
 const FAR9=6,path9=(n,from=sel)=>{const l=[],T=today();for(let k=from;l.length<FAR9;){if(n>0&&k>=T)break;k=beside(n,k);if(!k)break;l.push(k);if(k===T)break}return l},
 seen9=new Set,ahead9=()=>{for(const n of[-1,1])for(const k of path9(n))for(const p of of(k))if(!seen9.has(p.src)){seen9.add(p.src);new Image().src=p.src}},
-side9=(c,k,j)=>{const e=document.createElement('div');e.className='side';e.inert=true;e.style.left='calc('+j*100+'% + '+j*36+'px)';e.innerHTML=e.h9=dayCards(k);e.lim=c.lim;c.append(e);room9(e)};
+// Puts the days of the list, each with its place counted from the chosen one, beside it. One that stands there already is only given its place.
+beside9=(c,l)=>{const old=[...c.querySelectorAll(':scope>.side')],on=l.map(([k,j])=>{const h=dayCards(k);let e=old.find(x=>x.k9===k&&x.h9===h);if(!e){e=document.createElement('div');e.className='side';e.inert=true;e.innerHTML=h;e.h9=h;e.k9=k;e.lim=c.lim;c.append(e);room9(e)}e.style.left='calc('+j*100+'% + '+j*36+'px)';return e});for(const x of old)if(!on.includes(x))x.remove()};
 let flow9=null;
 // The speed of a throw, in px per ms. It goes by the screen's own clock, since the page may be late in hearing of a move, takes every point the screen gives, leaves out the moment the finger rests before it sets off, and lays one line through the rest, so that a single shaky point decides nothing.
 const mark9=(p,e)=>{const l=e.getCoalescedEvents?.()||[];for(const q of l.length?l:[e])if(!p.l.length||q.timeStamp>=p.l.at(-1)[0])p.l.push([q.timeStamp,q.clientX]);while(p.l.length>2&&e.timeStamp-p.l[0][0]>100)p.l.shift()},
@@ -838,10 +850,10 @@ far9=(v,w)=>1+[1.65,2.25,2.95,3.75,4.6].filter(x=>Math.abs(v)*390/w>=x).length;
 // The days above move along with the photos, and the ring and the title name the day in the middle.
 const stream9=(p,l,v)=>{
  const c=$('#cards'),W=c.clientWidth+36,dir=p.d<0?1:-1,all=[sel,...l],n=l.length,ks=range(),end=l[n-1],out=end<ks[0]||end>ks[1],f0=fp,f1=out?ix(end)-6:fp,i0=ix(sel),span=ix(end)-i0,x0=p.s||0,D=-dir*n*W-x0,T=Math.min(1200,Math.max(420,2.2*Math.abs(D/v))),t0=performance.now();
- cancelAnimationFrame(run);run=0;c.querySelectorAll(':scope>.side').forEach(x=>x.remove());l.forEach((k,i)=>side9(c,k,dir*(i+1)));
+ cancelAnimationFrame(run);run=0;beside9(c,l.map((k,i)=>[k,dir*(i+1)]));
  const o=flow9={x:x0,id:0,out,at(x){o.x=x;c.style.transform='translateX('+x+'px)';const u=Math.min(n,Math.max(0,-dir*x/W)),a=Math.floor(u),b=Math.min(n,a+1),d=ix(all[a])+(ix(all[b])-ix(all[a]))*(u-a);if(out)flowSet(f0+(f1-f0)*(d-i0)/span);const k=all[Math.round(u)];if(k!==o.k){o.k=k;const h=$('.hd h1 button');if(h)h.textContent=md(k);$('#flow')?.querySelectorAll('.c').forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===k))}},
   // The day nearest the middle becomes the chosen one; what is left of the way to it is given back.
-  land(){cancelAnimationFrame(o.id);flow9=null;page=null;const u=Math.min(n,Math.max(0,-dir*o.x/W)),j=Math.round(u),k=all[j],p7=fp;c.style.transform='';if(!j)c.querySelectorAll(':scope>.side').forEach(x=>x.remove());sel=k;if(out)anchor=k;draw();if(out&&Math.abs(fp-p7)>.01)slip(p7);return o.x+dir*j*W}};
+  land(keep){cancelAnimationFrame(o.id);flow9=null;page=null;const u=Math.min(n,Math.max(0,-dir*o.x/W)),j=Math.round(u),k=all[j],p7=fp;c.style.transform='';if(!j&&!keep)c.querySelectorAll(':scope>.side').forEach(x=>x.remove());sel=k;if(out)anchor=k;keep9=!!keep;draw();if(out&&Math.abs(fp-p7)>.01)slip(p7);return o.x+dir*j*W}};
  const f=t=>{const q=Math.min(1,Math.max(0,(t-t0)/T));o.at(x0+D*(1-(1-q)**2.2));if(q<1&&(1-q)**2.2*Math.abs(D)>.4)o.id=requestAnimationFrame(f);else{o.at(x0+D);o.land();$('#app').scrollTo({top:0,behavior:'smooth'})}};o.id=requestAnimationFrame(f)
 };
 let t9=0;const tell9=t=>{$('.tst9')?.remove();clearTimeout(t9);const e=document.createElement('div');e.className='tst9';e.setAttribute('role','status');e.textContent=t;$('#pal').append(e);e.offsetWidth;e.classList.add('on');t9=setTimeout(()=>{e.classList.remove('on');setTimeout(()=>e.remove(),260)},2200)};
@@ -850,9 +862,9 @@ let page=null;
 const sides9=(p,c)=>{p.go=true;p.to=[beside(-1),beside(1)];
  // In the month, between one photo and two, nothing slides by: the photo parts or joins under the finger.
  const n=of(sel).length;p.sp=p.to.map(k=>mode==='m'&&!still&&!!k&&n>0&&of(k).length>0&&Math.min(2,n)+Math.min(2,of(k).length)===3);
- c.classList.remove('in');$('.gh9')?.remove();c.insertAdjacentHTML('beforeend',p.to.map((k,i)=>k&&!p.sp[i]?'<div class="side '+(i?'nx1':'pv1')+'" inert>'+dayCards(k)+'</div>':'').join(''));c.querySelectorAll('.side').forEach(x=>{x.h9=dayCards(p.to[x.matches('.nx1')?1:0]);x.lim=c.lim;room9(x)});if(mode==='1'&&!still)ahead9()},
+ c.classList.remove('in');$('.gh9')?.remove();F?.busy&&F.rush?.();beside9(c,p.to.flatMap((k,i)=>k&&!p.sp[i]?[[k,i?1:-1]]:[]));if(mode==='1'&&!still)ahead9()},
 morph9=(p,c)=>{const i=p.d<0?1:0,w=c.clientWidth+36;if(p.mo&&(p.mo.i!==i||!p.d)){p.mo.back();p.mo=mor9=null}
- if(!p.mo){if(!p.sp?.[i]||Math.abs(p.d)<2)return false;const was=[...c.children].filter(x=>!x.matches('.side,.gh9')),k=p.to[i],h=dayCards(k),t=document.createElement('div');was.r9=was.flatMap(x=>x.matches('.duo')?[...x.children].filter(e=>e.matches('.photo')):[]).map(e=>inn9(c,e));t.innerHTML=h;was.forEach(x=>x.remove());c.prepend(...t.children);const o=part9(c,was);if(!o){[...c.children].forEach(x=>x.matches('.side,.gh9')||x.remove());c.prepend(...was);p.sp[i]=false;return false}
+ if(!p.mo){if(!p.sp?.[i]||Math.abs(p.d)<2)return false;const was=kids9(c),k=p.to[i],h=dayCards(k),t=document.createElement('div');was.r9=was.flatMap(x=>x.matches('.duo')?[...x.children].filter(e=>e.matches('.photo')):[]).map(e=>inn9(c,e));t.innerHTML=h;was.forEach(x=>x.remove());here9(c).prepend(...t.children);const o=part9(c,was);if(!o){kids9(c).forEach(x=>x.remove());here9(c).prepend(...was);p.sp[i]=false;return false}
   p.mo={...o,i,h,go(t){p.mo.t=t;o.at(t);c.style.transform='translateX('+(i?-1:1)*120*t*(1-t)+'px)'}};mor9=()=>{mor9=null;if(p.mo){p.mo.back();p.mo=null}}}
  p.mo.go(Math.min(.9,Math.abs(p.d)/w*.85));return true};
 // A press on anything else is still that press. The photos wait while the finger is down, so that what is under it is not drawn anew, and come to rest as it does its work.
@@ -861,7 +873,7 @@ document.addEventListener('click',()=>{if(flow9&&performance.now()-eat>=60)flow9
 for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{const o=flow9;if(o?.wait)setTimeout(()=>{if(flow9!==o)return;const r=o.land();$('#cards').animate?.([{transform:'translateX('+r+'px)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.22,.85,.3,1)'})},90)});
 document.addEventListener('pointerdown',e=>{
  // A finger on the running photos stops them, and may drag or throw them on from there.
- if(flow9&&e.isPrimary&&area(e)==='cards'){const r=flow9.land(),c=$('#cards');page={x:e.clientX-r,y:e.clientY,d:r,s:r,r,t:performance.now(),go:true,l:[[e.timeStamp,e.clientX]]};sides9(page,c);c.style.transform='translateX('+r+'px)';return}
+ if(flow9&&e.isPrimary&&area(e)==='cards'){const r=flow9.land(true),c=$('#cards');page={x:e.clientX-r,y:e.clientY,d:r,s:r,r,t:performance.now(),go:true,l:[[e.timeStamp,e.clientX]]};sides9(page,c);c.style.transform='translateX('+r+'px)';return}
  if(cam||gliding||run||hand||wide()||!sel||page||!e.isPrimary||area(e)!=='cards')return;mor9?.();page={x:e.clientX,y:e.clientY,d:0,t:performance.now(),go:false,l:[[e.timeStamp,e.clientX]]}});
 const drag9=e=>{
  const p=page;if(!p||p.end||!e.isPrimary)return;let d=e.clientX-p.x;const c=$('#cards');
@@ -936,10 +948,10 @@ addEventListener('resize',()=>fit());
 let spin=0,tpT=0;
 const hopIn=(q,t,wait=0)=>{let n=0;q.textContent='';q.setAttribute('aria-label',t);q.setAttribute('role','text');t.split(' ').forEach((w,i)=>{if(i)q.append(' ');const e=document.createElement('span');e.className='tw';e.setAttribute('aria-hidden','true');for(const c of w){const l=document.createElement('i');l.textContent=c;l.style.animationDelay=wait+n++*26+'ms';e.append(l)}q.append(e)})};
 function newTopic(b){
- const q=$('#cards>.golab .tq'),t=topic();if(!q||still)return cards();
+ const q=$('#cards>.here>.golab .tq'),t=topic();if(!q||still)return cards();
  spin-=360;b.querySelector('svg').style.transform='rotate('+spin+'deg)';clearTimeout(tpT);
  const put=()=>{hopIn(q,t);
-  document.querySelectorAll('#cards>.golab .pals svg').forEach((e,i)=>e.animate([{transform:'none'},{transform:'translateY(-13px) rotate('+(i?7:-7)+'deg)',offset:.38},{transform:'none',offset:.72},{transform:'translateY(-4px)',offset:.85},{transform:'none'}],{duration:620,delay:i*90,easing:'ease-out'}))};
+  document.querySelectorAll('#cards>.here>.golab .pals svg').forEach((e,i)=>e.animate([{transform:'none'},{transform:'translateY(-13px) rotate('+(i?7:-7)+'deg)',offset:.38},{transform:'none',offset:.72},{transform:'translateY(-4px)',offset:.85},{transform:'none'}],{duration:620,delay:i*90,easing:'ease-out'}))};
  q.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(12px)'}],{duration:130,easing:'ease-in'});tpT=setTimeout(put,115)
 }
 // Asking for a tenth topic in a day: the pebbles are worn out, and so is whoever writes the topics.
@@ -1206,7 +1218,7 @@ function send(){
  // Leaving halfway still leaves the photo in the week.
  fly8=()=>{end();if(!here)arrive();$('#cards').querySelectorAll('.fl9,.photo').forEach(x=>x.style.visibility='');after9()};
  t=setTimeout(()=>{
-  arrive();const to=$('#cards>.fl9,#cards>.duo>.photo');if(!to||still){end();sentT=setTimeout(after9,300);return}
+  arrive();const to=$('#cards>.here>.fl9,#cards>.here>.duo>.photo');if(!to||still){end();sentT=setTimeout(after9,300);return}
   const a=c.getBoundingClientRect(),b=to.getBoundingClientRect(),cell=dayEl();to.style.visibility='hidden';e.classList.add('done8');
   if(empty&&cell){cell.classList.add('draw9');cell.insertAdjacentHTML('beforeend','<i class="num9" aria-hidden="true">'+ +today().slice(8)+'</i>');setTimeout(()=>{cell.classList.remove('draw9');cell.querySelector('.num9')?.remove()},1300)}
   $('#top').animate([{opacity:0,transform:'translateY(-12px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.22,.74,.19,1)',fill:'backwards'});
