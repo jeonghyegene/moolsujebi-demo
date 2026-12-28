@@ -1159,7 +1159,7 @@ function edit(first,film){
  const u='url("'+d.src+'")';for(const x of['.blu9','.pln9','.pho9>i'])$('#edit '+x).style.backgroundImage=u;if(first)pose8(film);place();
  $('#edit h2').focus({preventScroll:true});kept8=d.cap;said();if(!first)return;
  // What the camera showed lies underneath until the photo itself is ready, so nothing blinks between the two.
- if(film){film.el.classList.add('frz9');box.prepend(film.el)}box.append(olds);const c=$('#crop'),e=$('#edit'),on=()=>{if(!e.isConnected)return;olds.classList.add('off');e.classList.remove('fst8');setTimeout(()=>{olds.remove();film?.el.remove()},420);if(film?.to)glide8(film.to);setTimeout(()=>c.classList.add('told'),2300)},i=new Image();i.src=d.src;
+ if(film){film.el.classList.add('frz9');box.prepend(film.el)}box.append(olds);const c=$('#crop'),e=$('#edit'),on=()=>{if(!e.isConnected)return;olds.classList.add('off');e.classList.remove('fst8');setTimeout(()=>{olds.remove();film?.el.remove()},420);if(film?.to)glide8(film.to);setTimeout(()=>c.classList.add('told'),1300)},i=new Image();i.src=d.src;
  (i.decode?i.decode().catch(()=>{}):Promise.resolve()).then(()=>requestAnimationFrame(()=>requestAnimationFrame(on)))
 }
 // Where the photo lies at first: just as large and just where it was in the camera. One from the album stands in the middle, an upright one as wide as the screen.
@@ -1168,7 +1168,7 @@ const pose8=film=>{const d=draft,o=$('#shot').getBoundingClientRect(),q=$('#crop
  else{d.x=d.y=.5;d.z=d.r<1?o.width/S0:1}},
 // The sample picture is far larger in the camera than it needs to be, so it draws back a little.
 glide8=to=>{const d=draft,a={x:d.x,y:d.y,z:d.z},t0=performance.now();if(still){Object.assign(d,to);return place()}const f=t=>{if(draft!==d||fingers.size||!$('#crop')||$('#crop').matches('.told'))return;const q=Math.min(1,Math.max(0,(t-t0)/700)),k=1-(1-q)**3;for(const n of['x','y','z'])d[n]=a[n]+(to[n]-a[n])*k;place();if(q<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
-// While the grid is plain to see a note says that the photo can be moved. After two seconds, or at the first touch, the note goes and the words come.
+// While the grid is plain to see a note says that the photo can be moved. After a second, or at the first touch, the note goes and the words come.
 const MOVE='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M2 12h20M15 19l-3 3-3-3M19 9l3 3-3 3M5 9l-3 3 3 3M9 5l3-3 3 3"/></svg>';
 const take=(src,ratio,film)=>{draft={src,r:ratio,x:.5,y:.5,z:1,cap:'',tp:asked};edit(true,film)};
 const fingers=new Map();let grip=null;
