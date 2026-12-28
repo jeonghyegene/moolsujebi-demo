@@ -108,7 +108,7 @@ dialog{border:0;padding:0;max-width:none;max-height:none;width:min(100%,430px);c
 #toast,.tst9{position:absolute;left:50%;bottom:92px;transform:translate(-50%,14px);z-index:30;background:#0f2231ee;color:#fff;border-radius:22px;padding:11px 20px;font-size:15.5px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:.25s}#toast.on,.tst9.on{opacity:1;transform:translate(-50%,0)}
 .yy h2 button{width:44px;height:44px;margin:-14px -8px -14px 2px;color:var(--text)}.yy h2 small{margin-left:auto}.yy h2{align-items:center!important}
 :is(#pal,#pal2) .card9{display:block;width:min(66%,250px);margin:14px auto 12px;border-radius:20px;box-shadow:0 6px 26px #0b1d2a2b;aspect-ratio:9/16;background:var(--mist)}:is(#pal,#pal2) .hintc{text-align:center}
-.ts{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px 16px 13px 20px;border-radius:22px;background:#f4f5f6;color:var(--text);font-size:17px;font-weight:650;text-align:left;line-height:1.35}.ts small{display:block;font-size:14px;font-weight:500;color:#8995a0}.ts svg{color:#8995a0;flex:none}
+
 
 
 .card.photo,#days .pic{cursor:pointer}
@@ -752,11 +752,11 @@ document.addEventListener('pointermove',()=>{if(page?.go&&F?.hold)free()});
 document.addEventListener('pointerup',()=>{if(!F?.hold)return;if(F.e.classList.contains('hd9'))eat=performance.now();free()});document.addEventListener('pointercancel',free);
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.fl9'))e.preventDefault()})}
 new ResizeObserver(()=>{if(!page)fitAll()}).observe($('#app'));
-// The hint is offered below their photo only when the photo does not already carry it.
+// The hint waits in the camera, not below their photo.
 function dayCards(k){
  const l=of(k),now=k===today(),mine=l.some(p=>p.by==='me'),b=banners(k);
  if(l.length>1&&mode==='1')return b+flip9(k,l);
- return b+(l.length?'<div class="duo">':'')+l.map(p=>photoCard(p,p.id===sentId?'<div class="sent" role="status">보냈어요<button data-do="undo">되돌리기</button></div>':p.id===washed?wash9(p):now&&!mine?'<button class="lens" data-do="shoot" aria-label="나도 찍기">'+icon('Camera',30)+'</button>':'',l.length===1&&(now&&!mine?'mine':'only'))).join('')+(l.length?'</div>':'')+(now&&!mine&&l.length&&mode!=='m'&&!l.some(p=>p.tp)?'<div class="ts"><span><small>찍을 게 떠오르지 않는다면</small>'+topic()+'</span></div>':'')+
+ return b+(l.length?'<div class="duo">':'')+l.map(p=>photoCard(p,p.id===sentId?'<div class="sent" role="status">보냈어요<button data-do="undo">되돌리기</button></div>':p.id===washed?wash9(p):now&&!mine?'<button class="lens" data-do="shoot" aria-label="나도 찍기">'+icon('Camera',30)+'</button>':'',l.length===1&&(now&&!mine?'mine':'only'))).join('')+(l.length?'</div>':'')+
  (now?mine||l.length?'':'<div class="golab'+(mode==='m'?' sm':'')+'"><div class="card go alone"><span class="pals">'+ME+YOU+'</span><span class="tp">찍을 게 떠오르지 않는다면</span><span class="tq">'+topic()+'</span></div><button class="nx" data-do="topic">'+icon('RotateCcw',17)+'다른 힌트</button><button class="lens" data-do="shoot" aria-label="사진 찍어 보내기">'+icon('Camera',30)+'</button></div>':
  k>today()?dates(k).length?wait9(k):'<button class="empty hop" data-do="plan"><b>약속 잡기</b><span class="stn">'+ME+'</span><svg class="way" viewBox="0 0 200 72" preserveAspectRatio="none" aria-hidden="true"><path d="M2 62Q36-8 74 62Q102 10 133 62Q155 26 178 62Q188 46 200 42"/></svg><em style="left:calc(78px + (100% - 170px)*0.370)"></em><em style="left:calc(78px + (100% - 170px)*0.665)"></em><em style="left:calc(78px + (100% - 170px)*0.890)"></em><i>'+icon('Plus',26)+'</i></button>':l.length?'':dates(k).length?wait9(k):b?'':rest9())
 }
