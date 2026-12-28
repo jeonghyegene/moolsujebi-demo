@@ -83,6 +83,11 @@ const BOTTLES=false;
 // Places to play carry a little arcade stick instead of a name.
 // Walking mode with its stick rests for now: a touch on the island is enough to get about. Set to true to bring it back.
 const WALKS=false;let still9=0;
+// The bubble and its tail are one outline, flowing into each other.
+function tail9(e,dx){
+ const w=e.offsetWidth,h=e.offsetHeight,r=Math.min(23,h/2),c=Math.round(Math.max(r+19,Math.min(w-r-19,w/2+dx))*2)/2,k=w+' '+h+' '+c;if(e.k9===k||!w)return;e.k9=k;
+ e.style.setProperty('--shape',"path('M"+r+" 0H"+(w-r)+"A"+r+" "+r+" 0 0 1 "+w+" "+r+"V"+(h-r)+"A"+r+" "+r+" 0 0 1 "+(w-r)+" "+h+"H"+(c+18)+"C"+(c+10)+" "+h+" "+(c+7)+" "+(h+3)+" "+(c+3.5)+" "+(h+9)+"Q"+c+" "+(h+14)+" "+(c-3.5)+" "+(h+9)+"C"+(c-7)+" "+(h+3)+" "+(c-10)+" "+h+" "+(c-18)+" "+h+"H"+r+"A"+r+" "+r+" 0 0 1 0 "+(h-r)+"V"+r+"A"+r+" "+r+" 0 0 1 "+r+" 0Z')")
+}
 // While walking, a stick shows only once we come near the place it belongs to.
 const REACH={stone:[0,6.3],basket:[1.2,2.9],bottle:[-1.6,4.9]};
 const GAME={stone:'물수제비',basket:'쿠키 바구니',bottle:'유리병'},STICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.500v6" stroke="#4a5560" stroke-width="2.600" stroke-linecap="round"/><rect x="3.500" y="14.500" width="17" height="6.500" rx="2.800" style="fill:var(--go)"/><circle cx="16.700" cy="17.700" r="1.500" fill="#ffd65c"/><circle cx="12" cy="6.400" r="4.200" fill="#ff6b5e"/><circle cx="10.600" cy="5" r="1.200" fill="#fff" opacity=".85"/></svg>';
@@ -389,7 +394,7 @@ const fire={
   const v=Walk.view,m=Walk.mode(),view=G.dataset.view;if(Island.editing())return;
   if(view==='map'||view==='walk'){for(const [id,,x,z,y] of TAGS){const [a,b]=Walk.at(x,z,y),e=$('#tag-'+id);e.style.transform='translate('+a+'px,'+b+'px) translate(-50%,-100%)';if(GAME[id]){const o=Walk.me(),s=REACH[id],d=Math.hypot(o.x-s[0],o.z-s[1]);e.classList.toggle('far',view==='walk'&&d>(e.classList.contains('far')?2:2.4))}e.style.visibility=view==='map'&&(b>Walk.size()[1]-76||b<96||b<164&&a<236)?'hidden':''}}
   if(view==='hide')for(const b of $('#hides').children){const o=Walk.PLAN.spots.find(o=>o.id===b.dataset.v),[a,c]=Walk.at(...o.at,.9);b.style.transform='translate('+a+'px,'+c+'px) translate(-50%,-50%)'}
-  if(bub!==null){const o=bub===mine()?Walk.me():Walk.you(),[a,b]=Walk.at(o.x,o.z,1.35),w=$('#bub').offsetWidth/2+14,x=Math.max(w,Math.min(Walk.size()[0]-w,a));$('#bub').style.transform='translate('+x+'px,'+Math.max(150,b)+'px) translate(-50%,-100%)';$('#bub').style.setProperty('--tail',(a-x)+'px')}
+  if(bub!==null){const o=bub===mine()?Walk.me():Walk.you(),[a,b]=Walk.at(o.x,o.z,1.35),w=$('#bub').offsetWidth/2+14,x=Math.max(w,Math.min(Walk.size()[0]-w,a));$('#bub').style.transform='translate('+x+'px,'+Math.max(150,b)+'px) translate(-50%,-100%)';tail9($('#bub'),a-x)}
   on('#globe',(view==='map'||view==='walk')&&!sheet);if(view==='map'||view==='walk')ball(v.yaw,v.el);
   if(press&&duel){const t=performance.now()-press.t;rings(t);if(t>=R.LIMIT)up(null,'late')}else if(duel&&!duel.busy&&!sheet&&view==='duel')rings(-1);
   if(view==='map'&&!sheet&&!Walk.falling()&&A().tab()==='isle')breeze(ts);
