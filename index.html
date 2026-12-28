@@ -1231,7 +1231,7 @@ weekMonth=(wk,mo,up)=>{
  return t=>{const p=up?t:1-t,over=1-ramp8(t,.25,.8),under=ramp8(t,0,.12);
   ws.style.transform='translate('+dx*p+'px,'+dy*p+'px)';for(const f of fds){f.s.style.opacity=1-ramp8(p,0,.35);f.c.style.opacity=f.on?up?over:under:1-ramp8(p,0,.5)}
   for(const{e,r}of cells){const on=row.has(e.dataset.k);e.style.transform=on?'translate('+-dx*(1-p)+'px,'+-dy*(1-p)+'px)':'translateY('+(a.y-r.y)*(1-p)+'px) scale('+Math.max(.3,p)+')';e.style.opacity=on?up?under:over:ramp8(p,.1,.75)}
-  h7.style.opacity=ramp8(p,.5,1);wd.style.transform='translateY('+dc*p+'px)';md.style.transform='translateY('+-dc*(1-p)+'px)';wd.style.opacity=up?1-ramp8(t,.1,.7):ramp8(t,0,.4);md.style.opacity=up?ramp8(t,0,.4):1-ramp8(t,.1,.7)}
+  h7.style.opacity=ramp8(p,.5,1);wd.style.transform='translateY('+dc*p+'px)';md.style.transform='translateY('+-dc*(1-p)+'px)';const top9=1-ramp8(t,.25,.8),low9=ramp8(t,0,.25);wd.style.opacity=up?top9:low9;md.style.opacity=up?low9:top9}
 },
 // The month's pattern shrinks into its own place in the year, and the other months come into sight around it.
 monthYear=(mo,yr,up,k)=>{
@@ -1251,19 +1251,22 @@ function begin8(dir,x,y,k){
  const app=$('#app'),all=mode==='all',i=(all?COLS8:ORD8).indexOf(all?fine8():mode)+dir,to=(all?COLS8:ORD8)[i];if(!to||zm)return false;
  cancelAnimationFrame(run);run=0;const was={mode,anchor,sel,top:app.scrollTop,gc:fine8()},o=P0(),mine=(sel||anchor).slice(0,7)+'-01';if(mode==='y'&&x===undefined&&$('#app [data-do=mon][data-k="'+mine+'"]'))k??=mine;x??=o.left+o.width/2;y??=o.top+o.height*.4;
  if(mode==='y')k??=near8([...document.querySelectorAll('#app [data-do=mon]')],x,y)?.e.dataset.k;const tile=all&&near8([...document.querySelectorAll('#app .tiles button')],x,y);if(all&&!tile)return false;
- const old=body.cloneNode(true),sheet9=document.createElement('div');sheet9.className='sn9 zm9';sheet9.inert=true;sheet9.setAttribute('aria-hidden','true');sheet9.append(old);app.after(sheet9);sheet9.scrollTop=was.top;$('#cards').classList.remove('in');old.querySelector('#cards').classList.remove('in');
+ $('.gh9')?.remove();const old=body.cloneNode(true),n9=tile?[...document.querySelectorAll('#app .tiles button')].indexOf(tile.e):0,h9=last0,sheet9=document.createElement('div');sheet9.className='sn9 zm9';sheet9.inert=true;sheet9.setAttribute('aria-hidden','true');sheet9.append(old);app.after(sheet9);
+ // The photos already on the screen go up with the leaving view and their copies stay below, since a fresh copy is blank until its photo is read.
+ const c9=$('#cards'),o9=old.querySelector('#cards'),copy=[...o9.childNodes];o9.replaceChildren(...c9.childNodes);c9.replaceChildren(...copy);
+ sheet9.scrollTop=was.top;c9.classList.remove('in');o9.classList.remove('in');
  let pose=null;body.classList.add('zm9');
- if(all){const e=tile.e,n=[...document.querySelectorAll('#app .tiles button')].indexOf(e);cols8(to);app.scrollTop+=at8(e).y-tile.r.y;pose=grid8(old,body,at8(old.querySelectorAll('.tiles button')[n]),at8(e));sheet9.style.clipPath='inset('+(at8($('#top')).t+at8($('#top')).h-o.top)+'px 0 0)'}
+ if(all){const n=n9,e=document.querySelectorAll('#app .tiles button')[n];cols8(to);app.scrollTop+=at8(e).y-tile.r.y;pose=grid8(old,body,at8(old.querySelectorAll('.tiles button')[n]),at8(e));sheet9.style.clipPath='inset('+(at8($('#top')).t+at8($('#top')).h-o.top)+'px 0 0)'}
  else{
   if(mode==='y'){if(sel?.slice(0,7)!==k.slice(0,7)){anchor=k;mode=to;settle()}else anchor=sel}
   else if(to==='1'){if(!sel)sel=range()[1];anchor=sel}else if(to==='m'){if(!sel)settle();sel??=anchor;anchor=sel}
-  mode=to;draw();body.classList.add('zm9');$('#cards').classList.remove('in');app.scrollTop=0;
+  mode=to;draw();if(was.mode==='1'&&ribbon&&!ribbon.isConnected)old.querySelector('#strip')?.replaceWith(ribbon);body.classList.add('zm9');$('#cards').classList.remove('in');app.scrollTop=0;
   if(to==='y'){const m=(sel||anchor).slice(0,7)+'-01',e=$('#app [data-do=mon][data-k="'+m+'"]'),r=e&&at8(e),h=app.clientHeight;if(r&&(r.t+r.h-o.top>h-96||r.t-o.top<64))app.scrollTop=r.y-o.top-h*.42;pose=monthYear(old,body,true,m)}
   else if(was.mode==='y'){sheet9.style.clipPath='inset('+(at8($('.hd')).t+at8($('.hd')).h-o.top)+'px 0 0)';pose=monthYear(body,old,false,k)}
   else{old.querySelector('.hd').style.visibility='hidden';pose=weekMonth(to==='m'?old:body,to==='m'?body:old,to==='m')}
  }
- const clear=()=>{sheet9.remove();body.classList.remove('zm9');body.querySelectorAll('[style]').forEach(e=>{e.style.transform=e.style.opacity=e.style.transformOrigin=''})};
- zm={t:0,run:0,set(t){zm.t=t;pose?.(t)},end(ok){cancelAnimationFrame(zm.run);zm=null;if(!ok){if(all)cols8(was.gc);else{({mode,anchor,sel}=was);draw()}$('#cards').classList.remove('in')}else if(all){S.gc9=to;save()}clear();if(!ok)app.scrollTop=was.top;if(mode==='1')flowSet(ix(anchor)-6,true)},
+ const clear=()=>{sheet9.remove();body.classList.remove('zm9');[...body.querySelectorAll('[style]'),...ribbon?.isConnected===false?[ribbon,...ribbon.querySelectorAll('[style]')]:[]].forEach(e=>{e.style.transform=e.style.opacity=e.style.transformOrigin=''})};
+ zm={t:0,run:0,set(t){zm.t=t;pose?.(t)},end(ok){cancelAnimationFrame(zm.run);zm=null;if(!ok){if(all)cols8(was.gc);else{({mode,anchor,sel}=was);draw();if(!wide()&&last0===h9){$('#cards').replaceChildren(...o9.childNodes);fitAll();flipOn()}}$('#cards').classList.remove('in')}else if(all){S.gc9=to;save()}clear();if(!ok)app.scrollTop=was.top;if(mode==='1')flowSet(ix(anchor)-6,true)},
   go(to1){const a=zm.t,T=130+300*Math.abs(to1-a),t0=performance.now(),me=zm;me.goal=to1;const f=now=>{if(zm!==me)return;const q=Math.min(1,Math.max(0,(now-t0)/T));me.set(mix8(a,to1,1-(1-q)**3));if(q<1)me.run=requestAnimationFrame(f);else me.end(!!to1)};me.run=requestAnimationFrame(f)}};
  zm.set(0);return true
 }
