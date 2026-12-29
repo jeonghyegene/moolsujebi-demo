@@ -65,12 +65,15 @@ function foot9(l){
 }
 function card(html,dim=true,then){if(!sheet)openAt=performance.now();sheet=true;if(bell9){bell9.remove();bell9=null}after=then||null;drop();frame9(html,dim);$('#sheet').classList.toggle('dim',dim);on('#sheet',1);document.querySelector('#play9').classList.add('lift5');on('#act',0);$('#card h2')?.focus({preventScroll:true})}
 // A small question laid over the sheet that asked it: that one steps back, and comes forward again when the question is answered.
-const RISE={duration:380,easing:'cubic-bezier(.2,.9,.25,1)',fill:'both'},copy9=(e,cls)=>{const s=$('#sheet'),u=e.cloneNode(true),a=e.getBoundingClientRect(),b=s.getBoundingClientRect(),x=e.querySelector('.sb'),y=u.querySelector('.sb');u.inert=true;u.classList.add(cls);u.style.cssText='left:'+(a.left-b.left)+'px;top:'+(a.top-b.top)+'px;width:'+a.width+'px;height:'+a.height+'px';s.append(u);if(x&&y)y.scrollTop=x.scrollTop;return u};
-function ask9(html,back){
- const e=$('#card'),h=e.offsetHeight,u=copy9(e,'und9');frame9(html,true);e.classList.add('top9');e.querySelector('.sx').dataset.do=back;
- u.to9='translateY('+-Math.max(6,e.offsetHeight-h+18)+'px) scale(.955)';if(calm9())return u.style.transform=u.to9;
+const RISE={duration:380,easing:'cubic-bezier(.2,.9,.25,1)',fill:'both'},copy9=(e,cls)=>{const s=$('#sheet'),u=e.cloneNode(true),a=e.getBoundingClientRect(),b=s.getBoundingClientRect(),x=e.querySelector('.sb'),y=u.querySelector('.sb');u.inert=true;u.classList.add(cls);u.querySelectorAll('.late').forEach(x=>x.classList.remove('late'));u.style.cssText='left:'+(a.left-b.left)+'px;top:'+(a.top-b.top)+'px;width:'+a.width+'px;height:'+a.height+'px';s.append(u);if(x&&y)y.scrollTop=x.scrollTop;return u};
+// It is there again just as it was left, with `back5`, unless it has to be drawn anew.
+let held9=null;
+function ask9(html,back='back5'){
+ held9={kids:[...$('#card').childNodes],top:$('#card .sb').scrollTop};const e=$('#card'),h=e.offsetHeight,u=copy9(e,'und9');frame9(html,true);e.classList.add('top9');e.querySelector('.sx').dataset.do=back;
+ u.to9='translateY('+-Math.max(6,e.offsetHeight-h*.955+14)+'px) scale(.955)';if(calm9())return u.style.transform=u.to9;
  u.animate([{transform:'none',filter:'brightness(1)'},{transform:u.to9,filter:'brightness(.72)'}],RISE);e.animate([{transform:'translateY(100%)'},{transform:'none'}],RISE).onfinish=v=>v.target.cancel();$('#card h2')?.focus({preventScroll:true})
 }
+function back5(){const h=held9;unask9();if(!h)return shut();held9=null;$('#card').replaceChildren(...h.kids);$('#card').querySelectorAll('.late').forEach(x=>x.classList.remove('late'));$('#card .sb').scrollTop=h.top;$('#card h2')?.focus({preventScroll:true})}
 const calm9=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function unask9(){
  const u=$('.und9'),e=$('#card');if(!u)return;const to=u.to9;e.classList.remove('top9');if(!calm9()){const t=copy9(e,'gone9');t.animate([{transform:'none'},{transform:'translateY(105%)'}],{duration:300,easing:'cubic-bezier(.5,0,.8,.5)',fill:'both'}).onfinish=()=>t.remove();e.animate([{transform:to,filter:'brightness(.72)'},{transform:'none',filter:'brightness(1)'}],{duration:340,easing:'cubic-bezier(.3,.7,.3,1)'})}
@@ -187,7 +190,7 @@ function hint(){
 }
 // The break was filmed in the island's own light: twenty frames, what lies behind the paper and what lies in front of it.
 const FILM=['img/crack-b.webp','img/crack-f.webp'],reel=[];
-function film9(){if(!reel.length)for(const s of FILM){const i=new Image();i.src=s;reel.push(i)}root.querySelectorAll('.film').forEach((e,i)=>e.style.backgroundImage='url('+FILM[i]+')')}
+function film9(){if(!reel.length)for(const s of FILM){const i=new Image();i.src=s;reel.push(i)}root.querySelectorAll('.film').forEach((e,i)=>e.style.backgroundImage='url('+FILM[i%2]+')')}
 function roll9(){const l=[...root.querySelectorAll('.film')],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,t0=performance.now(),step=t=>{const f=calm?19:Math.min(19,Math.max(0,Math.floor((t-t0)/36)));for(const e of l)e.style.backgroundPosition=(f%5)*25+'% '+Math.floor(f/5)*100/3+'%';if(f<19&&l[0]?.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)}
 // A cookie already opened, just as it was left: broken, with its paper out and the words on it.
 const laid=c=>'<div class="crk open laid"><i class="film"></i><span class="slot"><span class="slip'+(c.text.length>20?' s3':c.text.length>10?' s2':'')+'">'+(c.type==='쿠폰'?'<small>쿠폰</small>':'')+'<b>'+esc(c.text)+'</b></span></span><i class="film on"></i></div>';
@@ -247,7 +250,7 @@ function basket(tab='in'){
  card('<h2>쿠키 바구니</h2><div class="tabs"><button data-do="mtab" data-v="in" aria-pressed="'+(tab==='in')+'">보관한 쿠키 '+(wrap.length||'')+'</button><button data-do="mtab" data-v="out" aria-pressed="'+(tab==='out')+'">숨긴 쿠키 '+(out.length||'')+'</button></div><div class="its">'+(tab==='in'?hot+inn||'<p>찾은 쿠키는 여기에 모여요</p>':ot||'<p>아직 숨긴 쿠키가 없어요</p>')+'</div>'+(tab==='in'&&!h&&!inn?'<button class="lk9" data-do="gull">갈매기랑 찾기 연습하기</button>':'')+'<button class="go" data-do="write">쿠키 숨기기</button>')
 }
 let draft=null;
-function write(){draft={type:'쿠폰',text:'',how:'isle',cond:'now',spot:null};card('<h2>'+call(other())+'에게 뭘 줄까요?</h2><div class="tabs"><button data-do="ty" data-v="쿠폰" aria-pressed="true">쿠폰</button><button data-do="ty" data-v="쪽지" aria-pressed="false">쪽지</button></div><div class="cap9 ck5"><textarea class="ttl9" id="ctx" rows="1" enterkeyhint="done" autocomplete="off" aria-label="쿠키에 넣을 한 줄" placeholder="내일 아침은 내가 차릴게"></textarea><small role="status"></small></div><button class="go" data-do="how">섬에 숨기기</button><button class="go g2" data-do="mailnow">바로 보내기</button>');line5('#ctx',40)}
+function write(){draft={type:'쿠폰',text:'',how:'isle',cond:'now',spot:null};ask9('<h2>'+call(other())+'에게 뭘 줄까요?</h2><div class="tabs"><button data-do="ty" data-v="쿠폰" aria-pressed="true">쿠폰</button><button data-do="ty" data-v="쪽지" aria-pressed="false">쪽지</button></div><div class="cap9 ck5"><textarea class="ttl9" id="ctx" rows="1" enterkeyhint="done" autocomplete="off" aria-label="쿠키에 넣을 한 줄" placeholder="내일 아침은 내가 차릴게"></textarea><small role="status"></small></div><button class="go" data-do="how">섬에 숨기기</button><button class="go g2" data-do="mailnow">바로 보내기</button>');line5('#ctx',40)}
 function cookieFrom(){return{id:S.nextId++,from:mine(),to:other(),type:draft.type,text:draft.text,how:draft.how,cond:draft.cond,set:now(),open:draft.cond==='now'?now():null,spot:draft.spot,found:null,opened:null,want:null,done:null,seen:[],hint:0}}
 function choose(edit){
  hiding={edit};shut();hush();Walk.mode('map');view('hide');Walk.room(60,190);Walk.view.home=false;Walk.view.px=Walk.view.pz=Walk.view.yaw=Walk.view.spin=0;Walk.view.zoom=1;Walk.view.el=1.15;$('#hides').innerHTML=Object.keys(SPOT).map((k,i)=>'<button data-do="hid" data-v="'+k+'">'+(i+1)+'</button>').join('');$('#hidet').innerHTML='<b>어디에 숨길까요?</b><span>번호를 누르면 바로 숨겨져요</span>';scene()
@@ -362,39 +365,38 @@ function sync(){
  if(BOTTLES&&isle&&bottle)setTimeout(()=>{ding();Walk.poke('bottle');say('우리 섬에 뭐가 떠내려왔어!')},2100)
 }
 function more(){const p=A().before().filter(p=>!S.recs.some(r=>r.d===p.d&&r.by===p.by)).pop();if(!p)return toast('더 불러올 사진이 없어요');const n=R.record(S,p.by,now(),p.d);save();shut();scene();note(740,.2);toast(md(p.d)+' 사진으로 모래쿠키가 하나 더 왔어요');if(BOTTLES&&n.bottle)setTimeout(()=>{ding();Walk.poke('bottle');say('우리 섬에 뭐가 떠내려왔어!')},2000)}
-function tools(){card('<h2>시연 도구</h2><div class="dm"><button data-do="phone">'+(S.phone?'내 폰':esc(A().her())+' 폰')+'으로 보기'+GO9+'</button><button data-do="photo1">'+call(other())+' 오늘 사진 올리기'+GO9+'</button><button data-do="more">지난 사진으로 모래쿠키 더 받기'+GO9+'</button><button data-do="gift">'+ga(other())+' 쿠키 바로 보내기'+GO9+'</button><button data-do="again">하늘에서 떨어지는 장면 다시 보기'+GO9+'</button><button data-do="reset">놀이만 처음부터'+GO9+'</button></div><div class="set">'+(WALKS?'<span>조이스틱 자리</span><div class="tabs"><button data-do="hand9" data-v="0" aria-pressed="'+!S.left+'">왼쪽</button><button data-do="hand9" data-v="1" aria-pressed="'+!!S.left+'">오른쪽</button></div>':'')+'<span>소리</span><div class="tabs"><button data-do="snd" data-v="1" aria-pressed="'+!!S.sound+'">켜기</button><button data-do="snd" data-v="0" aria-pressed="'+!S.sound+'">끄기</button></div></div><button class="no" data-do="shut">닫기</button>')}
 // Lines for the app's own list of news.
 function news(){
  if(!S)return[];if(A().tab()!=='isle')S.phone=A().phone();const l=[],m=mine(),d=S.duel,h=R.hidden(S,m);for(const c of letters())l.push([ga(c.from)+' 랜덤쿠키를 보냈어요','letter']);for(const c of wanted())l.push([ga(c.to)+' ‘'+cut9(c.text)+'’ 쿠폰을 사용했어요','wants']);if(d?.state==='sent'&&d.first!==m)l.push(['물수제비 도전장이 왔어요','stone']);if(h)l.push(['섬 어딘가에 쿠키가 숨어 있어요','walk']);if(BOTTLES&&S.bottles.some(b=>!b.opened))l.push(['유리병이 떠내려왔어요','bottle']);else if(BOTTLES&&S.bottles.some(b=>!b.saw[m]))l.push([ga(1-m)+' 유리병을 열어뒀어요','bottle']);const n=S.recs.filter(r=>!r.got).length;if(n)l.push(['해변에 모래쿠키 '+n+'개가 있어요','walk']);return l
 }
 const find=id=>S.cookies.find(c=>c.id===+id);
 const acts={
- walk(){there(walk)},endwalk(){endWalk()},hush(){hush()},shut(){shut()},hint(){hint()},bagopen(){bagOpen()},demo(){tools()},again(){shut();hush();A().again()},more(){more()},photo1(){shut();A().first()},
+ walk(){there(walk)},endwalk(){endWalk()},hush(){hush()},shut(){shut()},hint(){hint()},bagopen(){bagOpen()},again(){shut();hush();A().again()},more(){more()},photo1(){shut();A().first()},
  days(b){on('#sum',0);hush();days(b.dataset.d.split(','))},stone(){pier()},letter(){letter()},wants(){for(const c of wanted())c.seenw=now();save();hud();over9(()=>basket('out'))},gift(){shut();S.cookies.push({id:S.nextId++,from:1-mine(),to:mine(),type:'쿠폰',text:['어깨 안마 10분','야식 한 번 쏘기','소원 하나 들어주기'][S.nextId%3],how:'mail',cond:'now',set:now(),open:now(),spot:null,found:null,opened:null,want:null,done:null,seen:[],hint:0});save();setTimeout(ring9,700)},bottle(){bottle()},act(){use()},
  mtab(b){basket(b.dataset.v)},basket(){basket()},write(){write()},ty(b){draft.type=b.dataset.v;pressed(b);$('#ctx').placeholder=draft.type==='쿠폰'?'내일 아침은 내가 차릴게':'오늘 웃는 거 귀여웠어'},
  how(){if(!text9())return;there(choose)},mailnow(){if(!text9())return;draft.how='mail';S.cookies.push(cookieFrom());save();shut();toast(call(other())+'에게 알림을 보냈어요');scene()},
  log(){A().log()},dex(){A().dex()},flag(){A().theme()},home(){A().deco()},
  hid(b){hid(b.dataset.v)},hidex(){leaveHide()},
- edit(b){const c=find(b.dataset.id);card('<h2>'+esc(c.text)+'</h2><p>'+SPOT[c.spot].slice(0,2).join(' ')+'에 있어요</p><div class="dm">'+(c.open?'':'<button data-do="opn" data-id="'+c.id+'">지금 열어주기'+GO9+'</button>')+'<button data-do="del" data-id="'+c.id+'">숨기기 취소'+GO9+'</button></div><button class="go" data-do="mv" data-id="'+c.id+'">자리 바꾸기</button><button class="no" data-do="mtab" data-v="out">돌아가기</button>')},
+ back5(){back5()},edit(b){const c=find(b.dataset.id);ask9('<h2>'+esc(c.text)+'</h2><p>'+SPOT[c.spot].slice(0,2).join(' ')+'에 있어요</p><div class="dm">'+(c.open?'':'<button data-do="opn" data-id="'+c.id+'">지금 열어주기'+GO9+'</button>')+'<button data-do="del" data-id="'+c.id+'">숨기기 취소'+GO9+'</button></div><button class="go" data-do="mv" data-id="'+c.id+'">자리 바꾸기</button><button class="no" data-do="back5">돌아가기</button>')},
  mv(b){choose(+b.dataset.id)},opn(b){const c=find(b.dataset.id);c.open=now();save();basket('out');toast('이제 찾을 수 있어요')},del(b){S.cookies=S.cookies.filter(c=>c.id!==+b.dataset.id);save();basket('out');scene()},
- openc(b){crack(find(b.dataset.id))},keep9(){const away=solo;shut();if(away)return A().toast('쿠키 바구니에 넣었어요');scene();Walk.poke('basket');for(let i=0;i<6;i++)Walk.poke('bc'+i);plop();toast('쿠키 바구니에 넣었어요')},want(b){const c=find(b.dataset.id);card('<h2>쿠폰을 사용할까요?</h2>'+laid(c)+'<p>사용하면 '+call(c.from)+'에게 알림이 가요.</p><button class="go" data-do="use9" data-id="'+c.id+'">사용할게요</button><button class="no" data-do="basket">아껴둘래요</button>');film9()},
+ openc(b){crack(find(b.dataset.id))},keep9(){const away=solo;shut();if(away)return A().toast('쿠키 바구니에 넣었어요');scene();Walk.poke('basket');for(let i=0;i<6;i++)Walk.poke('bc'+i);plop();toast('쿠키 바구니에 넣었어요')},want(b){const c=find(b.dataset.id);ask9('<h2>쿠폰을 사용할까요?</h2>'+laid(c)+'<p>사용하면 '+call(c.from)+'에게 알림이 가요.</p><button class="go" data-do="use9" data-id="'+c.id+'">사용할게요</button><button class="no" data-do="back5">아껴둘래요</button>');film9()},
  use9(b){const c=find(b.dataset.id);c.want??=now();save();if(!solo)scene();basket();ding();toast('사용 완료! '+call(c.from)+'에게 알렸어요')},
- done9(b){ask9('<h2>바구니에서 뺄까요?</h2><p>'+(find(b.dataset.id).type==='쪽지'?'다 읽은 쪽지예요.':'다 쓴 쿠키예요.')+' 빼면 바구니에서 없어져요.</p><button class="go" data-do="out9" data-id="'+b.dataset.id+'">뺄게요</button><button class="no" data-do="basket">그냥 둘래요</button>','basket')},
+ done9(b){ask9('<h2>바구니에서 뺄까요?</h2><p>'+(find(b.dataset.id).type==='쪽지'?'다 읽은 쪽지예요.':'다 쓴 쿠키예요.')+' 빼면 바구니에서 없어져요.</p><button class="go" data-do="out9" data-id="'+b.dataset.id+'">뺄게요</button><button class="no" data-do="back5">그냥 둘래요</button>')},
  out9(b){const c=find(b.dataset.id);c.out=now();save();if(!solo)scene();basket();toast('쿠키를 뺐어요')},
  gull(){practice={spot:Object.keys(SPOT)[Math.floor(Math.random()*6)],seen:[],hint:0};shut();if(Walk.mode()!=='walk'){walk()}else scene();line('갈매기가 종이 쿠키를 숨겼어. 끼룩!',4000)},
  duo(){setDuel(false)},far(){word9()},prac(){shut();if(duel){duel.prac=true;return next()}atPier(true)},pracend(){offPier();pier()},
  accept(){atPier()},refuse(){S.duel=null;save();shut();toast('다음에 하자고 했어요');scene()},calloff(){S.duel=null;save();shut();if(duel)offPier();else scene();toast('승패 없이 끝냈어요')},
  unword(){unask9();pier()},gofar(){const t=($('#dbet')?.value||'').trim();setDuel(true,mine(),t)},send(){S.duel.state='sent';S.duel.told=false;save();shut();offPier();toast(call(other())+'에게 도전장을 보냈어요')},hand(){shut();next()},rematch(){const d=S.duel;shut();if(d.far){offPier();return pier()}setDuel(false,1-d.first)},offpier(){shut();offPier()},
  quitd(){const d=S.duel;offPier();if(d?.state==='play'||d?.state==='sent')toast('던진 기록은 남아 있어요. 이어서 할 수 있어요')},
- buy(b){const [k,n,c]=SHOP.find(s=>s[0]===b.dataset.k);if(S.sora<c)return toast('모래쿠키 '+(c-S.sora)+'개가 더 필요해요');card('<h2>'+n+'</h2><div class="buy9">'+ware(k)+'</div><p>우리 모래쿠키 '+c+'개로 살까요? '+(S.sora-c)+'개가 남아요.</p><button class="go" data-do="buyok" data-k="'+k+'">살게요</button><button class="no" data-do="bagopen">돌아가기</button>')},
+ buy(b){const [k,n,c]=SHOP.find(s=>s[0]===b.dataset.k);if(S.sora<c)return toast('모래쿠키 '+(c-S.sora)+'개가 더 필요해요');ask9('<h2>'+n+'</h2><div class="buy9">'+ware(k)+'</div><p>우리 모래쿠키 '+c+'개로 살까요? '+(S.sora-c)+'개가 남아요.</p><button class="go" data-do="buyok" data-k="'+k+'">살게요</button><button class="no" data-do="back5">돌아가기</button>')},
  buyok(b){const [k,n,c]=SHOP.find(s=>s[0]===b.dataset.k);if(S.sora<c||S.shop.some(s=>s.k===k))return;S.sora-=c;S.shop.push({k,by:mine(),t:now()});save();shut();if(Walk.mode()!=='map')endWalk();scene();Walk.poke(k);ding();toast('섬에 놓았어요')},
  reset(){begin();S.phone=A().phone();shut();hiding=duel=null;practice=null;Walk.seat();overview();setTimeout(greet,700)},phone(){shut();A().flip()},
- hand9(b){S.left=!!+b.dataset.v;save();tools();hud()},snd(b){S.sound=!!+b.dataset.v;save();tools();if(S.sound)note(880,.2)}
+ hand9(b){S.left=!!+b.dataset.v;save();hud()}
 };
 const text9=()=>{draft.text=$('#ctx').value.trim();if(!draft.text){$('#ctx').focus();toast('한 줄만 적어 주세요');return false}return true};
 // A touch that opened a sheet from the island must not count again on the sheet itself.
 let downAt=0,openAt=0;addEventListener('pointerdown',()=>{downAt=performance.now()},true);
-const clicks=e=>{if(e.isTrusted&&e.detail&&sheet&&downAt<openAt){e.stopPropagation();return}const b=e.target.closest('[data-do]');if(b){e.stopPropagation();acts[b.dataset.do]?.(b)}else if(e.target.id==='sheet'&&!duel&&!hiding&&!$('#card .crk')&&!$('#card .gl'))shut()};
+const clicks=e=>{if(e.isTrusted&&e.detail&&sheet&&downAt<openAt){e.stopPropagation();return}const b=e.target.closest('[data-do]');if(b){e.stopPropagation();acts[b.dataset.do]?.(b)}else if(e.target.id==='sheet'&&!duel&&!hiding&&!$('#card .crk')&&!$('#card .gl')){const x=$('.und9')&&$('#card .sx');x?x.click():shut()}};
 // ---------- What the island tells us ----------
 let near=null,clue=0;const NAMES={log:'섬 일지 펼치기',dex:'도감 보기',basket:'쿠키 바구니 열기',stone:'물수제비 뜨기',bottle:'유리병 보기'};
 function use(){const id=near;if(!id)return;near=null;on('#act',0);Walk.refresh();if(SPOT[id])look9(id);else{if(id==='log')overview();acts[id]()}}
@@ -512,5 +514,5 @@ function enter(fresh){
 // Whether this day of this person has already left its pearl; and, for the demo's fresh start of a day, taking it back.
 const kept9=()=>{if(S)return S;try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
 const had=(d,by)=>!!kept9()?.recs?.some(r=>r.d===d&&r.by===by),forget=d=>{const s=kept9();if(!s?.recs)return;s.sora=Math.max(0,s.sora-s.recs.filter(r=>r.d===d&&r.got).length);s.recs=s.recs.filter(r=>r.d!==d);try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}if(S&&root&&A().tab()==='isle'){scene();hud()}};
-return{had,forget,boot,enter,scene,sync,news,note:t=>toast(t),say:a=>{if(root)acts[a]?.()},busy:()=>G&&G.dataset.view!=='map'}
+return{had,forget,boot,enter,scene,sync,news,note:t=>toast(t),say:a=>{if(root)acts[a]?.()},sound(v){if(v!==undefined){S.sound=v;save();if(v)note(880,.2)}return S.sound},busy:()=>G&&G.dataset.view!=='map'}
 })();
