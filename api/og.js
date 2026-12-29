@@ -20,7 +20,7 @@ const NAMES={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',middot:'·',hellip
 const plain=t=>t.replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi,(m,h,d,n)=>{if(n)return NAMES[n.toLowerCase()]??m;const c=h?parseInt(h,16):+d;return c>31&&c<=0x10ffff&&!(c>=0xd800&&c<0xe000)?String.fromCodePoint(c):' '}).replace(/\s+/g,' ').trim();
 const text=({type,body})=>{const head=body.subarray(0,4096).toString('latin1'),c=(type.match(/charset=["']?([\w-]+)/i)||head.match(/<meta[^>]+charset=["']?([\w-]+)/i)||[])[1]||'utf-8';try{return new TextDecoder(c).decode(body)}catch{return body.toString('utf8')}};
 // A name that says only which site it is, or that one must log in, helps nobody.
-const EMPTY=/^(instagram|facebook|login|log in|로그인|access denied|just a moment.*|attention required.*|\d{3}\b.*|error|에러|오류)$/i;
+const EMPTY=/^((?:log ?in|sign ?in|로그인)(?:\s*[•·|:–—-].*)?|instagram|facebook|access denied|just a moment.*|attention required.*|\d{3}\b.*|error|에러|오류)$/i;
 const metasOf=html=>{
  const metas={};for(const m of html.match(/<meta\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi)||[]){const at={};for(const a of m.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g))at[a[1].toLowerCase()]=a[2]??a[3]??a[4];const k=(at.property||at.name||'').toLowerCase();if(k&&at.content&&!metas[k])metas[k]=at.content}
  return metas
