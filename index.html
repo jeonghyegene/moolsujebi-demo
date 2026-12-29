@@ -584,6 +584,8 @@ function roll(to,v=0){
 }
 // The ribbon runs from an earlier place to where it now rests.
 const slip=p0=>{const to=fp,D=to-p0,T=Math.min(750,300+Math.abs(D)*14),t0=performance.now(),f=t=>{const q=Math.min(1,Math.max(0,(t-t0)/T));flowSet(to-D*(1-q)**3);run=q<1?requestAnimationFrame(f):0};if(still||!D)return;flowSet(p0);run=requestAnimationFrame(f)};
+// A redraw puts the ribbon at rest. If it was on its way, it goes on from there.
+const on7=p0=>{if(mode==='1'&&!still&&Math.abs(fp-p0)>.01)slip(p0)};
 const say7=()=>{const h=$('.hd h1 button');if(h)h.textContent=md(plus(today(),Math.round(fp)+6))};
 document.addEventListener('pointerdown',e=>{if(mode!=='1'||cam||page||!e.isPrimary||area(e)!=='strip')return;const moving=!!run;cancelAnimationFrame(run);run=0;hand={x:e.clientX,y:e.clientY,p:fp,go:moving,caught:moving,l:[[performance.now(),e.clientX]]}});
 document.addEventListener('pointermove',e=>{
@@ -848,12 +850,12 @@ speed9=(p,t)=>{let l=p.l;if(l.length<2||t-l.at(-1)[0]>70)return 0;let i=0;while(
 // The speeds at which a throw takes a second photo, a third, and so on, on a phone 390 wide.
 far9=(v,w)=>1+[1.65,2.25,2.95,3.75,4.6].filter(x=>Math.abs(v)*390/w>=x).length;
 // The days above move along with the photos, and the ring and the title name the day in the middle.
-const stream9=(p,l,v)=>{
- const c=$('#cards'),W=c.clientWidth+36,dir=p.d<0?1:-1,all=[sel,...l],n=l.length,ks=range(),end=l[n-1],out=end<ks[0]||end>ks[1],f0=fp,f1=out?ix(end)-6:fp,i0=ix(sel),span=ix(end)-i0,x0=p.s||0,D=-dir*n*W-x0,T=Math.min(1200,Math.max(420,2.2*Math.abs(D/v))),t0=performance.now();
+const stream9=(p,l,v,dir)=>{
+ const c=$('#cards'),W=c.clientWidth+36,all=[sel,...l],n=l.length,ks=range(),end=l[n-1],out=end<ks[0]||end>ks[1],f0=fp,f1=(out?ix(end):ix(anchor))-6,i0=ix(sel),span=ix(end)-i0,x0=p.s||0,D=-dir*n*W-x0,T=Math.min(1200,Math.max(420,2.2*Math.abs(D/v))),t0=performance.now();
  cancelAnimationFrame(run);run=0;beside9(c,l.map((k,i)=>[k,dir*(i+1)]));
- const o=flow9={x:x0,id:0,out,at(x){o.x=x;c.style.transform='translateX('+x+'px)';const u=Math.min(n,Math.max(0,-dir*x/W)),a=Math.floor(u),b=Math.min(n,a+1),d=ix(all[a])+(ix(all[b])-ix(all[a]))*(u-a);if(out)flowSet(f0+(f1-f0)*(d-i0)/span);const k=all[Math.round(u)];if(k!==o.k){o.k=k;const h=$('.hd h1 button');if(h)h.textContent=md(k);$('#flow')?.querySelectorAll('.c').forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===k))}},
+ const o=flow9={x:x0,id:0,out,way:-dir,at(x){o.x=x;c.style.transform='translateX('+x+'px)';const u=Math.min(n,Math.max(0,-dir*x/W)),a=Math.floor(u),b=Math.min(n,a+1),d=ix(all[a])+(ix(all[b])-ix(all[a]))*(u-a);if(f1!==f0)flowSet(f0+(f1-f0)*(d-i0)/span);const k=all[Math.round(u)];if(k!==o.k){o.k=k;const h=$('.hd h1 button');if(h)h.textContent=md(k);$('#flow')?.querySelectorAll('.c').forEach(e=>e.setAttribute('aria-pressed',e.dataset.k===k))}},
   // The day nearest the middle becomes the chosen one; what is left of the way to it is given back.
-  land(keep){cancelAnimationFrame(o.id);flow9=null;page=null;const u=Math.min(n,Math.max(0,-dir*o.x/W)),j=Math.round(u),k=all[j],p7=fp;c.style.transform='';if(!j&&!keep)c.querySelectorAll(':scope>.side').forEach(x=>x.remove());sel=k;if(out)anchor=k;keep9=!!keep;draw();if(out&&Math.abs(fp-p7)>.01)slip(p7);return o.x+dir*j*W}};
+  land(keep){cancelAnimationFrame(o.id);flow9=null;page=null;const u=Math.min(n,Math.max(0,-dir*o.x/W)),j=Math.round(u),k=all[j],p7=fp;c.style.transform='';if(!j&&!keep)c.querySelectorAll(':scope>.side').forEach(x=>x.remove());sel=k;if(out)anchor=k;keep9=!!keep;draw();on7(p7);return o.x+dir*j*W}};
  const f=t=>{const q=Math.min(1,Math.max(0,(t-t0)/T));o.at(x0+D*(1-(1-q)**2.2));if(q<1&&(1-q)**2.2*Math.abs(D)>.4)o.id=requestAnimationFrame(f);else{o.at(x0+D);o.land();$('#app').scrollTo({top:0,behavior:'smooth'})}};o.id=requestAnimationFrame(f)
 };
 let t9=0;const tell9=t=>{$('.tst9')?.remove();clearTimeout(t9);const e=document.createElement('div');e.className='tst9';e.setAttribute('role','status');e.textContent=t;$('#pal').append(e);e.offsetWidth;e.classList.add('on');t9=setTimeout(()=>{e.classList.remove('on');setTimeout(()=>e.remove(),260)},2200)};
@@ -861,8 +863,8 @@ let tt=0;const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on
 let page=null;
 const sides9=(p,c)=>{p.go=true;p.to=[beside(-1),beside(1)];
  // In the month, between one photo and two, nothing slides by: the photo parts or joins under the finger.
- const n=of(sel).length;p.sp=p.to.map(k=>mode==='m'&&!still&&!!k&&n>0&&of(k).length>0&&Math.min(2,n)+Math.min(2,of(k).length)===3);
- c.classList.remove('in');$('.gh9')?.remove();F?.busy&&F.rush?.();beside9(c,p.to.flatMap((k,i)=>k&&!p.sp[i]?[[k,i?1:-1]]:[]));if(mode==='1'&&!still)ahead9()},
+ const n=of(sel).length;p.sp=p.to.map(k=>!p.r&&mode==='m'&&!still&&!!k&&n>0&&of(k).length>0&&Math.min(2,n)+Math.min(2,of(k).length)===3);
+ c.classList.remove('in');$('.gh9')?.remove();F?.busy&&F.rush?.();const l=p.to.flatMap((k,i)=>k&&!p.sp[i]?[[k,i?1:-1]]:[]),r=p.r||0,more=(Math.abs(r)>c.clientWidth*.6||r*p.way>0)&&path9(r>0?-1:1)[1];if(more)l.push([more,r>0?-2:2]);beside9(c,l);if(mode==='1'&&!still)ahead9()},
 morph9=(p,c)=>{const i=p.d<0?1:0,w=c.clientWidth+36;if(p.mo&&(p.mo.i!==i||!p.d)){p.mo.back();p.mo=mor9=null}
  if(!p.mo){if(!p.sp?.[i]||Math.abs(p.d)<2)return false;const was=kids9(c),k=p.to[i],h=dayCards(k),t=document.createElement('div');was.r9=was.flatMap(x=>x.matches('.duo')?[...x.children].filter(e=>e.matches('.photo')):[]).map(e=>inn9(c,e));t.innerHTML=h;was.forEach(x=>x.remove());here9(c).prepend(...t.children);const o=part9(c,was);if(!o){kids9(c).forEach(x=>x.remove());here9(c).prepend(...was);p.sp[i]=false;return false}
   p.mo={...o,i,h,go(t){p.mo.t=t;o.at(t);c.style.transform='translateX('+(i?-1:1)*120*t*(1-t)+'px)'}};mor9=()=>{mor9=null;if(p.mo){p.mo.back();p.mo=null}}}
@@ -872,9 +874,12 @@ document.addEventListener('pointerdown',e=>{if(flow9&&e.isPrimary&&area(e)!=='ca
 document.addEventListener('click',()=>{if(flow9&&performance.now()-eat>=60)flow9.land()},true);
 for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{const o=flow9;if(o?.wait)setTimeout(()=>{if(flow9!==o)return;const r=o.land();$('#cards').animate?.([{transform:'translateX('+r+'px)'},{transform:'none'}],{duration:260,easing:'cubic-bezier(.22,.85,.3,1)'})},90)});
 document.addEventListener('pointerdown',e=>{
- // A finger on the running photos stops them, and may drag or throw them on from there.
- if(flow9&&e.isPrimary&&area(e)==='cards'){const r=flow9.land(true),c=$('#cards');page={x:e.clientX-r,y:e.clientY,d:r,s:r,r,t:performance.now(),go:true,l:[[e.timeStamp,e.clientX]]};sides9(page,c);c.style.transform='translateX('+r+'px)';return}
- if(cam||gliding||run||hand||wide()||!sel||page||!e.isPrimary||area(e)!=='cards')return;mor9?.();page={x:e.clientX,y:e.clientY,d:0,t:performance.now(),go:false,l:[[e.timeStamp,e.clientX]]}});
+ // A finger on the running photos stops them, and may drag or throw them on from there. So it is with a single photo on its way to its place: it counts as arrived, and no swipe is lost, however quickly one follows another.
+ if(e.isPrimary&&area(e)==='cards'){const o=flow9||page?.end&&page.land&&page;
+  if(o){const c=$('#cards'),way=o.way,run9=!!flow9,r=o.land(true);if(run9||Math.abs(r)>=8){page={x:e.clientX-r,y:e.clientY,d:r,s:r,r,way,t:performance.now(),go:true,l:[[e.timeStamp,e.clientX]]};sides9(page,c);c.style.transform='translateX('+r+'px)';return}c.querySelectorAll(':scope>.side').forEach(x=>x.remove())}
+  // A first finger down while another seems to be: the page never heard of that one leaving.
+  else if(page&&!page.end){const c=$('#cards');if(page.mo){page.mo.back();page.mo=mor9=null}page=null;c.style.transform='';c.querySelectorAll(':scope>.side').forEach(x=>x.remove())}}
+ if(cam||gliding||hand||wide()||!sel||page||!e.isPrimary||area(e)!=='cards')return;mor9?.();page={x:e.clientX,y:e.clientY,d:0,t:performance.now(),go:false,l:[[e.timeStamp,e.clientX]]}});
 const drag9=e=>{
  const p=page;if(!p||p.end||!e.isPrimary)return;let d=e.clientX-p.x;const c=$('#cards');
  if(!p.go){const y9=Math.abs(e.clientY-p.y);if(y9>12&&y9>Math.abs(d)*1.2)return page=null;if(Math.abs(d)<9){mark9(p,e);return}p.x+=Math.sign(d)*9;d=e.clientX-p.x;sides9(p,c)}
@@ -886,13 +891,19 @@ for(const t of['pointerup','pointercancel'])document.addEventListener(t,e=>{
  // A flick so short that the screen told of no move in between is still a flick.
  if(!p.go&&t==='pointerup'&&Math.abs(e.clientX-p.x)>20)drag9(e);
  if(!page)return;if(!p.go)return page=null;p.end=true;eat=performance.now();
- if(t==='pointerup'&&p.d>40&&!p.to[0])toast('올린 날짜가 없어요');const c=$('#cards'),w=c.clientWidth+36,v9=speed9(p,e.timeStamp),k=p.to[p.d<0?1:0],
+ const c=$('#cards'),w=c.clientWidth+36,v9=speed9(p,e.timeStamp),r=p.r||0,far=p.d-r,
+ // Thrown on from the way: the same way again, it goes one past the photo that was coming; the other way, to the one on that side.
+ on=!!r&&Math.abs(v9)>.28&&Math.abs(far)>20&&v9*far>0,step=!on?1:far*p.way>0?r*p.way>0?2:1:r*far>0?1:0,n=(on?far:p.d)<0?1:-1,k=p.to[n>0?1:0],
  // Far enough or fast enough takes the photo over. A flick back the other way takes it back, however far it had gone.
- r=p.r||0,far=p.d-r,back=Math.abs(v9)>.35&&v9*p.d<0,go=t==='pointerup'&&k&&!back&&(r?Math.abs(far)>24&&far*p.d>0:Math.abs(p.d)>w*.26||Math.abs(v9)>.28&&Math.abs(p.d)>20),long=far9(v9,w),
- fin=()=>{if(!page)return;page=null;c.style.transform='';if(go){const[a,b]=range(),out=k<a||k>b;sel=k;if(out)anchor=k;const p7=fp;draw();if(out&&!still){if(mode==='1')slip(p7);else $('#track')?.animate([{opacity:.2},{opacity:1}],320)}$('#app').scrollTo({top:0,behavior:still?'auto':'smooth'})}else c.querySelectorAll('.side').forEach(x=>x.remove())};
- if(go&&mode==='1'&&!still&&long>1&&v9*p.d>0){const l=path9(p.d<0?1:-1).slice(0,long);if(l.length>1)return stream9(p,l,v9)}
- if(p.mo){const o=p.mo,a=o.t,T=140+280*Math.abs((go?1:0)-a),t0=performance.now();let id=0;const f=n=>{if(page!==p||p.mo!==o)return;const q=Math.min(1,Math.max(0,(n-t0)/T));o.go(a+((go?1:0)-a)*(1-(1-q)**2));if(q<1)return requestAnimationFrame(f);p.mo=mor9=null;c.style.transform='';c.querySelectorAll('.side').forEach(x=>x.remove());if(go){o.wipe();last0=o.h}else o.back();fin()};requestAnimationFrame(f);return}
- if(still||!c.animate)return fin();const a=c.animate([{transform:'translateX('+(p.s||0)+'px)'},{transform:'translateX('+(go?p.d<0?-w:w:0)+'px)'}],{duration:Math.max(170,320*(1-Math.min(.5,Math.abs(p.d)/w))),easing:'cubic-bezier(.22,.85,.3,1)',fill:'forwards'}),end=()=>{fin();a.cancel()};a.onfinish=end;setTimeout(()=>page===p&&end(),480)
+ back=Math.abs(v9)>.35&&v9*p.d<0,go=t==='pointerup'&&!!k&&(on?step>0:!back&&(r?Math.abs(far)>24&&far*p.d>0:Math.abs(p.d)>w*.26||Math.abs(v9)>.28&&Math.abs(p.d)>20)),long=far9(v9,w)+step-1,
+ take=keep=>{const[a,b]=range(),out=k<a||k>b,p7=fp;sel=k;if(out)anchor=k;keep9=!!keep;draw();on7(p7);if(out&&!still&&mode!=='1')$('#track')?.animate([{opacity:.2},{opacity:1}],320)},
+ fin=()=>{if(page!==p)return;page=null;c.style.transform='';if(go){take();$('#app').scrollTo({top:0,behavior:still?'auto':'smooth'})}else c.querySelectorAll('.side').forEach(x=>x.remove())};
+ if(t==='pointerup'&&n<0&&(on?far:p.d)>40&&!p.to[0])toast('올린 날짜가 없어요');
+ if(go&&mode==='1'&&!still&&long>1&&(on||v9*p.d>0)){const l=path9(n).slice(0,long);if(l.length>1)return stream9(p,l,step>1?Math.max(2,Math.abs(v9)):v9,n)}
+ if(p.mo){const o=p.mo,a=o.t,T=140+280*Math.abs((go?1:0)-a),t0=performance.now(),done=()=>{p.mo=mor9=null;c.style.transform='';c.querySelectorAll('.side').forEach(x=>x.remove());if(go){o.wipe();last0=o.h}else o.back();fin()};if(go)p.land=()=>{done();return 0};const f=n=>{if(page!==p||p.mo!==o)return;const q=Math.min(1,Math.max(0,(n-t0)/T));o.go(a+((go?1:0)-a)*(1-(1-q)**2));if(q<1)return requestAnimationFrame(f);done()};requestAnimationFrame(f);return}
+ if(still||!c.animate)return fin();const x0=p.s||0,x1=go?-n*w:0,a=c.animate([{transform:'translateX('+x0+'px)'},{transform:'translateX('+x1+'px)'}],{duration:r?320*Math.min(1.25,Math.max(.55,Math.abs(x1-x0)/w)):Math.max(170,320*(1-Math.min(.5,Math.abs(p.d)/w))),easing:'cubic-bezier(.22,.85,.3,1)',fill:'forwards'}),end=()=>{fin();a.cancel()};a.onfinish=end;setTimeout(()=>page===p&&end(),480);
+ // Caught before it is there: it gives back what is left of the way.
+ p.way=Math.sign(x1-x0);p.land=()=>{const x=new DOMMatrix(getComputedStyle(c).transform).m41;page=null;a.cancel();c.style.transform='';if(go)take(true);return x-x1}
 });
 // Our island: colour a date in, and the island fills up.
 // Each person has one colour; the two are never the same.
