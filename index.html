@@ -416,6 +416,8 @@ html,body{overscroll-behavior-x:none}html{touch-action:manipulation}#body{touch-
 /* The way back to the diary, always in the same place. */
 #phone.g3 #hud3>.acts .bk9{position:absolute!important;left:50%!important;top:0!important;transform:translateX(-50%)!important;width:auto!important;height:50px!important;padding:0 22px 0 16px!important;border-radius:25px!important;display:flex!important;align-items:center;gap:7px;font-size:16px;font-weight:650;letter-spacing:-.03em;color:#17191c;white-space:nowrap;pointer-events:auto}
 #phone.g3 #hud3>.acts .bk9:active{transform:translateX(-50%) scale(.97)!important}
+/* While the keyboard is up a sheet stands on it, not behind it. What shows below for a moment on the way is the white of the sheet. */
+:is(#pal,#pal2){margin-bottom:var(--kb,0px);max-height:calc(94vh - var(--kb,0px));transition:margin-bottom .28s cubic-bezier(.25,.95,.3,1)}.kbd8 :is(#pal,#pal2)>.sf{padding-bottom:14px!important}.kbd8 #pal{box-shadow:0 60px 0 #fff}
 /* Below every sheet: one row. The quiet choice on the left in grey, the main one on the right. */
 :is(#pal,#pal2) .sf:has(>:not([hidden])){display:flex;gap:8px}
 :is(#pal,#pal2) .sf>button:not([hidden]){flex:1 1 0!important;width:auto!important;min-width:0;height:56px!important;margin:0!important;padding:0 10px!important;border-radius:28px!important;font-size:17px!important;font-weight:650!important;letter-spacing:-.035em;white-space:nowrap}
@@ -1212,6 +1214,10 @@ say8=t=>{const v=t.value.replace(/\s*\n\s*/g,' '),old=kept8.length>=MAX8,at=t.se
 // The keyboard may cover the photo on a short phone. The page then moves up by just as much as it takes.
 lift8=()=>{const e=$('#edit .eb'),v=window.visualViewport;if(!e)return;if(!v||!$('#crop.ty9'))return void(e.style.transform='');const now=new DOMMatrix(getComputedStyle(e).transform).m42,over=$('.cb9').getBoundingClientRect().bottom-now+6-v.offsetTop-v.height;e.style.transform=over>1?'translateY('+-over+'px)':''};
 for(const t of['resize','scroll'])window.visualViewport?.addEventListener(t,lift8);
+// How far the keyboard reaches up the page, for every sheet at the bottom, those of the island too. The page may have been pushed up by the browser already, so only what is still covered counts.
+{const foot=document.body.appendChild(document.createElement('i'));foot.style.cssText='position:fixed;left:0;bottom:0;width:0;height:0;visibility:hidden';foot.setAttribute('aria-hidden','true');
+const v=visualViewport,h=document.documentElement,over=()=>{const b=foot.getBoundingClientRect().bottom,up=v.scale<1.05&&b-v.height>120,n=up?Math.max(0,Math.round(b-v.offsetTop-v.height)):0;h.classList.toggle('kbd8',up);h.style.setProperty('--kb',n+'px');up?h.style.setProperty('--low8','0px'):h.style.removeProperty('--low8')};
+if(v)for(const t of['resize','scroll'])v.addEventListener(t,over)}
 document.addEventListener('focusin',e=>{if(e.target.id!=='say')return;$('#crop').classList.add('ty9','told');$('.cb9').classList.add('on');lift8()});
 document.addEventListener('focusout',e=>{if(e.target.id!=='say')return;const t=e.target;t.value=kept8=t.value.trim();if(draft)draft.cap=t.value;$('#crop')?.classList.remove('ty9');$('.cb9')?.classList.remove('on');said();lift8()});
 // Sending takes a breath: the photo stands alone for 0.7 seconds with a line above it, then goes to its place in the week. It is kept from the first moment, whatever happens on the way.
