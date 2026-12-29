@@ -42,8 +42,8 @@ ask=q=>{
  if(raw&&g.who<0&&!g.when&&!g.kind&&!g.words.length)g.words=raw.split(/\s+/);return g
 },
 isKind=(c,k)=>k==='사진'?!!c.set?.length:c.kind==={링크:'link',메모:'memo'}[k],
-shown=g=>{const wd=(date(today()).getDay()+6)%7,when=n=>({오늘:n===0,어제:n===1,그저께:n===2,이번주:n<=wd,지난주:n>wd&&n<=wd+7})[g?.when]??true;
- return J.items.filter(c=>(V.cat==='전체'||c.cat===V.cat)&&(V.who==='전체'||name(c.by)===V.who)&&(V.type==='전체'||c.kind==={사진:'photo',링크:'link',메모:'memo'}[V.type])&&(!g||(g.who<0||c.by===g.who)&&when(ago(c.d))&&(!g.kind||isKind(c,g.kind))&&g.words.every(w=>[c.title,c.memo,web(c),c.cat,name(c.by)].join(' ').toLowerCase().includes(w)))).sort((x,y)=>(V.order==='최신순'?1:-1)*(x.d===y.d?y.t-x.t:x.d<y.d?1:-1))},
+shown=(g,cat=V.cat)=>{const wd=(date(today()).getDay()+6)%7,when=n=>({오늘:n===0,어제:n===1,그저께:n===2,이번주:n<=wd,지난주:n>wd&&n<=wd+7})[g?.when]??true;
+ return J.items.filter(c=>(cat==='전체'||c.cat===cat)&&(V.who==='전체'||name(c.by)===V.who)&&(V.type==='전체'||c.kind==={사진:'photo',링크:'link',메모:'memo'}[V.type])&&(!g||(g.who<0||c.by===g.who)&&when(ago(c.d))&&(!g.kind||isKind(c,g.kind))&&g.words.every(w=>[c.title,c.memo,web(c),c.cat,name(c.by)].join(' ').toLowerCase().includes(w)))).sort((x,y)=>(V.order==='최신순'?1:-1)*(x.d===y.d?y.t-x.t:x.d<y.d?1:-1))},
 hit=(t,g)=>{if(!g?.words.length)return esc(t||'');const by=new RegExp('('+g.words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');return(t||'').split(by).filter(Boolean).map(x=>g.words.includes(x.toLowerCase())?'<mark>'+esc(x)+'</mark>':esc(x)).join('')},
 // Only web addresses are ever opened.
 link=t=>{try{const u=new URL(/^https?:\/\//i.test(t.trim())?t.trim():'https://'+t.trim());return/^https?:$/.test(u.protocol)&&/\.[a-z가-힣]{2,}$/i.test(u.hostname)?u:null}catch{return null}},
@@ -56,15 +56,44 @@ card=(c,g)=>{const p=c.set?.[0],top='<span class="jt">'+dot(c.by)+esc(c.cat||'')
 row=(c,g)=>{const p=c.set?.[0];return'<button class="jr'+(c.id===fresh?' jnew':'')+'" data-do="jsee" data-id="'+c.id+'"><span>'+(c.title?'<b>'+hit(c.title,g)+'</b>':'')+'<span class="jm0">'+dot(c.by)+'<em>'+esc(name(c.by))+'</em>'+(c.cat?'<span>'+esc(c.cat)+'</span>':'')+(web(c)?'<span class="jw">'+clip(14)+'<span>'+esc(web(c))+'</span></span>':'')+'</span>'+(c.memo?'<p>'+hit(c.memo,g)+'</p>':'')+'</span>'+(p?'<span class="jh0"><img src="'+src(p)+'" alt="" decoding="sync">'+(many(c)?'<span class="jn">'+many(c)+'장</span>':'')+'</span>':'')+'</button>'};
 let fresh='';
 // The words being typed are left alone: only what lies below them is drawn anew.
-function list(){
- const box=root.querySelector('.jl');if(!box)return;const asked=V.find&&V.q.trim(),g=asked?ask(V.q):null;
- if(V.find&&!asked)return void(box.innerHTML='<div class="jl0"><h2>이렇게 찾아보세요</h2>'+[a.jo('이','가')+' 보내준 파스타','지난주 사진','장보기'].map(t=>'<button data-do="jword" data-v="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>');
- const l=shown(g),days=[...new Set(l.map(c=>c.d))],x=box.querySelector('.jc')?.scrollLeft||0,said=g&&[g.who<0?'':name(g.who),g.when.replace('이번주','이번 주'),g.kind].filter(Boolean);
- box.innerHTML='<div class="opt9 jc">'+['전체',...CATS].map(n=>'<button data-do="jcat" data-v="'+n+'" aria-pressed="'+(V.cat===n)+'">'+n+'</button>').join('')+'</div>'+(said?.length?'<div class="jy" role="status">'+(g.who<0?'':dot(g.who))+'<span>'+esc([...said,...g.words].join(', '))+'</span><b>'+l.length+'개</b></div>':'')+
+const TABS=['전체',...CATS],asked=()=>V.find&&V.q.trim(),
+// What one category shows, so that a neighbour can be laid beside the one in view.
+inside=cat=>{
+ const g=asked()?ask(V.q):null,l=shown(g,cat),days=[...new Set(l.map(c=>c.d))],said=g&&[g.who<0?'':name(g.who),g.when.replace('이번주','이번 주'),g.kind].filter(Boolean);
+ return(said?.length?'<div class="jy" role="status">'+(g.who<0?'':dot(g.who))+'<span>'+esc([...said,...g.words].join(', '))+'</span><b>'+l.length+'개</b></div>':'')+
  (l.length?days.map(d=>{const r=l.filter(c=>c.d===d);return'<section class="jday"><h2>'+label(d)+'</h2>'+(J.look==='grid'?'<div class="jg">'+r.map(c=>card(c,g)).join('')+'</div>':r.map(c=>row(c,g)).join(''))+'</section>'}).join('')
- :'<div class="je">'+icon('Bundle',44)+(g?'<b>찾은 게 없어요</b><p>다른 말로 찾아보세요.</p>':'<b>아직 담은 게 없어요</b><p>가고 싶은 곳, 사고 싶은 것,\n아래 + 를 눌러 담아보세요.</p>')+'</div>');box.querySelector('.jc').scrollLeft=x
+ :'<div class="je">'+icon('Bundle',44)+(g?'<b>찾은 게 없어요</b><p>다른 말로 찾아보세요.</p>':'<b>아직 담은 게 없어요</b><p>가고 싶은 곳, 사고 싶은 것,\n아래 + 를 눌러 담아보세요.</p>')+'</div>')
+},
+// The chosen chip comes to the middle of its row.
+chips=(smooth=true)=>{const c=root.querySelector('.jc');if(!c)return;let on;for(const b of c.children){const v=b.dataset.v===V.cat;b.setAttribute('aria-pressed',v);if(v)on=b}c.scrollTo({left:on.offsetLeft+on.offsetWidth/2-c.clientWidth/2,behavior:smooth&&!still?'smooth':'auto'})};
+function list(){
+ const box=root.querySelector('.jl');if(!box)return;sw=null;
+ if(V.find&&!asked())return void(box.innerHTML='<div class="jl0"><h2>이렇게 찾아보세요</h2>'+[a.jo('이','가')+' 보내준 파스타','지난주 사진','장보기'].map(t=>'<button data-do="jword" data-v="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div>');
+ const was=box.querySelector('.jc');if(!was)box.innerHTML='<div class="opt9 jc">'+TABS.map(n=>'<button data-do="jcat" data-v="'+n+'">'+n+'</button>').join('')+'</div><div class="jsw"></div>';
+ const e=box.querySelector('.jsw');e.style.transform='';e.innerHTML=inside(V.cat);chips(false)
 }
-const draw=()=>{root.innerHTML=head()+'<div class="jl" style="flex:1;display:flex;flex-direction:column"></div>';list()},find=id=>J.items.find(c=>c.id===id),up=()=>$('#app').scrollTo({top:0,behavior:'auto'});
+// ---------- Swiping from one category to the next
+// The neighbour lies beside the list in view and both follow the finger. A tap on a chip goes the same way.
+let sw=null,ate=-999;
+const app=$('#app'),box=()=>root.querySelector('.jsw'),
+// How far the page may be scrolled before the chips stay at its top. A new category begins right below them.
+stick=()=>{const l=root.querySelector('.jl');return Math.max(0,l.getBoundingClientRect().top-app.getBoundingClientRect().top+app.scrollTop+4)},
+lay=to=>{if(sw.side?.dataset.v===to)return;sw.side?.remove();sw.side=null;if(!to)return;const e=document.createElement('div'),n=TABS.indexOf(to)>TABS.indexOf(V.cat)?1:-1,c=root.querySelector('.jc');e.className='jside';e.dataset.v=to;e.inert=true;e.innerHTML=inside(to);
+ e.style.top=Math.max(0,app.scrollTop-stick())+'px';e.style.minHeight=Math.max(0,app.getBoundingClientRect().bottom-c.getBoundingClientRect().bottom-112)+'px';e.style.left=n>0?'calc(100% + 36px)':'calc(-100% - 36px)';box().append(e);sw.side=e},
+put0=x=>{sw.x=x;box().style.transform=x?'translateX('+x+'px)':''},
+// Ends whatever is on its way: the new category takes the place of the old one, pictures and all. The page stays long enough for the chips to remain at its top.
+land=()=>{const s=sw;if(!s)return;sw=null;s.an?.cancel();const e=box();if(!e)return;e.style.transform='';if(s.to){const y=stick(),at=app.scrollTop;e.replaceChildren(...s.side.childNodes);if(at>=y&&y){root.style.minHeight=app.clientHeight+y+'px';app.scrollTop=y}else root.style.minHeight=''}else s.side?.remove()},
+settle=(to,v=0)=>{const e=box(),W=e.clientWidth+36,x0=sw.x,x1=to?(TABS.indexOf(to)>TABS.indexOf(V.cat)?-W:W):0;sw.to=to;if(to){V.cat=to;chips()}if(still||!e.animate||x0===x1)return land();const T=Math.max(170,Math.min(340,Math.abs(x1-x0)/Math.max(1,Math.abs(v))));
+ sw.an=e.animate([{transform:'translateX('+x0+'px)'},{transform:'translateX('+x1+'px)'}],{duration:T,easing:'cubic-bezier(.22,.85,.3,1)',fill:'forwards'});const me=sw;sw.an.onfinish=()=>sw===me&&land()},
+goto=to=>{if(sw)land();if(to===V.cat)return app.scrollTo({top:0,behavior:still?'auto':'smooth'});if(!box())return;sw={x:0};lay(to);settle(to)};
+root.addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button||!e.target.closest('.jl')||e.target.closest('.jc')||!box())return;if(sw)land();sw={x:0,px:e.clientX,py:e.clientY,t:performance.now(),go:false,l:[[performance.now(),e.clientX]]}});
+document.addEventListener('pointermove',e=>{const s=sw;if(!s||s.px===undefined||s.an||!e.isPrimary)return;const d=e.clientX-s.px;
+ if(!s.go){if(Math.abs(e.clientY-s.py)>10&&Math.abs(d)<=Math.abs(e.clientY-s.py))return sw=null;if(Math.abs(d)<9)return;s.go=true;s.px=e.clientX;root.classList.add('jgo');return}
+ const now=performance.now();s.l.push([now,e.clientX]);while(s.l.length>2&&now-s.l[0][0]>90)s.l.shift();const to=d?TABS[TABS.indexOf(V.cat)+(d<0?1:-1)]:'';lay(to);put0(to?Math.max(-box().clientWidth-36,Math.min(box().clientWidth+36,d)):d*.25)});
+for(const t of['pointerup','pointercancel'])document.addEventListener(t,e=>{const s=sw;if(!s||s.px===undefined||s.an||!e.isPrimary)return;root.classList.remove('jgo');if(!s.go)return void(sw=null);ate=performance.now();
+ const p=s.l[0],q=s.l.at(-1),v=ate-q[0]>80||q[0]===p[0]?0:(q[1]-p[1])/(q[0]-p[0]),to=s.side?.dataset.v,yes=t==='pointerup'&&to&&(v*s.x>0&&Math.abs(v)>.3&&Math.abs(s.x)>16||Math.abs(s.x)>box().clientWidth*.3&&v*s.x>=0);settle(yes?to:'',v)});
+root.addEventListener('click',e=>{if(performance.now()-ate<80){e.stopPropagation();e.preventDefault()}},true);root.addEventListener('dragstart',e=>e.preventDefault());
+const draw=()=>{root.style.minHeight='';root.innerHTML=head()+'<div class="jl" style="flex:1;display:flex;flex-direction:column"></div>';list()},find=id=>J.items.find(c=>c.id===id),up=()=>app.scrollTo({top:0,behavior:'auto'});
 
 // ---------- One post, opened
 let open=null,play=false;
@@ -139,7 +168,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&(e.t
 
 Object.assign(acts,{
  jlook(b){if(J.look===b.dataset.v)return;J.look=b.dataset.v;save();b.parentNode.style.setProperty('--i',J.look==='grid'?0:1);b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));list()},
- jfind(){V.find=true;V.q='';V.cat='전체';draw();up();$('#jq').focus()},junfind(){V.find=false;V.q='';V.cat='전체';draw()},jwipe(){V.q='';draw();$('#jq').focus()},jword(b){V.q=b.dataset.v;draw()},jcat(b){V.cat=b.dataset.v;list()},
+ jfind(){V.find=true;V.q='';V.cat='전체';draw();up();$('#jq').focus()},junfind(){V.find=false;V.q='';V.cat='전체';draw()},jwipe(){V.q='';draw();$('#jq').focus()},jword(b){V.q=b.dataset.v;draw()},jcat(b){goto(b.dataset.v)},
  jfilter(){sheet('<h2 id="palt">보기 설정</h2><div class="rows">'+SETS().map(([k,t,l])=>'<div class="sky9"><span>'+t+'</span><div class="sg9" role="radiogroup" aria-label="'+t+'" style="--n:'+l.length+';--i:'+Math.max(0,l.indexOf(V[k]))+'"><i></i>'+l.map(n=>'<button type="button" role="radio" data-do="jset" data-k="'+k+'" data-v="'+esc(n)+'" aria-checked="'+(V[k]===n)+'">'+esc(n)+'</button>').join('')+'</div></div>').join('')+'</div><button class="ok pri" data-do="shutpal">'+shown().length+'개 보기</button><button class="del" data-do="jreset">처음대로</button>')},
  jset(b){V[b.dataset.k]=b.dataset.v;const l=[...b.parentNode.querySelectorAll('button')];b.parentNode.style.setProperty('--i',l.indexOf(b));l.forEach(x=>x.setAttribute('aria-checked',x===b));pal.querySelector('.sf .ok').textContent=shown().length+'개 보기';draw()},
  jreset(){Object.assign(V,{who:'전체',type:'전체',order:'최신순'});pal.querySelectorAll('.sky9 .sg9').forEach(g=>g.querySelector('button').click())},

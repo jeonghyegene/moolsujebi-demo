@@ -4,7 +4,7 @@
 .jv.sg9{width:84px;margin:0 0 0 5px}.jv.sg9 button{min-height:0;height:34px;color:#8995a0}.jv.sg9 [aria-checked=true]{color:#22252a}
 .jd{flex:none;display:inline-block;width:8px;height:8px;border-radius:50%}
 /* Chips run off both edges of the screen. */
-.jc.opt9{flex:none;flex-wrap:nowrap;justify-content:flex-start;gap:7px;margin:0 -18px;padding:14px 18px 2px;overflow:auto hidden;scrollbar-width:none;touch-action:pan-x pan-y}.jc::-webkit-scrollbar{display:none}.jc.opt9 button,.jcat.opt9 button{flex:none;padding:0 14px;white-space:nowrap}
+.jc.opt9{flex:none;flex-wrap:nowrap;justify-content:flex-start;gap:7px;margin:4px -18px -6px;padding:10px 18px 8px;position:sticky;top:0;z-index:2;background:#fff;overflow:auto hidden;scrollbar-width:none;touch-action:pan-x pan-y}.jc::-webkit-scrollbar{display:none}.jc.opt9 button,.jcat.opt9 button{flex:none;padding:0 14px;white-space:nowrap}
 .jday{margin-top:20px}.jday>h2{font-size:14.5px;line-height:20px;font-weight:650;letter-spacing:-.03em;color:#59636c;margin:0 2px 10px}
 .jg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .jk{position:relative;isolation:isolate;aspect-ratio:1;width:100%;border-radius:24px;overflow:hidden;padding:15px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;text-align:left;background:#f4f5f6;color:#22252a}
@@ -68,3 +68,5 @@
 /* Photos pass under the bar here, so its glass is milkier than over the white diary. */
 #phone:has(#nav.j) #nav{background:#ffffffdb!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important;backdrop-filter:blur(18px) saturate(1.4)!important}
 @media(max-width:350px){.jk:not(.ph) b{-webkit-line-clamp:2}}
+/* The list in view and, while a finger moves it, the category next to it. */
+.jsw{position:relative;flex:1;display:flex;flex-direction:column}.jside{position:absolute;width:100%;display:flex;flex-direction:column}.jgo button{transform:none!important}
