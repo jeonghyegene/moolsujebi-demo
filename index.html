@@ -1324,7 +1324,7 @@ function after9(quiet){
 }
 function own(id,sure,calm){
  const p=S.photos.find(p=>p.id===id),now=p.d===today();sure||=!now;
- sheet('<h2 id="palt">'+(sure?'이 사진을 지울까요?':'내 사진')+'</h2>'+(sure?'<p style="margin-top:6px">'+esc(jo('과','와'))+' 함께 보던 화면에서도 사라져요.</p><button class="ok red" data-do="del" data-id="'+id+'">지우기</button><button class="del gray" data-do="okc">그대로 두기</button>':'<div class="rows">'+(now?'<button data-do="again">'+icon('Camera',23)+'<span>다시 찍기</span></button><button data-do="words" data-id="'+id+'">'+icon('Pencil',23)+'<span>한마디 '+(p.cap?'수정하기':'쓰기')+'</span></button>':'')+'<button data-do="own2" data-id="'+id+'" style="color:#b0303d">'+icon('Trash2',23)+'<span>지우기</span></button></div>'),calm)
+ sheet('<h2 id="palt">'+(sure?'이 사진을 지울까요?':'내 사진')+'</h2>'+(sure?'<p style="margin-top:6px">'+esc(jo('과','와'))+' 함께 보던 화면에서도 사라져요.</p><button class="ok red" data-do="del" data-id="'+id+'">지우기</button><button class="del gray" data-do="okc">그대로 두기</button>':'<div class="rows">'+(now?'<button data-do="again"><span>다시 찍기</span>'+icon('ChevronRight',20)+'</button><button data-do="words" data-id="'+id+'"><span>한마디 '+(p.cap?'수정하기':'쓰기')+'</span>'+icon('ChevronRight',20)+'</button>':'')+'<button data-do="own2" data-id="'+id+'" style="color:#b0303d"><span>지우기</span>'+icon('ChevronRight',20)+'</button></div>'),calm)
 }
 // The words of today's photo, written like the name of a plan. As with every sheet, the keyboard waits until the line is touched.
 function words8(id){
