@@ -1,6 +1,6 @@
 // The title and the picture a page gives itself, for a link just pasted. It reads only the first part of public web pages, and hands back nothing but that title or, when asked for it, that one picture.
 const http=require('http'),https=require('https'),dns=require('dns'),net=require('net');
-const MAX=600*1024,PIC=3*1024*1024,WAIT=8000,HOPS=4;
+const MAX=1500*1024,PIC=3*1024*1024,WAIT=8000,HOPS=4;
 const list=new net.BlockList();
 for(const[a,n]of[['0.0.0.0',8],['10.0.0.0',8],['100.64.0.0',10],['127.0.0.0',8],['169.254.0.0',16],['172.16.0.0',12],['192.0.0.0',24],['192.0.2.0',24],['192.168.0.0',16],['198.18.0.0',15],['198.51.100.0',24],['203.0.113.0',24],['224.0.0.0',4],['240.0.0.0',4]])list.addSubnet(a,n,'ipv4');
 // Of the newer addresses only the public range is allowed, and none that carries an old address inside.
@@ -9,11 +9,12 @@ const open=(ip,v=net.isIP(ip))=>v===4?!list.check(ip,'ipv4'):v===6&&pub6.check(i
 // The address is judged at the very moment of connecting, so a name cannot point elsewhere in between.
 const lookup=(host,o,cb)=>dns.lookup(host,{all:true},(e,l)=>{if(e)return cb(e);const ok=l.filter(x=>open(x.address));if(!ok.length||ok.length!==l.length)return cb(new Error('closed'));o.all?cb(null,ok):cb(null,ok[0].address,ok[0].family)});
 const good=t=>{const u=new URL(t);if(!/^https?:$/.test(u.protocol)||u.username||u.password||u.port&&!/^(80|443)$/.test(u.port))throw new Error('closed');const h=u.hostname.replace(/^\[|\]$/g,'');if(net.isIP(h)&&!open(h))throw new Error('closed');return u};
-const get=(t,end,pic=false,hops=HOPS)=>new Promise((ok,no)=>{
- const u=good(t),q=(u.protocol==='https:'?https:http).get(u,{lookup,headers:{'user-agent':'Mozilla/5.0 (compatible; moolsujebi-link-title/1.0)',accept:pic?'image/webp,image/jpeg,image/png,image/*;q=0.5':'text/html,application/xhtml+xml','accept-language':'ko,en;q=0.7','accept-encoding':'identity'}},r=>{
-  const to=r.headers.location;if(r.statusCode>=300&&r.statusCode<400&&to){r.destroy();if(!hops)return no(new Error('far'));let n;try{n=new URL(to,u).href}catch(e){return no(e)}return get(n,end,pic,hops-1).then(ok,no)}
-  const type=r.headers['content-type']||'';if(r.statusCode!==200||!(pic?/^image\/(jpe?g|png|webp|gif|avif)\b/i:/html/i).test(type)){r.destroy();return no(new Error('none'))}
-  const l=[];let n=0;const done=()=>ok({type,body:Buffer.concat(l),url:u});r.on('data',d=>{l.push(d);n+=d.length;if(n>(pic?PIC:MAX)){if(pic)no(new Error('big'));else done();r.destroy()}});r.on('end',done);r.on('error',no)});
+const TYPES={page:/html/i,pic:/^image\/(jpe?g|png|webp|gif|avif)\b/i,data:/json/i};
+const get=(t,end,as='page',hops=HOPS)=>new Promise((ok,no)=>{
+ const u=good(t),q=(u.protocol==='https:'?https:http).get(u,{lookup,headers:{'user-agent':'Mozilla/5.0 (compatible; moolsujebi-link-title/1.0)',accept:{page:'text/html,application/xhtml+xml',pic:'image/webp,image/jpeg,image/png,image/*;q=0.5',data:'application/json'}[as],'accept-language':'ko,en;q=0.7','accept-encoding':'identity'}},r=>{
+  const to=r.headers.location;if(r.statusCode>=300&&r.statusCode<400&&to){r.destroy();if(!hops)return no(new Error('far'));let n;try{n=new URL(to,u).href}catch(e){return no(e)}return get(n,end,as,hops-1).then(ok,no)}
+  const type=r.headers['content-type']||'';if(r.statusCode!==200||!TYPES[as].test(type)){r.destroy();return no(new Error('none'))}
+  const l=[];let n=0;const done=()=>ok({type,body:Buffer.concat(l),url:u});r.on('data',d=>{l.push(d);n+=d.length;if(n>(as==='pic'?PIC:MAX)){if(as!=='page')no(new Error('big'));else done();r.destroy()}});r.on('end',done);r.on('error',no)});
  q.setTimeout(Math.max(1,end-Date.now()),()=>q.destroy(new Error('slow')));q.on('error',no)});
 const NAMES={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',middot:'·',hellip:'…',ndash:'–',mdash:'—',lsquo:'‘',rsquo:'’',ldquo:'“',rdquo:'”'};
 const plain=t=>t.replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi,(m,h,d,n)=>{if(n)return NAMES[n.toLowerCase()]??m;const c=h?parseInt(h,16):+d;return c>31&&c<=0x10ffff&&!(c>=0xd800&&c<0xe000)?String.fromCodePoint(c):' '}).replace(/\s+/g,' ').trim();
@@ -27,6 +28,12 @@ const metasOf=html=>{
  for(const t of[metas['og:title'],metas['twitter:title'],(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)||[])[1]]){const s=plain(t||'');if(s&&!EMPTY.test(s))return[...s].slice(0,120).join('')}return''
 },
 image=(html,at,metas=metasOf(html))=>{for(const k of['og:image:secure_url','og:image','og:image:url','twitter:image','twitter:image:src'])if(metas[k])try{return new URL(plain(metas[k]),at).href}catch{}return''};
+// Some places hand out the title and the picture themselves, at an address meant for that. A Naver blog keeps both only on its page for phones.
+const ASK=[[/(^|\.)(youtube\.com|youtu\.be)$/,'https://www.youtube.com/oembed?format=json&url='],[/(^|\.)tiktok\.com$/,'https://www.tiktok.com/oembed?url='],[/(^|\.)vimeo\.com$/,'https://vimeo.com/api/oembed.json?url=']];
+const look=async(t,end)=>{
+ const u=good(t),ask=ASK.find(a=>a[0].test(u.hostname));if(ask)try{const d=JSON.parse(text(await get(ask[1]+encodeURIComponent(u.href),end,'data')));if(d.title)return{title:[...plain(String(d.title))].slice(0,120).join(''),image:String(d.thumbnail_url||'')}}catch{}
+ if(u.hostname==='blog.naver.com')u.hostname='m.blog.naver.com';const page=await get(u.href,end),html=text(page);return{title:title(html),image:image(html,page.url)}
+};
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','no-store');const from=req.headers['sec-fetch-site'];
  if(req.method!=='POST'||from&&from!=='same-origin')return res.status(405).json({title:''});
@@ -35,8 +42,8 @@ module.exports=async(req,res)=>{
  const end=Date.now()+WAIT,none=()=>pic?res.status(204).end():res.status(200).json({title:''});let stop;
  try{
   await Promise.race([(async()=>{
-   const page=await get(t,end),html=text(page);if(!pic)return res.status(200).json({title:title(html)});
-   const at=image(html,page.url);if(!at)return none();const p=await get(at,end,true);res.setHeader('Content-Type',p.type.split(';')[0]);res.setHeader('X-Content-Type-Options','nosniff');res.status(200).send(p.body)
+   const got=await look(t,end);if(!pic)return res.status(200).json({title:got.title});
+   if(!got.image)return none();const p=await get(got.image,end,'pic');res.setHeader('Content-Type',p.type.split(';')[0]);res.setHeader('X-Content-Type-Options','nosniff');res.status(200).send(p.body)
   })(),new Promise((_,no)=>stop=setTimeout(()=>no(new Error('slow')),WAIT))])
  }catch{if(!res.headersSent)none()}finally{clearTimeout(stop)}
 };
