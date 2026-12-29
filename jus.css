@@ -77,3 +77,7 @@
 .jk.ig{background:#fbeff1}.jk.ig .jw{color:#7a4a55}.jgm{display:inline-block;width:17px;height:17px;margin-right:6px;vertical-align:-2.5px;color:#e1306c}.ph .jgm{color:#fff}.jlk .jgm{width:19px;height:19px;margin:0;vertical-align:0}
 /* A photo without words is left as bright as it is */
 .jk.ph.bare::after{background:linear-gradient(#0b1d2a5c,#0b1d2a00 32%)}.jr b.no{color:#7c8791;font-weight:550}
+/* What a subscription would bring */
+.jpl .rw{justify-content:flex-start;gap:13px;height:auto;padding-top:13px;padding-bottom:13px}.jpl i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:oklch(from var(--cam) min(l,.5) c h)}.jpl small{display:block;margin-top:1px;font-size:14px;line-height:20px;font-weight:500;color:#59636c}
+.jpr{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:20px;color:#59636c;font-size:16px;font-weight:600}.jpr b{font-size:28px;line-height:36px;font-weight:750;letter-spacing:-.04em;color:#22252a}
+:is(#pal,#pal2) .sf>.del[data-do=jplan]:not([hidden]){flex-grow:1.25!important}@media(max-width:385px){:is(#pal,#pal2) .sf>.del[data-do=jplan]{padding:0 6px!important}.sf>[data-do=jplan] svg{display:none}}
