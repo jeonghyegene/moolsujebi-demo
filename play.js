@@ -275,7 +275,11 @@ function pier(){
  card('<h2>물수제비 뜨기</h2><div class="pals face9"><span>'+art(mine())+'</span><span>'+art(other())+'</span></div><p>세기의 한판 승부!</p>'+(S.log.length?'':'<button class="lk9" data-do="prac">처음이면 연습부터 해볼까요?</button>')+'<button class="go" data-do="duo">한 폰으로 하기</button><button class="go g2" data-do="far">도전장 보내기</button>')
 }
 // The line that goes with a challenge is set before the first throw, and stays in sight while playing.
-function word9(){ask9('<h2>도전장 한마디<small>선택</small></h2><textarea class="ttl9" id="dbet" rows="1" maxlength="24" enterkeyhint="done" autocomplete="off" aria-label="도전장 한마디" placeholder="예) 설거지 내기야"></textarea><button class="go" data-do="gofar">시작하기</button>','unword');$('#dbet').oninput=e=>{const t=e.target;if(/\n/.test(t.value))t.value=t.value.replace(/\n/g,'');t.style.height='auto';t.style.height=t.scrollHeight+1+'px'}}
+function word9(){ask9('<h2>도전장 한마디<small>선택</small></h2><div class="cap9"><textarea class="ttl9" id="dbet" rows="1" enterkeyhint="done" autocomplete="off" aria-label="도전장 한마디" placeholder="예) 설거지 내기야"></textarea><small role="status"></small></div><button class="go" data-do="gofar">시작하기</button>','unword');let kept='',calm=0;
+ // 20 letters, as in the diary: one more is not taken, the words tremble and a small line says why.
+ $('#dbet').oninput=e=>{const t=e.target,w=t.parentNode;let v=t.value.replace(/\n/g,''),at=t.selectionStart-(t.value.length-v.length);
+  if(v.length>20){const old=kept.length>=20;at=Math.min(20,Math.max(0,at-(old?v.length-kept.length:0)));v=old?kept:v.slice(0,20);w.lastChild.textContent='20자까지 쓸 수 있어요';w.classList.add('full');clearTimeout(calm);calm=setTimeout(()=>w.classList.remove('full'),1600);navigator.vibrate?.(18);if(!calm9())t.animate?.([0,-5,5,-4,4,-2.5,2,-1,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:360})}
+  if(v!==t.value){t.value=v;t.setSelectionRange(at,at)}kept=v;t.style.height='auto';t.style.height=t.scrollHeight+1+'px'}}
 function setDuel(far,first=mine(),bet=''){S.duel={id:S.nextId++,far,first,bet,th:[[],[]],state:'play'};save();atPier()}
 function resume(){atPier()}
 function atPier(prac){shut();hush();line(null);view('duel');duel={prac,pins:[],busy:false};$('#dw').textContent=!prac&&S.duel?.bet||'';Walk.pier(true);scene();duel.busy=true;on('#rings',0);on('#dh',0);on('#mist',0);$('#dt').innerHTML=$('#dots').innerHTML=$('#cnt').innerHTML='';const me9=duel;setTimeout(()=>duel===me9&&next(),850)}
@@ -483,7 +487,7 @@ function tap(x,y){
 }
 const keys=new Set(),steer=()=>{const h=q=>q.some(k=>keys.has(k))?1:0,x=h(['arrowright','d','ㅇ'])-h(['arrowleft','a','ㅁ']),y=h(['arrowdown','s','ㄴ'])-h(['arrowup','w','ㅈ']),d=Math.hypot(x,y)||1,q=keys.has('shift')?1:.7;Walk.push(x/d*q,y/d*q)};
 const awake=()=>root&&A().tab()==='isle'&&!A().modal()&&!Island.editing();
-addEventListener('keydown',e=>{if(!awake()||e.composedPath()[0].matches?.('input'))return;const k=e.key.toLowerCase();if(k.startsWith('arrow'))e.preventDefault();if(k==='escape'&&sheet&&!duel)return shut();if(sheet)return;if((k===' '||k==='enter')&&!e.composedPath()[0].closest?.('button')){e.preventDefault();if(duel){if(!e.repeat)down({pointerId:-1,timeStamp:e.timeStamp})}else if(near)use();return}keys.add(k);if(Walk.mode()===(WALKS?'walk':'map'))steer()});
+addEventListener('keydown',e=>{if(!awake()||e.composedPath()[0].matches?.('input,textarea'))return;const k=e.key.toLowerCase();if(k.startsWith('arrow'))e.preventDefault();if(k==='escape'&&sheet&&!duel)return shut();if(sheet)return;if((k===' '||k==='enter')&&!e.composedPath()[0].closest?.('button')){e.preventDefault();if(duel){if(!e.repeat)down({pointerId:-1,timeStamp:e.timeStamp})}else if(near)use();return}keys.add(k);if(Walk.mode()===(WALKS?'walk':'map'))steer()});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if((k===' '||k==='enter')&&press?.id===-1)return up({pointerId:-1,timeStamp:e.timeStamp});keys.delete(k);if(awake()&&Walk.mode()===(WALKS?'walk':'map')&&!hold)steer()});
 const still=()=>{if(!root)return;keys.clear();drop();fingers.clear();Walk.hold(0);if(press){press=null;if(duel)rings(-1)}};addEventListener('blur',still);document.addEventListener('visibilitychange',()=>document.hidden&&still());
 // ---------- Joining the app ----------
