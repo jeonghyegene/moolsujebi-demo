@@ -112,7 +112,7 @@ document.addEventListener('scroll',e=>{const r=e.target;if(!r.classList?.contain
 
 // ---------- Adding and changing
 // F holds the sheet for adding, `cur` whatever is being written about: the memo, one of the photos, or a post being changed.
-let F=null,cur=null,nope='',CLIP=!!(navigator.clipboard?.read||navigator.clipboard?.readText);
+let F=null,cur=null,nope='';const CLIP=!!(navigator.clipboard?.read||navigator.clipboard?.readText);
 const blank=()=>({url:'',title:'',memo:'',cat:'',set:[]}),has=x=>!!(x.title.trim()||x.memo.trim()),busy=x=>x.step==='ai'||x.step==='type',
 used=()=>{const m=today().slice(0,7);if(J.ai.m!==m)J.ai={m,n:0};return J.ai.n},left=()=>Math.max(0,FREE-used()),can=()=>F.shots.filter(x=>!busy(x)&&!x.done&&!(x.title.trim()&&x.memo.trim())).slice(0,left()),
 off=(d,n)=>'<button class="jo" data-do="jdrop" data-id="'+d+'" aria-label="이 사진 빼기"><i>'+icon('X',n)+'</i></button>',
@@ -168,13 +168,16 @@ fill=async()=>{
  l.forEach((x,k)=>{x.step='';x.done=true;if(title[k])x.title=T;if(memo[k])x.memo=M});if(F===me)touch()
 };
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='jq'){V.q=t.value;t.nextElementSibling.hidden=!t.value;return list()}const f=t.dataset?.jf;if(!f||!cur)return;if(f==='url'){cur.typed=t.value;return marks()}cur[f]=t.value;if(f==='memo')grow();marks()});
+// Pressing the button leaves the keyboard as it is: were it to slide away, the phone would take back its question before it can be answered.
+pal.addEventListener('mousedown',e=>{if(e.target.closest?.('[data-do=jpaste]'))e.preventDefault()});
 const pick=t=>{const m=t.match(/https?:\/\/\S+/i)?.[0];return m?link(m):/\s/.test(t.trim())?null:link(t)},// What a map or a shop writes around the address it shares. A map gives the name of the place and then where it is; those are better than anything its page says.
 MAPS=/(^|\.)(naver\.me|map\.naver\.com|place\.naver\.com|kko\.to|kko\.kakao\.com|map\.kakao\.com|maps\.app\.goo\.gl)$/i,TAG=/^\[\s*(네이버\s*지도|네이버\s*플레이스|카카오\s*맵|카카오\s*지도|naver\s*map|kakao\s*map)\s*\]\s*/i,
 around=(t,u)=>{const l=t.replace(/https?:\/\/\S+/gi,'\n').split(/[\r\n]+/).map(s=>s.trim()).filter(Boolean),map=l.some(s=>TAG.test(s))||MAPS.test(u.hostname),w=l.map(s=>s.replace(TAG,'')).filter(s=>s&&!/^\[[^\]]*\]$/.test(s));return{map,first:(w[0]||'').slice(0,120),rest:w.slice(1).join('\n').slice(0,1000)}},
 setUrl=(t,loud)=>{const u=pick(t);if(!u){if(loud)tell9('복사한 링크가 없어요');return false}cur.url=u.href;delete cur.typed;nope=u.href;
  const w=around(t,u);cur.words=/https?:/i.test(t)?w.first:'';if(w.map&&cur.words){if(!cur.title.trim())cur.title=cur.ogt=w.first;if(!cur.memo.trim()&&w.rest)cur.memo=cur.ogm=w.rest}delete cur.real;grab(cur);if(!cur.set.length)grabPic(cur);again();return true},
 // A copied address may lie there as an address and not as words, so both are looked for.
-copied=async()=>{const c=navigator.clipboard;if(!c.read)return c.readText();let said='',at='';for(const i of await c.read())for(const k of['text/plain','text/uri-list'])if(i.types.includes(k)){const t=await(await i.getType(k)).text();if(k==='text/plain')said+=(said?'\n':'')+t;else at||=t}return pick(said)||!pick(at)?said:said+'\n'+at},
+copied=async()=>{const c=navigator.clipboard;let t='',no=null;if(c.readText)try{t=await c.readText()}catch(e){no=e}if(pick(t))return t;if(no)throw no;
+ if(c.read)try{for(const i of await c.read())if(i.types.includes('text/uri-list')){const u=(await(await i.getType('text/uri-list')).text()).trim();if(pick(u))return t+(t?'\n':'')+u}}catch(e){if(!t&&!c.readText)throw e}return t},
 // Only a browser that already lets the page look says whether a link was copied. Elsewhere nothing is asked.
 peek=async()=>{const me=F;try{if((await navigator.permissions.query({name:'clipboard-read'})).state!=='granted')return;const u=pick(await copied());if(u&&F===me&&pal.querySelector('.jtabs')){F.copied=u.href;offer()}}catch{}},
 // The page's own picture, made small and kept like any other photo.
@@ -187,7 +190,10 @@ grab=async x=>{const url=x.url;x.og=true;let t='';try{const a=await fetch('api/o
  const i=cur===x&&pal.querySelector('.jfix [data-jf=title]');if(i){i.placeholder='제목';if(free)i.value=x.title;marks()}};
 document.addEventListener('change',e=>{if(e.target.dataset?.jf==='url'&&cur&&e.target.value.trim())setTimeout(()=>{if(cur&&!cur.url&&cur.typed)setUrl(cur.typed)})});
 // A field of one line would run the lines of a shared text together, so the text is taken as it was copied.
-document.addEventListener('paste',e=>{if(e.target.dataset?.jf!=='url'||!cur)return;const t=e.clipboardData?.getData('text/plain')||'';if(pick(t)){e.preventDefault();setUrl(t)}else setTimeout(()=>{if(cur?.typed)setUrl(cur.typed)})});
+document.addEventListener('paste',e=>{const f=e.target.dataset?.jf,t=e.clipboardData?.getData('text/plain')||'';if(!f||!cur)return;
+ // A shared text put into an empty memo or title finds its places as well.
+ if(f!=='url'){if(cur.url||cur.photo||e.target.value.trim()||!/https?:\/\//i.test(t)||!pick(t))return;e.preventDefault();const w=around(t,pick(t));if(f==='memo'&&!w.map)cur.memo=[w.first,w.rest].filter(Boolean).join('\n');return void setUrl(t)}
+ if(pick(t)){e.preventDefault();setUrl(t)}else setTimeout(()=>{if(cur?.typed)setUrl(cur.typed)})});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&(e.target.id==='jq'||e.target.matches?.('input[data-jf]'))){e.preventDefault();e.target.blur()}else if(e.key==='Escape'&&V.find&&!pal.open)acts.junfind()});
 
 Object.assign(acts,{
@@ -211,9 +217,13 @@ Object.assign(acts,{
  jai:fill,jai0(){used();J.ai.n=0;save();tell9('AI로 채우기를 다시 '+FREE+'번 쓸 수 있어요')},jurlx(){cur.url='';delete cur.real;cur.og=cur.ogi=false;cur.set=cur.set.filter(p=>!p.og);if(cur.ogt&&cur.title===cur.ogt)cur.title='';if(cur.ogm&&cur.memo===cur.ogm)cur.memo='';again()},jnope(){nope=F?.copied||'';pal.querySelector('.jb')?.remove()},
  async jpaste(b){
   const at=performance.now();let t=b.closest('.jb')?F?.copied:'';if(!t)try{t=await copied()}catch{
-   // Refused at once, this browser never lets the page look: the button goes and the field is ready. Refused later, the one asking has simply changed their mind.
-   if(performance.now()-at<150){CLIP=false;const e=pal.querySelector('.jrow');e?.querySelector('button')?.remove();e?.querySelector('input').focus()}return}
-  if(!pal.open)return;if(F&&!cur&&F.tab==='photo'){if(!pick(t))return tell9('복사한 링크가 없어요');pal.querySelector('.jtabs [data-v=note]').click()}if(cur)setUrl(t,true)},
+   if(!pal.open)return;const e=pal.querySelector('.jrow input');
+   // Refused at once, this browser never lets a button do it. Refused later, the phone's own small question was not answered. Either way it is said.
+   if(performance.now()-at<150){e?.focus();return tell9('이 브라우저는 버튼으로 못 붙여요. 링크 칸에 바로 붙여주세요')}return tell9('작게 뜨는 ‘붙여넣기’를 한 번 더 눌러야 들어가요')}
+  if(!pal.open)return;t=t.trim();if(!t)return tell9('복사한 게 없어요');if(F&&!cur&&F.tab==='photo'){if(!pick(t))return tell9('복사한 링크가 없어요');pal.querySelector('.jtabs [data-v=note]').click()}
+  if(!cur||setUrl(t))return;
+  // Words without an address, such as where a place is, go to the memo.
+  cur.memo=(cur.memo.trim()?cur.memo.trimEnd()+'\n':'')+t.slice(0,1000);again();tell9('링크가 없어서 메모에 넣었어요')},
  jsave(){if(!F)return;if(F.tab==='photo'){if(!F.shots.some(has)){F.warn=true;touch();pal.querySelector('.jx.bad')?.scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'});return tell9('제목이나 메모 중 하나는 필수예요')}}else{if(F.note.typed&&!F.note.url)F.note.url=link(F.note.typed)?.href||'';if(!ready())return tell9('하나만 적어도 담을 수 있어요')}if(F.going)return;F.going=true;const f=F;put().finally(()=>f.going=false)}
 });
 draw();
