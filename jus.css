@@ -70,3 +70,4 @@
 @media(max-width:350px){.jk:not(.ph) b{-webkit-line-clamp:2}}
 /* The list in view and, while a finger moves it, the category next to it. */
 .jsw{position:relative;flex:1;display:flex;flex-direction:column}.jside{position:absolute;width:100%;display:flex;flex-direction:column}.jgo button{transform:none!important}
+.ju:disabled{background:none;color:#59636c;font-weight:500;cursor:default}.ju:disabled:active{transform:none}

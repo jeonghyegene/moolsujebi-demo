@@ -132,8 +132,8 @@ foot=()=>{
 offer=()=>{pal.querySelector('.jb')?.remove();if(clipAsk&&(F.tab==='photo'?!F.shots.length:!F.note.url))pal.querySelector('.sf').insertAdjacentHTML('beforebegin','<div class="jb"><div><span>복사한 링크를 붙여넣을까요?</span><button data-do="jpaste">붙여넣기</button><button data-do="jnope" aria-label="붙여넣지 않기">'+icon('X',18)+'</button></div></div>')},
 paint=()=>{
  const b=pal.querySelector('.sb');cur=F.tab==='note'?F.note:null;
- b.innerHTML=F.tab==='note'?linkbox(F.note)+words(F.note)+rest(F.note):!F.shots.length?'<div class="je">'+icon('Image',46)+'<b>어떤 사진을 담아볼까요?</b><p>맛집, 전시, 예매 캡처 다 좋아요.\n제목이랑 메모는 AI가 채워줄 수도 있어요.</p></div>'
- :'<div class="jz"><span><b>'+F.shots.length+'</b>장</span><span>AI로 채우기 <b>'+left()+'</b>번 남음</span></div>'+F.shots.map(x=>'<div class="jx" data-id="'+x.id+'"><button data-do="jone" data-id="'+x.id+'"><span class="ja">'+said(x)+'</span><img src="'+x.src+'" alt="" decoding="sync"></button>'+off(x.id,12)+'</div>').join('')+(F.shots.length<MOST.photo?'<button class="ju" data-do="jpick">'+icon('Plus',19)+'사진 추가</button>':'');
+ b.innerHTML=F.tab==='note'?linkbox(F.note)+words(F.note)+rest(F.note):!F.shots.length?'<div class="je">'+icon('Image',46)+'<b>어떤 사진을 담아볼까요?</b><p>맛집, 전시, 예매 캡처 다 좋아요.\n한 번에 '+MOST.photo+'장까지 고를 수 있어요.</p></div>'
+ :'<div class="jz"><span><b>'+F.shots.length+'</b>장</span><span>AI로 채우기 <b>'+left()+'</b>번 남음</span></div>'+F.shots.map(x=>'<div class="jx" data-id="'+x.id+'"><button data-do="jone" data-id="'+x.id+'"><span class="ja">'+said(x)+'</span><img src="'+x.src+'" alt="" decoding="sync"></button>'+off(x.id,12)+'</div>').join('')+(F.shots.length<MOST.photo?'<button class="ju" data-do="jpick">'+icon('Plus',19)+'사진 추가</button>':'<button class="ju" disabled>'+MOST.photo+'장을 다 채웠어요</button>');
  foot();offer();marks();grow()
 },
 // While AI writes, only the words of its rows change.
@@ -143,7 +143,7 @@ adder=calm=>{sheet('<h2 id="palt">주섬주섬에 담기</h2><p></p><button clas
 album=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.multiple=true;f.hidden=true;f.onchange=async()=>{const all=[...f.files];f.remove();if(!all.length)return;const at=cur,note=at?.set,room=note?MOST.note-at.set.length:MOST.photo-F.shots.length,l=all.slice(0,room);let bad=0;const got=[];
   for(const x of l){const u=URL.createObjectURL(x);try{const m=new Image();await new Promise((ok,no)=>{m.onload=ok;m.onerror=no;m.src=u});const[s,r]=shrink(m,m.naturalWidth,m.naturalHeight,false);got.push({src:s,r})}catch{bad++}URL.revokeObjectURL(u)}
   if(!pal.open||!pal.querySelector('.jfix'))return;if(note){if(cur===at){at.set.push(...got);again()}}else if(F&&pal.querySelector('.jtabs')){F.warn=false;F.shots.push(...got.map(p=>({...p,id:uid(),photo:true,title:'',memo:'',cat:'',step:''})));paint()}
-  if(bad)tell9('열 수 없는 사진이 있어요');else if(all.length>room)tell9('한 번에 '+(note?MOST.note:MOST.photo)+'장까지 담을 수 있어요')};document.body.append(f);f.click()},
+  if(bad)tell9('열 수 없는 사진이 있어요');else if(all.length>room)tell9((note?MOST.note:MOST.photo)+'장까지 담을 수 있어서 앞에서부터 '+room+'장만 넣었어요')};document.body.append(f);f.click()},
 // Changing a post and writing about one chosen photo share a form: title, memo, the picture small, category.
 form=(x,fix,calm)=>{cur=x;sheet('<h2 id="palt">수정하기</h2>'+words(x)+(x.kind==='link'?linkbox(x):'')+rest(x,fix)+'<button class="ok pri" data-do="'+(fix?'jdone':'jupd')+'">'+(fix?'완료':'저장')+'</button>',calm);pal.querySelector('.sb').classList.add('jfix');marks();grow()},
 again=()=>{if(F&&cur===F.note)paint();else if(cur)form(cur,false,true)},
