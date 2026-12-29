@@ -20,7 +20,7 @@ const NAMES={amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:' ',middot:'·',hellip
 const plain=t=>t.replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi,(m,h,d,n)=>{if(n)return NAMES[n.toLowerCase()]??m;const c=h?parseInt(h,16):+d;return c>31&&c<=0x10ffff&&!(c>=0xd800&&c<0xe000)?String.fromCodePoint(c):' '}).replace(/\s+/g,' ').trim();
 const text=({type,body})=>{const head=body.subarray(0,4096).toString('latin1'),c=(type.match(/charset=["']?([\w-]+)/i)||head.match(/<meta[^>]+charset=["']?([\w-]+)/i)||[])[1]||'utf-8';try{return new TextDecoder(c).decode(body)}catch{return body.toString('utf8')}};
 // A name that says only which site it is, or that one must log in, helps nobody.
-const EMPTY=/^((?:log ?in|sign ?in|로그인)(?:\s*[•·|:–—-].*)?|instagram|facebook|access denied|just a moment.*|attention required.*|\d{3}\b.*|error|에러|오류)$/i;
+const EMPTY=/^((?:log ?in|sign ?in|로그인)(?:\s*[•·|:–—-].*)?|instagram|facebook|네이버|네이버 ?(?:지도|플레이스)|naver ?maps?|카카오 ?맵|kakao ?maps?|google ?(?:지도|maps)|access denied|just a moment.*|attention required.*|\d{3}\b.*|error|에러|오류)$/i;
 const metasOf=html=>{
  const metas={};for(const m of html.match(/<meta\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi)||[]){const at={};for(const a of m.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g))at[a[1].toLowerCase()]=a[2]??a[3]??a[4];const k=(at.property||at.name||'').toLowerCase();if(k&&at.content&&!metas[k])metas[k]=at.content}
  return metas
@@ -44,7 +44,9 @@ const shown=html=>{
 const look=async(t,end)=>{
  const u=good(t);if(isInsta(u)){const p=await post(u,end);if(p){const link='https://www.instagram.com/'+p.kind+'/'+p.id+'/';try{return{link,...shown(text(await get(link+'embed/captioned/',end)))}}catch{return{link,title:'',image:''}}}}
  const ask=ASK.find(a=>a[0].test(u.hostname));if(ask)try{const d=JSON.parse(text(await get(ask[1]+encodeURIComponent(u.href),end,'data')));if(d.title)return{title:[...plain(String(d.title))].slice(0,120).join(''),image:String(d.thumbnail_url||'')}}catch{}
- if(u.hostname==='blog.naver.com')u.hostname='m.blog.naver.com';const page=await get(u.href,end),html=text(page);return{title:title(html),image:image(html,page.url)}
+ if(u.hostname==='blog.naver.com')u.hostname='m.blog.naver.com';const page=await get(u.href,end),html=text(page);const name=title(html);
+ // A page that has no name of its own has only the site's own sign for a picture.
+ return{title:name,image:name?image(html,page.url):''}
 };
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','no-store');const from=req.headers['sec-fetch-site'];
