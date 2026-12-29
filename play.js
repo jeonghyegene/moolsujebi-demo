@@ -355,7 +355,7 @@ function bagOpen(){
 function sync(){
  if(!root)return;let got=[],bottle=null,opened=[];for(const p of A().todays()){const n=R.record(S,p.by,now(),p.d);if(n){got.push(p.by);bottle??=n.bottle;opened.push(...n.opened)}}
  if(!got.length)return;save();const isle=A().tab()==='isle'&&!Island.editing();if(isle&&!duel&&!hiding)scene();
- if(isle)note(740,.2);A().hop(got.includes(mine())?'해변에 모래쿠키가 왔어':ga(got[0])+' 사진을 남겨서 모래쿠키가 왔어');
+ if(isle)note(740,.2);A().hop(got.includes(mine())?'해변에 모래쿠키가 왔어요':ga(got[0])+' 사진을 남겨서 모래쿠키가 왔어요');
  if(BOTTLES&&isle&&bottle)setTimeout(()=>{ding();Walk.poke('bottle');say('우리 섬에 뭐가 떠내려왔어!')},2100)
 }
 function more(){const p=A().before().filter(p=>!S.recs.some(r=>r.d===p.d&&r.by===p.by)).pop();if(!p)return toast('더 불러올 사진이 없어요');const n=R.record(S,p.by,now(),p.d);save();shut();scene();note(740,.2);toast(md(p.d)+' 사진으로 모래쿠키가 하나 더 왔어요');if(BOTTLES&&n.bottle)setTimeout(()=>{ding();Walk.poke('bottle');say('우리 섬에 뭐가 떠내려왔어!')},2000)}
