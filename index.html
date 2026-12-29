@@ -847,8 +847,9 @@ let flow9=null;
 // The speed of a throw, in px per ms. It goes by the screen's own clock, since the page may be late in hearing of a move, takes every point the screen gives, leaves out the moment the finger rests before it sets off, and lays one line through the rest, so that a single shaky point decides nothing.
 const mark9=(p,e)=>{const l=e.getCoalescedEvents?.()||[];for(const q of l.length?l:[e])if(!p.l.length||q.timeStamp>=p.l.at(-1)[0])p.l.push([q.timeStamp,q.clientX]);while(p.l.length>2&&e.timeStamp-p.l[0][0]>100)p.l.shift()},
 speed9=(p,t)=>{let l=p.l;if(l.length<2||t-l.at(-1)[0]>70)return 0;let i=0;while(i<l.length-2&&Math.abs(l[i+1][1]-l[0][1])<5)i++;l=l.slice(i);const n=l.length,a=l.reduce((s,q)=>s+q[0],0)/n,b=l.reduce((s,q)=>s+q[1],0)/n;let x=0,y=0;for(const q of l){x+=(q[0]-a)*(q[1]-b);y+=(q[0]-a)**2}return y<16?0:x/y},
-// The speeds at which a throw takes a second photo, a third, and so on, on a phone 390 wide.
-far9=(v,w)=>1+[1.65,2.25,2.95,3.75,4.6].filter(x=>Math.abs(v)*390/w>=x).length;
+// The speeds at which a throw takes a second photo, a third, and so on, on a phone 390 wide. A short flick takes one photo however quick it is: only a finger that has gone LONG9 of the width throws further.
+// One flick right after another is someone going photo by photo, quicker each time, so there a throw has to be harder still.
+LONG9=.3,far9=(v,w,d,again)=>Math.abs(d)<w*LONG9?1:1+[2.4,3.1,3.8,4.6,5.4].filter(x=>Math.abs(v)*390/w>=x*(again?1.35:1)).length;
 // The days above move along with the photos, and the ring and the title name the day in the middle.
 const stream9=(p,l,v,dir)=>{
  const c=$('#cards'),W=c.clientWidth+36,all=[sel,...l],n=l.length,ks=range(),end=l[n-1],out=end<ks[0]||end>ks[1],f0=fp,f1=(out?ix(end):ix(anchor))-6,i0=ix(sel),span=ix(end)-i0,x0=p.s||0,D=-dir*n*W-x0,T=Math.min(1200,Math.max(420,2.2*Math.abs(D/v))),t0=performance.now();
@@ -876,7 +877,7 @@ for(const t of['pointerup','pointercancel'])document.addEventListener(t,()=>{con
 document.addEventListener('pointerdown',e=>{
  // A finger on the running photos stops them, and may drag or throw them on from there. So it is with a single photo on its way to its place: it counts as arrived, and no swipe is lost, however quickly one follows another.
  if(e.isPrimary&&area(e)==='cards'){const o=flow9||page?.end&&page.land&&page;
-  if(o){const c=$('#cards'),way=o.way,run9=!!flow9,r=o.land(true);if(run9||Math.abs(r)>=8){page={x:e.clientX-r,y:e.clientY,d:r,s:r,r,way,t:performance.now(),go:true,l:[[e.timeStamp,e.clientX]]};sides9(page,c);c.style.transform='translateX('+r+'px)';return}c.querySelectorAll(':scope>.side').forEach(x=>x.remove())}
+  if(o){const c=$('#cards'),way=o.way,run9=!!flow9,r=o.land(true);if(run9||Math.abs(r)>=8){page={x:e.clientX-r,y:e.clientY,d:r,s:r,r,way,one:!run9,t:performance.now(),go:true,l:[[e.timeStamp,e.clientX]]};sides9(page,c);c.style.transform='translateX('+r+'px)';return}c.querySelectorAll(':scope>.side').forEach(x=>x.remove())}
   // A first finger down while another seems to be: the page never heard of that one leaving.
   else if(page&&!page.end){const c=$('#cards');if(page.mo){page.mo.back();page.mo=mor9=null}page=null;c.style.transform='';c.querySelectorAll(':scope>.side').forEach(x=>x.remove())}}
  if(cam||gliding||hand||wide()||!sel||page||!e.isPrimary||area(e)!=='cards')return;mor9?.();page={x:e.clientX,y:e.clientY,d:0,t:performance.now(),go:false,l:[[e.timeStamp,e.clientX]]}});
@@ -895,7 +896,7 @@ for(const t of['pointerup','pointercancel'])document.addEventListener(t,e=>{
  // Thrown on from the way: the same way again, it goes one past the photo that was coming; the other way, to the one on that side.
  on=!!r&&Math.abs(v9)>.28&&Math.abs(far)>20&&v9*far>0,step=!on?1:far*p.way>0?r*p.way>0?2:1:r*far>0?1:0,n=(on?far:p.d)<0?1:-1,k=p.to[n>0?1:0],
  // Far enough or fast enough takes the photo over. A flick back the other way takes it back, however far it had gone.
- back=Math.abs(v9)>.35&&v9*p.d<0,go=t==='pointerup'&&!!k&&(on?step>0:!back&&(r?Math.abs(far)>24&&far*p.d>0:Math.abs(p.d)>w*.26||Math.abs(v9)>.28&&Math.abs(p.d)>20)),long=far9(v9,w)+step-1,
+ back=Math.abs(v9)>.35&&v9*p.d<0,go=t==='pointerup'&&!!k&&(on?step>0:!back&&(r?Math.abs(far)>24&&far*p.d>0:Math.abs(p.d)>w*.26||Math.abs(v9)>.28&&Math.abs(p.d)>20)),long=far9(v9,w,far,p.one)+step-1,
  take=keep=>{const[a,b]=range(),out=k<a||k>b,p7=fp;sel=k;if(out)anchor=k;keep9=!!keep;draw();on7(p7);if(out&&!still&&mode!=='1')$('#track')?.animate([{opacity:.2},{opacity:1}],320)},
  fin=()=>{if(page!==p)return;page=null;c.style.transform='';if(go){take();$('#app').scrollTo({top:0,behavior:still?'auto':'smooth'})}else c.querySelectorAll('.side').forEach(x=>x.remove())};
  if(t==='pointerup'&&n<0&&(on?far:p.d)>40&&!p.to[0])toast('올린 날짜가 없어요');
