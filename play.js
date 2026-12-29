@@ -247,7 +247,7 @@ function basket(tab='in'){
  card('<h2>쿠키 바구니</h2><div class="tabs"><button data-do="mtab" data-v="in" aria-pressed="'+(tab==='in')+'">보관한 쿠키 '+(wrap.length||'')+'</button><button data-do="mtab" data-v="out" aria-pressed="'+(tab==='out')+'">숨긴 쿠키 '+(out.length||'')+'</button></div><div class="its">'+(tab==='in'?hot+inn||'<p>찾은 쿠키는 여기에 모여요</p>':ot||'<p>아직 숨긴 쿠키가 없어요</p>')+'</div>'+(tab==='in'&&!h&&!inn?'<button class="lk9" data-do="gull">갈매기랑 찾기 연습하기</button>':'')+'<button class="go" data-do="write">쿠키 숨기기</button>')
 }
 let draft=null;
-function write(){draft={type:'쿠폰',text:'',how:'isle',cond:'now',spot:null};card('<h2>'+call(other())+'에게 뭘 줄까요?</h2><div class="tabs"><button data-do="ty" data-v="쿠폰" aria-pressed="true">쿠폰</button><button data-do="ty" data-v="쪽지" aria-pressed="false">쪽지</button></div><input id="ctx" maxlength="40" enterkeyhint="done" autocomplete="off" aria-label="쿠키에 넣을 한 줄" placeholder="내일 아침은 내가 차릴게"><button class="go" data-do="how">섬에 숨기기</button><button class="go g2" data-do="mailnow">바로 보내기</button>')}
+function write(){draft={type:'쿠폰',text:'',how:'isle',cond:'now',spot:null};card('<h2>'+call(other())+'에게 뭘 줄까요?</h2><div class="tabs"><button data-do="ty" data-v="쿠폰" aria-pressed="true">쿠폰</button><button data-do="ty" data-v="쪽지" aria-pressed="false">쪽지</button></div><div class="cap9 ck5"><textarea class="ttl9" id="ctx" rows="1" enterkeyhint="done" autocomplete="off" aria-label="쿠키에 넣을 한 줄" placeholder="내일 아침은 내가 차릴게"></textarea><small role="status"></small></div><button class="go" data-do="how">섬에 숨기기</button><button class="go g2" data-do="mailnow">바로 보내기</button>');line5('#ctx',40)}
 function cookieFrom(){return{id:S.nextId++,from:mine(),to:other(),type:draft.type,text:draft.text,how:draft.how,cond:draft.cond,set:now(),open:draft.cond==='now'?now():null,spot:draft.spot,found:null,opened:null,want:null,done:null,seen:[],hint:0}}
 function choose(edit){
  hiding={edit};shut();hush();Walk.mode('map');view('hide');Walk.room(60,190);Walk.view.home=false;Walk.view.px=Walk.view.pz=Walk.view.yaw=Walk.view.spin=0;Walk.view.zoom=1;Walk.view.el=1.15;$('#hides').innerHTML=Object.keys(SPOT).map((k,i)=>'<button data-do="hid" data-v="'+k+'">'+(i+1)+'</button>').join('');$('#hidet').innerHTML='<b>어디에 숨길까요?</b><span>번호를 누르면 바로 숨겨져요</span>';scene()
@@ -275,11 +275,14 @@ function pier(){
  card('<h2>물수제비 뜨기</h2><div class="pals face9"><span>'+art(mine())+'</span><span>'+art(other())+'</span></div><p>세기의 한판 승부!</p>'+(S.log.length?'':'<button class="lk9" data-do="prac">처음이면 연습부터 해볼까요?</button>')+'<button class="go" data-do="duo">한 폰으로 하기</button><button class="go g2" data-do="far">도전장 보내기</button>')
 }
 // The line that goes with a challenge is set before the first throw, and stays in sight while playing.
-function word9(){ask9('<h2>도전장 한마디<small>선택</small></h2><div class="cap9"><textarea class="ttl9" id="dbet" rows="1" enterkeyhint="done" autocomplete="off" aria-label="도전장 한마디" placeholder="예) 설거지 내기야"></textarea><small role="status"></small></div><button class="go" data-do="gofar">시작하기</button>','unword');let kept='',calm=0;
- // 20 letters, as in the diary: one more is not taken, the words tremble and a small line says why.
- $('#dbet').oninput=e=>{const t=e.target,w=t.parentNode;let v=t.value.replace(/\n/g,''),at=t.selectionStart-(t.value.length-v.length);
-  if(v.length>20){const old=kept.length>=20;at=Math.min(20,Math.max(0,at-(old?v.length-kept.length:0)));v=old?kept:v.slice(0,20);w.lastChild.textContent='20자까지 쓸 수 있어요';w.classList.add('full');clearTimeout(calm);calm=setTimeout(()=>w.classList.remove('full'),1600);navigator.vibrate?.(18);if(!calm9())t.animate?.([0,-5,5,-4,4,-2.5,2,-1,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:360})}
-  if(v!==t.value){t.value=v;t.setSelectionRange(at,at)}kept=v;t.style.height='auto';t.style.height=t.scrollHeight+1+'px'}}
+function word9(){ask9('<h2>도전장 한마디<small>선택</small></h2><div class="cap9"><textarea class="ttl9" id="dbet" rows="1" enterkeyhint="done" autocomplete="off" aria-label="도전장 한마디" placeholder="예) 설거지 내기야"></textarea><small role="status"></small></div><button class="go" data-do="gofar">시작하기</button>','unword');line5('#dbet',20)}
+// A line of words: so many letters. One more is not taken, the words tremble and a small line says why. A long one shrinks a little to stay within two lines, never below 17px.
+function line5(q,max){
+ const t=$(q),w=t.parentNode;let kept=t.value,calm=0;const fit=()=>{let z=24;do{t.style.fontSize=z+'px';t.style.lineHeight=Math.round(z*1.3)+'px';t.style.height='auto'}while(t.scrollHeight>97&&--z>=17);t.style.height=t.scrollHeight+1+'px'};
+ t.oninput=()=>{let v=t.value.replace(/\n/g,''),at=t.selectionStart-(t.value.length-v.length);
+  if(v.length>max){const old=kept.length>=max;at=Math.min(max,Math.max(0,at-(old?v.length-kept.length:0)));v=old?kept:v.slice(0,max);w.lastChild.textContent=max+'자까지 쓸 수 있어요';w.classList.add('full');clearTimeout(calm);calm=setTimeout(()=>w.classList.remove('full'),1600);navigator.vibrate?.(18);if(!calm9())t.animate?.([0,-5,5,-4,4,-2.5,2,-1,0].map(x=>({transform:'translateX('+x+'px)'})),{duration:360})}
+  if(v!==t.value){t.value=v;t.setSelectionRange(at,at)}kept=v;fit()}
+}
 function setDuel(far,first=mine(),bet=''){S.duel={id:S.nextId++,far,first,bet,th:[[],[]],state:'play'};save();atPier()}
 function resume(){atPier()}
 function atPier(prac){shut();hush();line(null);view('duel');duel={prac,pins:[],busy:false};$('#dw').textContent=!prac&&S.duel?.bet||'';Walk.pier(true);scene();duel.busy=true;on('#rings',0);on('#dh',0);on('#mist',0);$('#dt').innerHTML=$('#dots').innerHTML=$('#cnt').innerHTML='';const me9=duel;setTimeout(()=>duel===me9&&next(),850)}
