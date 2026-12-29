@@ -2,6 +2,7 @@
 const Jus=a=>{
 const{$,icon,esc,toast,tell9,sheet,acts,uid,today,plus,date,md,still,shrink}=a,KEY='isle.jus.v1',CATS=['맛집·카페','놀거리','여행','쇼핑','콘텐츠','생활·메모'],FREE=10,MOST={photo:10,note:3},DAY=864e5,pal=$('#pal'),root=$('#jus'),
 save=()=>{try{localStorage.setItem(KEY,JSON.stringify(J));return true}catch{return false}},mine=()=>a.phone(),name=by=>by===mine()?'나':a.name(),dot=by=>'<i class="jd '+(by===mine()?'me':'you')+'"></i>',wait=ms=>new Promise(ok=>setTimeout(ok,ms));
+const gram=t=>/^https?:\/\/([\w-]+\.)*instagram\.com\//i.test(t);
 let J=null;try{J=JSON.parse(localStorage.getItem(KEY))}catch{}
 if(!J?.items){
  const S=(ago,by,kind,o)=>({ago,by,kind,ex:1,...o}),I=(...l)=>l.map(n=>({s:'img/'+n+'.webp'}));
@@ -20,6 +21,8 @@ if(!J?.items){
   S(8,1,'link',{cat:'쇼핑',web:'turntable.example',title:'턴테이블 스피커 세트',memo:'거실에 두면 예쁠 듯',set:I('d3')})
  ].map(({ago,...o},i)=>({id:'e'+i,d:plus(today(),-ago),t:Date.now()-ago*DAY-i*6e4,...o}))};save()
 }
+// Nothing of an Instagram post is kept here but its address. What an earlier version kept is let go.
+{let n=0;for(const c of J.items)if(gram(c.url||'')&&c.set?.some(p=>p.og)){c.set=c.set.filter(p=>!p.og);if(!c.set.length)delete c.set;n++}if(n)save()}
 if(J.v!==2){J.v=2;J.ai={m:today().slice(0,7),n:0};save()}
 // Pictures live in the browser's own database, in a place apart from the diary's; the list only names them.
 const db=a.db('moolsujebi.jus'),pics=new Map,src=p=>p.s.startsWith('p:')?pics.get(p.s.slice(2))||'':p.s;
@@ -49,12 +52,16 @@ hit=(t,g)=>{if(!g?.words.length)return esc(t||'');const by=new RegExp('('+g.word
 // Only web addresses are ever opened. Shared text often has words around its address.
 link=t=>{try{const u=new URL(/^https?:\/\//i.test(t.trim())?t.trim():'https://'+t.trim());return/^https?:$/.test(u.protocol)&&/\.[a-z가-힣]{2,}$/i.test(u.hostname)?u:null}catch{return null}},
 web=c=>c.web||(c.url?link(c.url)?.hostname.replace(/^www\./,''):'')||'',clip=n=>icon('Link',n),
+// What a link is called while nobody has given it a title.
+isGram=c=>/(^|\.)instagram\.com$/.test(web(c)),isReel=c=>!!c.reel||/\/(reels?|tv)\//.test(c.real||c.url||''),called=c=>isGram(c)?'인스타그램 '+(isReel(c)?'릴스':'게시물'):web(c),
+// An Instagram post has no picture here, so Instagram's own sign stands before its title. The sign is the file of simple-icons (CC0), unchanged.
+sign=c=>isGram(c)?'<svg class="jgm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>':'',
 head=()=>V.find?'<div class="jq"><label class="in9">'+icon('Search',19)+'<input id="jq" type="text" enterkeyhint="search" autocomplete="off" aria-label="찾을 말" placeholder="제목, 메모, 이름으로 찾기" value="'+esc(V.q)+'"><button data-do="jwipe" aria-label="검색어 지우기"'+(V.q?'':' hidden')+'>'+icon('X',19)+'</button></label><button data-do="junfind">닫기</button></div>'
  :'<div class="hd"><h1>주섬주섬</h1><div class="hr"><button class="dt" data-do="jfind" aria-label="찾기">'+icon('Search',22)+'</button><button class="dt" data-do="jfilter" aria-label="보기 설정">'+icon('Sliders',22)+(V.who!=='전체'||V.type!=='전체'||V.order!=='최신순'?'<i></i>':'')+'</button><div class="sg9 jv" role="radiogroup" aria-label="보기 방식" style="--n:2;--i:'+(J.look==='grid'?0:1)+'"><i></i><button role="radio" data-do="jlook" data-v="grid" aria-label="썸네일로 보기" aria-checked="'+(J.look==='grid')+'">'+icon('LayoutGrid',18)+'</button><button role="radio" data-do="jlook" data-v="list" aria-label="목록으로 보기" aria-checked="'+(J.look!=='grid')+'">'+icon('List',19)+'</button></div></div></div>',
 many=c=>c.set?.length>1?c.set.length:0,
-card=(c,g)=>{const p=c.set?.[0],top='<span class="jt">'+dot(c.by)+esc(c.cat||'')+(many(c)?'<span class="jn">'+icon('Copy',12)+many(c)+'</span>':'')+'</span>',w=web(c)?'<span class="jw">'+clip(14)+'<span>'+esc(web(c))+'</span></span>':'',t=c.title||(p?c.memo:'');
- return'<button class="jk'+(p?' ph':c.kind==='memo'?' me0':'')+(c.id===fresh?' jnew':'')+'" data-do="jsee" data-id="'+c.id+'" aria-label="'+esc([name(c.by),c.cat,c.title||c.memo||web(c)].filter(Boolean).join(', '))+'">'+(p?'<img src="'+src(p)+'" alt="" decoding="sync">'+top+'<span class="jf0">'+w+'<b>'+hit(t,g)+'</b></span>':top+(t||c.kind==='link'&&!c.memo?'<b>'+hit(t||web(c),g)+'</b>':'')+(c.memo&&(c.kind==='memo'||!t)?'<p>'+hit(c.memo,g)+'</p>':'')+w)+'</button>'},
-row=(c,g)=>{const p=c.set?.[0];return'<button class="jr'+(c.id===fresh?' jnew':'')+'" data-do="jsee" data-id="'+c.id+'"><span>'+(c.title?'<b>'+hit(c.title,g)+'</b>':'')+'<span class="jm0">'+dot(c.by)+'<em>'+esc(name(c.by))+'</em>'+(c.cat?'<span>'+esc(c.cat)+'</span>':'')+(web(c)?'<span class="jw">'+clip(14)+'<span>'+esc(web(c))+'</span></span>':'')+'</span>'+(c.memo?'<p>'+hit(c.memo,g)+'</p>':'')+'</span>'+(p?'<span class="jh0"><img src="'+src(p)+'" alt="" decoding="sync">'+(many(c)?'<span class="jn">'+many(c)+'장</span>':'')+'</span>':'')+'</button>'};
+card=(c,g)=>{const p=c.set?.[0],top='<span class="jt">'+dot(c.by)+esc(c.cat||'')+(many(c)?'<span class="jn">'+icon('Copy',12)+many(c)+'</span>':'')+'</span>',w=web(c)?'<span class="jw">'+clip(14)+'<span>'+esc(web(c))+'</span></span>':'',t=c.title||(p?c.memo:''),ig=!p&&isGram(c);
+ return'<button class="jk'+(p?' ph'+(t||w?'':' bare'):ig?' ig':c.kind==='memo'?' me0':'')+(c.id===fresh?' jnew':'')+'" data-do="jsee" data-id="'+c.id+'" aria-label="'+esc([name(c.by),c.cat,c.title||c.memo||(c.url?called(c):web(c))].filter(Boolean).join(', '))+'">'+(p?'<img src="'+src(p)+'" alt="" decoding="sync">'+top+'<span class="jf0">'+w+'<b>'+(t?sign(c):'')+hit(t,g)+'</b></span>':top+(t||c.kind==='link'&&!c.memo?'<b>'+sign(c)+hit(t||called(c),g)+'</b>':'')+(c.memo&&(c.kind==='memo'||!t)?'<p>'+hit(c.memo,g)+'</p>':'')+w)+'</button>'},
+row=(c,g)=>{const p=c.set?.[0];return'<button class="jr'+(c.id===fresh?' jnew':'')+'" data-do="jsee" data-id="'+c.id+'"><span>'+(c.title||c.kind==='link'&&!c.memo?'<b>'+sign(c)+hit(c.title||called(c),g)+'</b>':c.memo?'':'<b class="no">제목 없는 사진</b>')+'<span class="jm0">'+dot(c.by)+'<em>'+esc(name(c.by))+'</em>'+(c.cat?'<span>'+esc(c.cat)+'</span>':'')+(web(c)?'<span class="jw">'+clip(14)+'<span>'+esc(web(c))+'</span></span>':'')+'</span>'+(c.memo?'<p>'+hit(c.memo,g)+'</p>':'')+'</span>'+(p?'<span class="jh0"><img src="'+src(p)+'" alt="" decoding="sync">'+(many(c)?'<span class="jn">'+many(c)+'장</span>':'')+'</span>':'')+'</button>'};
 let fresh='';
 // The words being typed are left alone: only what lies below them is drawn anew.
 const TABS=['전체',...CATS],asked=()=>V.find&&V.q.trim(),
@@ -103,12 +110,16 @@ detail=(c,calm)=>{
  open=c.id;play=false;const u=c.url&&link(c.url),e=insta(u)||c.real&&insta(link(c.real)),set=(c.set||[]).filter(p=>!e||!p.og),n=set.length;
  sheet('<h2 id="palt" class="jwho">'+dot(c.by)+esc(name(c.by))+'<small>'+esc([label(c.d),c.cat].filter(Boolean).join(', '))+'</small></h2>'+
  (n?'<div class="jsl" style="--r:'+Math.min(1.91,Math.max(.8,set[0].r||1))+'"><div class="jrail'+(c.ex?' cv':'')+'">'+set.map((p,i)=>'<img src="'+src(p)+'" alt="사진 '+(i+1)+'" decoding="sync" draggable="false">').join('')+'</div>'+(n>1?'<button data-do="jturn" data-v="-1" aria-label="앞 사진" hidden>'+icon('ChevronLeft',22)+'</button><button data-do="jturn" data-v="1" aria-label="다음 사진">'+icon('ChevronRight',22)+'</button><div aria-hidden="true">'+set.map((_,i)=>'<u'+(i?'':' class="on"')+'></u>').join('')+'</div>':'')+'</div>':'')+
- (e?'<div class="jig em" style="--r:'+Math.min(1.91,Math.max(.8,(c.set||[]).find(p=>p.og)?.r||.8)).toFixed(3)+'"><iframe src="'+esc(e)+'" title="인스타그램 게시물" scrolling="no" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>':c.reel?'<div class="jig"><header><img src="img/'+c.reel+'.webp" alt=""><div>'+esc(c.from)+'<small>인스타그램 릴스</small></div></header><button data-do="jopen" aria-label="릴스 보기"><img src="img/'+c.reel+'.webp" alt=""><svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button></div>':'')+
+ (e?'<div class="jig em" style="--r:'+'.8'+'"><iframe src="'+esc(e)+'" title="인스타그램 게시물" scrolling="no" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>':c.reel?'<div class="jig"><header><img src="img/'+c.reel+'.webp" alt=""><div>'+esc(c.from)+'<small>인스타그램 릴스</small></div></header><button data-do="jopen" aria-label="릴스 보기"><img src="img/'+c.reel+'.webp" alt=""><svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button></div>':'')+
  (c.title?'<div class="jbig">'+esc(c.title)+'</div>':'')+(c.memo?'<p class="jmemo">'+esc(c.memo)+'</p>':'')+
  (web(c)?'<div class="jlk go"><i>'+clip(19)+'</i><span>'+esc(web(c))+'</span><button class="pl9" data-do="jopen">열기</button></div>':'')+
- (c.by===mine()?'<button class="ok pri" data-do="jedit">수정하기</button><button class="del" data-do="jask">지우기</button>':''),calm)
+ (c.by===mine()?'<button class="ok pri" data-do="jedit">'+(has({title:c.title||'',memo:c.memo||''})?'수정하기':'제목·메모 적기')+'</button><button class="del" data-do="jask">지우기</button>':''),calm)
 };
 document.addEventListener('scroll',e=>{const r=e.target;if(!r.classList?.contains('jrail')||r.closest('#pal2'))return;const i=Math.round(r.scrollLeft/r.clientWidth),n=r.children.length;r.parentNode.querySelectorAll('u').forEach((u,k)=>u.classList.toggle('on',k===i));r.parentNode.querySelectorAll('button').forEach(b=>b.hidden=b.dataset.v==='1'?i>=n-1:i<=0)},true);
+
+// The frame of a post says how tall it is; what lies above and below the picture always is the same, so the rest is the picture.
+addEventListener('message',e=>{if(e.origin!=='https://www.instagram.com')return;const f=pal.querySelector('.jig.em iframe');if(!f||e.source!==f.contentWindow)return;let d=e.data;try{if(typeof d==='string')d=JSON.parse(d)}catch{return}
+ const h=+d?.details?.height,w=f.clientWidth,r=w/(h-210);if(d?.type==='MEASURE'&&h>260&&r>.84)f.parentNode.style.setProperty('--r',Math.min(1.91,r).toFixed(3))});
 
 // ---------- Adding and changing
 // F holds the sheet for adding, `cur` whatever is being written about: the memo, one of the photos, or a post being changed.
@@ -117,20 +128,20 @@ const blank=()=>({url:'',title:'',memo:'',cat:'',set:[]}),has=x=>!!(x.title.trim
 used=()=>{const m=today().slice(0,7);if(J.ai.m!==m)J.ai={m,n:0};return J.ai.n},left=()=>Math.max(0,FREE-used()),can=()=>F.shots.filter(x=>!busy(x)&&!x.done&&!(x.title.trim()&&x.memo.trim())).slice(0,left()),
 off=(d,n)=>'<button class="jo" data-do="jdrop" data-id="'+d+'" aria-label="이 사진 빼기"><i>'+icon('X',n)+'</i></button>',
 linkbox=x=>x.url?'<div class="jlk"><i>'+clip(19)+'</i><span>'+esc(x.url.replace(/^https?:\/\/(www\.)?/i,''))+'</span><button data-do="jurlx" aria-label="링크 빼기">'+icon('X',19)+'</button></div>':'<div class="jrow"><label class="in9"><input data-jf="url" type="url" inputmode="url" autocomplete="off" enterkeyhint="done" aria-label="링크" placeholder="링크"><small>선택</small></label>'+(CLIP?'<button data-do="jpaste">붙여넣기</button>':'')+'</div>',
-words=x=>'<label class="in9"><input data-jf="title" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-label="제목" placeholder="'+(x.og&&!x.title?'제목 가져오는 중':'제목')+'" value="'+esc(x.title)+'"><small></small></label><label class="in9 jm"><textarea data-jf="memo" rows="1" maxlength="1000" aria-label="메모" placeholder="'+(x.photo?'메모':'기억해 두고 싶은 내용')+'">'+esc(x.memo)+'</textarea><small></small></label>',
+words=x=>'<label class="in9"><input data-jf="title" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-label="제목" placeholder="'+(x.og&&!x.title&&!gram(x.url)?'제목 가져오는 중':'제목')+'" value="'+esc(x.title)+'"><small></small></label><label class="in9 jm"><textarea data-jf="memo" rows="1" maxlength="1000" aria-label="메모" placeholder="'+(x.photo?'메모':'기억해 두고 싶은 내용')+'">'+esc(x.memo)+'</textarea><small></small></label>',
 picname=x=>'사진'+(x.photo||x.set.length||x.ogi?'':'<em>선택</em>'),minis=x=>x.set.map((p,i)=>'<span><img src="'+(p.src||src(p))+'" alt="">'+(x.photo&&x.set.length<2?'':off(i,10))+'</span>').join('')+(x.ogi?'<span class="jgp" role="img" aria-label="사진 가져오는 중"></span>':'')+(x.set.length<MOST.note?'<button class="pl9" data-do="jpick">고르기</button>':''),
 // Only the row of pictures is drawn anew, so that nobody loses the line they are writing.
 repic=x=>{const e=cur===x&&!x.src&&pal.querySelector('.jfix .jp');if(e){e.innerHTML=minis(x);e.previousElementSibling.innerHTML=picname(x);marks()}},
 rest=(x,fix)=>'<div class="gr"><div class="rw"><span>'+picname(x)+'</span><div class="jp">'+(fix?'<span><img src="'+x.src+'" alt=""></span>':minis(x))+'</div></div><div class="rw"><span>카테고리'+(x.cat?'':'<em>선택</em>')+'</span></div><div class="opt9 jcat">'+CATS.map(n=>'<button data-do="jcatp" data-v="'+n+'" aria-pressed="'+(x.cat===n)+'">'+n+'</button>').join('')+'</div></div>',
 grow=()=>pal.querySelectorAll('.jm textarea').forEach(t=>{t.style.height='0';t.style.height=Math.max(74,t.scrollHeight)+'px'}),
-ready=()=>cur&&(cur.photo?has(cur):!!(cur.url||cur.typed&&link(cur.typed)||has(cur)||cur.set.length)),
-// A photo needs a title or a memo. While it has neither, both fields say so.
-marks=()=>{if(!cur)return;const must=!!cur.photo&&!has(cur);pal.querySelectorAll('.in9:has([data-jf=title],[data-jf=memo]) small').forEach(s=>{s.textContent=must?'둘 중 하나 필수':'선택';s.classList.toggle('must',must)});pal.querySelector('.sf .ok[data-do=jsave],.sf .ok[data-do=jupd]')?.classList.toggle('wait',!ready())},
+ready=()=>cur&&!!(cur.photo||cur.url||cur.typed&&link(cur.typed)||has(cur)||cur.set.length),
+// Nothing but the photo itself is asked for: words can wait.
+marks=()=>{if(!cur)return;pal.querySelectorAll('.in9:has([data-jf=title],[data-jf=memo]) small').forEach(s=>{s.textContent='선택'});pal.querySelector('.sf .ok[data-do=jsave],.sf .ok[data-do=jupd]')?.classList.toggle('wait',!ready())},
 said=x=>{const b=(w,h)=>'<i style="width:'+w+'%;height:'+h+'px"></i>',z=busy(x);return'<span>'+(x.title?'<span>'+esc(x.title)+'</span>':z?b(62,16):'<span class="q n">제목 입력</span>')+(can().includes(x)?'<em>AI 채우기 가능</em>':'')+'</span><span>'+(x.cat?esc(x.cat):z?b(26,12):'<span class="q">카테고리 선택</span>')+'</span><span>'+(x.memo?'<span>'+esc(x.memo.replace(/\s*\n\s*/g,' '))+'</span>':z?b(80,13):'<span class="q n">메모 입력</span>')+'</span>'},
 foot=()=>{
- const f=pal.querySelector('.sf'),n=F.shots.length,ok=F.shots.filter(has).length,k=F.tab==='photo'?can().length:0,z=F.shots.some(busy);
+ const f=pal.querySelector('.sf'),n=F.shots.length,k=F.tab==='photo'?can().length:0,z=F.shots.some(busy);
  if(F.tab==='photo'&&!n)f.innerHTML='<button class="ok pri" data-do="jpick">사진 추가</button>';
- else if(F.tab==='photo')f.innerHTML=(k&&!z?'<button class="del mint" data-do="jai">'+icon('Sparkle',19)+'AI로 '+(k>1?k+'장 ':'')+'채우기</button>':'')+'<button class="ok pri'+(ok?'':' wait')+'" data-do="jsave"'+(z?' disabled':'')+'>'+(n>1?(ok||n)+'장 ':'')+'담기</button>';
+ else if(F.tab==='photo')f.innerHTML=(k&&!z?'<button class="del mint" data-do="jai">'+icon('Sparkle',19)+'AI로 '+(k>1?k+'장 ':'')+'채우기</button>':'')+'<button class="ok pri" data-do="jsave"'+(z?' disabled':'')+'>'+(n>1?n+'장 ':'')+'담기</button>';
  else f.innerHTML='<button class="ok pri" data-do="jsave">담기</button>'
 },
 offer=()=>{pal.querySelector('.jb')?.remove();if(F.copied&&F.copied!==nope&&(F.tab==='photo'?!F.shots.length:!F.note.url))pal.querySelector('.sf').insertAdjacentHTML('beforebegin','<div class="jb"><div><span>복사한 링크를 붙여넣을까요?</span><button data-do="jpaste">붙여넣기</button><button data-do="jnope" aria-label="붙여넣지 않기">'+icon('X',18)+'</button></div></div>')},
@@ -141,28 +152,26 @@ paint=()=>{
  foot();offer();marks();grow()
 },
 // While AI writes, only the words of its rows change.
-touch=()=>{if(!F||F.tab!=='photo'||!pal.querySelector('.jtabs'))return;pal.querySelectorAll('.jx').forEach(e=>{const x=F.shots.find(x=>x.id===e.dataset.id);if(x){e.querySelector('.ja').innerHTML=said(x);e.firstChild.disabled=busy(x);e.classList.toggle('bad',!!F.warn&&!has(x)&&!busy(x))}});const l=pal.querySelector('.jz>:last-child b');if(l)l.textContent=left();foot()},
+touch=()=>{if(!F||F.tab!=='photo'||!pal.querySelector('.jtabs'))return;pal.querySelectorAll('.jx').forEach(e=>{const x=F.shots.find(x=>x.id===e.dataset.id);if(x){e.querySelector('.ja').innerHTML=said(x);e.firstChild.disabled=busy(x)}});const l=pal.querySelector('.jz>:last-child b');if(l)l.textContent=left();foot()},
 adder=calm=>{sheet('<h2 id="palt">주섬주섬에 담기</h2><p></p><button class="ok pri">담기</button>',calm);const i=F.tab==='photo'?0:1;pal.querySelector('.sb').classList.add('jfix');pal.querySelector('.sh').insertAdjacentHTML('afterend','<div class="sg9 jtabs" role="radiogroup" aria-label="무엇을 담을까요?" style="--n:2;--i:'+i+'"><i></i>'+['사진·스크린샷','메모·링크'].map((t,k)=>'<button role="radio" data-do="jtab" data-v="'+(k?'note':'photo')+'" aria-checked="'+(k===i)+'">'+t+'</button>').join('')+'</div>');paint()},
 // The phone's own album. It belongs to the page, so the sheet may be drawn again while it is open.
 album=()=>{const f=document.createElement('input');f.type='file';f.accept='image/*';f.multiple=true;f.hidden=true;f.onchange=async()=>{const all=[...f.files];f.remove();if(!all.length)return;const at=cur,note=at?.set,room=note?MOST.note-at.set.length:MOST.photo-F.shots.length,l=all.slice(0,room);let bad=0;const got=[];
   for(const x of l){const u=URL.createObjectURL(x);try{const m=new Image();await new Promise((ok,no)=>{m.onload=ok;m.onerror=no;m.src=u});const[s,r]=shrink(m,m.naturalWidth,m.naturalHeight,false);got.push({src:s,r})}catch{bad++}URL.revokeObjectURL(u)}
-  if(!pal.open||!pal.querySelector('.jfix'))return;if(note){if(cur===at){at.set.push(...got);again()}}else if(F&&pal.querySelector('.jtabs')){F.warn=false;F.shots.push(...got.map(p=>({...p,id:uid(),photo:true,title:'',memo:'',cat:'',step:''})));paint()}
+  if(!pal.open||!pal.querySelector('.jfix'))return;if(note){if(cur===at){at.set.push(...got);again()}}else if(F&&pal.querySelector('.jtabs')){F.shots.push(...got.map(p=>({...p,id:uid(),photo:true,title:'',memo:'',cat:'',step:''})));paint()}
   if(bad)tell9('열 수 없는 사진이 있어요');else if(all.length>room)tell9((note?MOST.note:MOST.photo)+'장까지 담을 수 있어서 앞에서부터 '+room+'장만 넣었어요')};document.body.append(f);f.click()},
 // Changing a post and writing about one chosen photo share a form: title, memo, the picture small, category.
 form=(x,fix,calm)=>{cur=x;sheet('<h2 id="palt">수정하기</h2>'+words(x)+(x.kind==='link'?linkbox(x):'')+rest(x,fix)+'<button class="ok pri" data-do="'+(fix?'jdone':'jupd')+'">'+(fix?'완료':'저장')+'</button>',calm);pal.querySelector('.sb').classList.add('jfix');marks();grow()},
 again=()=>{if(F&&cur===F.note)paint();else if(cur)form(cur,false,true)},
 put=async()=>{
- const photo=F.tab==='photo',now=Date.now(),rows=photo?F.shots.filter(has):[F.note],made=[];
+ const photo=F.tab==='photo',now=Date.now(),rows=photo?F.shots:[F.note],made=[];
  try{for(const[i,x]of rows.entries()){const set=await store(photo?[{src:x.src,r:x.r}]:x.set);made.push({id:uid(),by:mine(),d:today(),t:now-i,kind:photo?'photo':x.url?'link':set.length?'photo':'memo',cat:x.cat,title:x.title.trim(),memo:x.memo.trim(),...(x.url?{url:x.url}:{}),...(x.url&&x.real?{real:x.real}:{}),...(set.length?{set}:{})})}}catch{return tell9('사진을 저장하지 못했어요. 다시 눌러주세요')}
  J.items.unshift(...made);if(!save()){J.items.splice(0,made.length);return tell9('저장하지 못했어요. 다시 눌러주세요')}
- Object.assign(V,{cat:'전체',who:'전체',type:'전체',order:'최신순',find:false,q:''});fresh=made[0].id;setTimeout(()=>fresh='',600);const more=photo?F.shots.filter(x=>!rows.includes(x)):[];draw();up();if(!photo)F.note.saved=made[0].id;
- // Those still without a word stay in the sheet, to be written about or taken out.
- if(more.length){F.shots=more;F.warn=false;paint();pal.querySelector('.sb').scrollTop=0;return tell9(made.length+'장 담았어요. 남은 '+more.length+'장은 제목이나 메모를 적어주세요')}
+ Object.assign(V,{cat:'전체',who:'전체',type:'전체',order:'최신순',find:false,q:''});fresh=made[0].id;setTimeout(()=>fresh='',600);draw();up();if(!photo)F.note.saved=made[0].id;
  F=cur=null;pal.close();toast('담았어요')
 },
 // This demo has no AI behind it, so what it writes says plainly that it is an example.
 fill=async()=>{
- const l=can();if(!l.length||F.shots.some(busy))return;const me=F;used();J.ai.n+=l.length;save();F.warn=false;for(const x of l)x.step='ai';touch();await wait(still?0:1300);
+ const l=can();if(!l.length||F.shots.some(busy))return;const me=F;used();J.ai.n+=l.length;save();for(const x of l)x.step='ai';touch();await wait(still?0:1300);
  const T='제목 예시',M='AI가 사진을 보고 쓴 메모가 여기에 들어가요',title=l.map(x=>x.title.trim()?0:1),memo=l.map(x=>x.memo.trim()?0:1);
  for(let i=1;i<=T.length+M.length&&!still;i++){if(F!==me)return;l.forEach((x,k)=>{x.step='type';if(title[k])x.title=T.slice(0,i);if(memo[k])x.memo=M.slice(0,Math.max(0,i-T.length))});touch();await wait(30)}
  l.forEach((x,k)=>{x.step='';x.done=true;if(title[k])x.title=T;if(memo[k])x.memo=M});if(F===me)touch()
@@ -180,7 +189,9 @@ pick=t=>{let m=t.match(/https?:\/\/\S+/i)?.[0];m=m?.match(SHORT)?.[1]||m;return 
 MAPS=/(^|\.)(naver\.me|map\.naver\.com|place\.naver\.com|kko\.to|kko\.kakao\.com|map\.kakao\.com|maps\.app\.goo\.gl)$/i,TAG=/^\[\s*(네이버\s*지도|네이버\s*플레이스|카카오\s*맵|카카오\s*지도|naver\s*map|kakao\s*map)\s*\]\s*/i,
 around=(t,u)=>{const l=t.replace(/https?:\/\/\S+/gi,m=>'\n'+(SHORT.test(m)?m.replace(SHORT,''):'')).split(/[\r\n]+/).map(s=>s.trim()).filter(Boolean),map=l.some(s=>TAG.test(s))||MAPS.test(u.hostname),w=l.map(s=>s.replace(TAG,'')).filter(s=>s&&!/^\[[^\]]*\]$/.test(s)),two=map&&w.length===1&&w[0].match(WHERE);if(two)w.splice(0,1,two[1],two[2]);return{map,first:(w[0]||'').slice(0,120),rest:w.slice(1).join('\n').slice(0,1000)}},
 setUrl=(t,loud)=>{const u=pick(t);if(!u){if(loud)tell9('복사한 링크가 없어요');return false}cur.url=u.href;delete cur.typed;nope=u.href;
- const w=around(t,u);cur.words=/https?:/i.test(t)?w.first:'';if(w.map&&cur.words){if(!cur.title.trim())cur.title=cur.ogt=w.first;if(!cur.memo.trim()&&w.rest)cur.memo=cur.ogm=w.rest}delete cur.real;grab(cur);if(!cur.set.length)grabPic(cur);again();return true},
+ const w=around(t,u);cur.words=/https?:/i.test(t)?w.first:'';if(w.map&&cur.words){if(!cur.title.trim())cur.title=cur.ogt=w.first;if(!cur.memo.trim()&&w.rest)cur.memo=cur.ogm=w.rest}delete cur.real;
+ // An Instagram post shows itself in its own frame, so neither its words nor its picture are taken. Only a shared link is asked where it leads.
+ if(!gram(u.href)){grab(cur);if(!cur.set.length)grabPic(cur)}else if(!insta(u))grab(cur);else{cur.og=cur.ogi=false;if(cur.words&&!cur.title.trim())cur.title=cur.ogt=cur.words}again();return true},
 // A copied address may lie there as an address and not as words, so both are looked for.
 copied=async()=>{const c=navigator.clipboard,at=performance.now();let said='',u='';
  // The words and the address may have been copied as two things, so all of them are read.
@@ -215,10 +226,10 @@ Object.assign(acts,{
  jedit(){const c=find(open);if(c)pal.over(()=>form({...blank(),...c,url:c.url||(c.web||''),set:[...c.set||[]],photo:c.kind==='photo'}))},
  jask(){pal.over(()=>sheet('<h2 id="palt">이 글을 지울까요?</h2><p style="margin-top:6px">'+esc(a.jo('과','와'))+' 함께 보던 화면에서도 사라져요.</p><button class="ok red" data-do="jdel">지우기</button><button class="del gray" data-do="shutpal">그대로 두기</button>'))},
  jdel(){J.items=J.items.filter(c=>c.id!==open);save();tidy();pal.away();list();toast('지웠어요')},
- async jupd(){const c=find(open),x=cur;if(!c||!x)return;if(!ready())return tell9(x.photo?'제목이나 메모 중 하나는 필수예요':'하나는 적어주세요');let set;try{set=await store(x.set)}catch{return tell9('사진을 저장하지 못했어요. 다시 눌러주세요')}
+ async jupd(){const c=find(open),x=cur;if(!c||!x)return;if(!ready())return tell9('하나는 적어주세요');let set;try{set=await store(x.set)}catch{return tell9('사진을 저장하지 못했어요. 다시 눌러주세요')}
   if(x.typed&&!x.url)x.url=link(x.typed)?.href||'';const o={...c,title:x.title.trim(),memo:x.memo.trim(),cat:x.cat};if(set.length)o.set=set;else delete o.set;if(c.url||c.web){if(!x.url){delete o.url;delete o.web;delete o.reel;delete o.real;o.kind=set.length?'photo':'memo'}else if(x.url!==c.web&&x.url!==c.url){o.url=x.url;delete o.web;delete o.reel;delete o.real;if(x.real)o.real=x.real}}
   J.items[J.items.indexOf(c)]=o;save();tidy();cur=null;pal.away();list();toast('수정했어요')},
- jadd(){F={tab:'photo',shots:[],note:blank(),warn:false};adder();peek()},jtab(b){if(F.tab===b.dataset.v)return;F.tab=b.dataset.v;const l=[...b.parentNode.querySelectorAll('button')];b.parentNode.style.setProperty('--i',l.indexOf(b));l.forEach(x=>x.setAttribute('aria-checked',x===b));pal.querySelector('.sb').scrollTop=0;paint()},
+ jadd(){F={tab:'photo',shots:[],note:blank()};adder();peek()},jtab(b){if(F.tab===b.dataset.v)return;F.tab=b.dataset.v;const l=[...b.parentNode.querySelectorAll('button')];b.parentNode.style.setProperty('--i',l.indexOf(b));l.forEach(x=>x.setAttribute('aria-checked',x===b));pal.querySelector('.sb').scrollTop=0;paint()},
  jpick:album,jdrop(b){if(cur){cur.set.splice(+b.dataset.id,1);return again()}F.shots=F.shots.filter(x=>x.id!==b.dataset.id);paint()},
  jone(b){const x=F.shots.find(x=>x.id===b.dataset.id);if(x&&!busy(x))pal.over(()=>form(x,true),()=>{adder(true);touch()})},jdone(){pal.close()},
  jcatp(b){if(!cur)return;const v=b.dataset.v;cur.cat=cur.cat===v?'':v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===cur.cat));const t=b.parentNode.previousElementSibling.querySelector('span');t.innerHTML='카테고리'+(cur.cat?'':'<em>선택</em>')},
@@ -232,7 +243,7 @@ Object.assign(acts,{
   if(!cur||setUrl(t))return;
   // Words without an address, such as where a place is, go to the memo.
   cur.memo=(cur.memo.trim()?cur.memo.trimEnd()+'\n':'')+t.slice(0,1000);again();tell9('링크가 없어서 메모에 넣었어요')},
- jsave(){if(!F)return;if(F.tab==='photo'){if(!F.shots.some(has)){F.warn=true;touch();pal.querySelector('.jx.bad')?.scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'});return tell9('제목이나 메모 중 하나는 필수예요')}}else{if(F.note.typed&&!F.note.url)F.note.url=link(F.note.typed)?.href||'';if(!ready())return tell9('하나만 적어도 담을 수 있어요')}if(F.going)return;F.going=true;const f=F;put().finally(()=>f.going=false)}
+ jsave(){if(!F)return;if(F.tab==='photo'){if(!F.shots.length)return}else{if(F.note.typed&&!F.note.url)F.note.url=link(F.note.typed)?.href||'';if(!ready())return tell9('하나만 적어도 담을 수 있어요')}if(F.going)return;F.going=true;const f=F;put().finally(()=>f.going=false)}
 });
 draw();
 return{draw,V}

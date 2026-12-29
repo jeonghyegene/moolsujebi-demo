@@ -32,7 +32,7 @@
 :is(#pal,#pal2)>.jtabs button{height:38px;font-size:15px}
 :is(#pal,#pal2) .jfix .in9{flex:none;height:auto;min-height:46px;margin-bottom:8px;cursor:text}.jrow{display:flex;gap:7px}:is(#pal,#pal2) .jrow .in9{flex:1}.jrow>button{flex:none;height:46px;padding:0 14px;border-radius:14px;background:#f1f2f4;color:#4d5157;font-size:15px;font-weight:600}
 .in9.jm{align-items:flex-start}.in9 textarea{flex:1;min-width:0;height:74px;min-height:74px;max-height:none;margin:0;padding:12px 2px;border:0;background:none;outline:0!important;resize:none;overflow:hidden;font-family:inherit;font-size:16px;font-weight:600;line-height:23px;letter-spacing:inherit;color:#22252a}.in9 textarea::placeholder{color:#a9b3bc;font-weight:500}.in9.jm small{padding-top:13px}
-.jfix .in9 small{flex:none;display:none;margin-left:8px;font-size:14px;font-weight:500}.jfix .in9:has(:placeholder-shown) small{display:block}.jfix .in9 small.must{font-weight:600;color:oklch(from var(--cam) min(l,.5) c h)}
+.jfix .in9 small{flex:none;display:none;margin-left:8px;font-size:14px;font-weight:500}.jfix .in9:has(:placeholder-shown) small{display:block}
 .jfix .gr{padding-bottom:0}.jfix .gr .rw{cursor:default;padding-right:0}.jp{display:flex;align-items:center;gap:8px}.jp span{position:relative;width:44px;height:44px}.jp img{width:44px;height:44px;border-radius:12px;object-fit:cover;display:block}
 .jcat.opt9{justify-content:flex-start;gap:7px 6px;padding:0 0 15px}.jcat.opt9 button{height:38px;padding:0 13px;background:#fff}.jcat.opt9 [aria-pressed=true]{background:#dfe2e6}
 .jlk{display:flex;align-items:center;gap:11px;height:62px;margin-bottom:8px;padding:0 4px 0 9px;border-radius:18px;background:#f4f5f6}.jlk i{flex:none;width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;color:#59636c}.jlk>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;color:#3f474e;letter-spacing:-.01em}.jlk>button:last-child{flex:none;width:44px;height:44px;color:#8995a0}
@@ -41,7 +41,7 @@
 .jz{display:flex;justify-content:space-between;height:22px;margin:-2px 2px 0!important;font-size:14px;line-height:22px;color:#59636c;white-space:nowrap}.jz b{font-weight:700;color:oklch(from var(--cam) min(l,.5) c h)}
 .jx{position:relative;margin:0 2px}.jx+.jx{border-top:1px solid #eceef0}.jx>button:first-child{display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;height:106px;text-align:left}.jx>button:first-child>img,.jx .js{flex:none;width:80px;height:80px;margin-right:4px;border-radius:18px;object-fit:cover}
 .ja{flex:1;min-width:0}.ja>span{display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap}.ja span span{overflow:hidden;text-overflow:ellipsis}.ja>:nth-child(1){height:26px;font-size:17px;font-weight:680;letter-spacing:-.035em}.ja>:nth-child(2){height:23px;font-size:14px;font-weight:600;color:#59636c}.ja>:nth-child(3){height:24px;font-size:15px;font-weight:500;color:#3f474e}
-.ja .q{color:#7c8791;font-weight:550}.jx.bad .q.n{color:#d22f3d}.ja em{flex:none;font-style:normal;font-size:12.5px;font-weight:600;line-height:24px;padding:0 8px;border-radius:8px;letter-spacing:-.03em;background:color-mix(in srgb,var(--cam) 13%,#fff);color:oklch(from var(--cam) min(l,.47) c h)}
+.ja .q{color:#7c8791;font-weight:550}.ja em{flex:none;font-style:normal;font-size:12.5px;font-weight:600;line-height:24px;padding:0 8px;border-radius:8px;letter-spacing:-.03em;background:color-mix(in srgb,var(--cam) 13%,#fff);color:oklch(from var(--cam) min(l,.47) c h)}
 .ja i{display:block;height:13px;border-radius:8px;background:#e2e5e8 linear-gradient(100deg,#e2e5e8 35%,#f4f5f6 50%,#e2e5e8 65%) 0 0/200% 100%;animation:jwv 1.3s linear infinite}@keyframes jwv{from{background-position:180% 0}to{background-position:-80% 0}}
 .jo{position:absolute!important;width:44px;height:44px;right:-13px;top:-1px;display:grid!important;place-items:center}.jo i{width:24px;height:24px;border-radius:50%;background:#fff;color:#59636c;display:grid;place-items:center;box-shadow:0 1px 6px #0b1d2a47}.jp .jo{top:-18px;right:-18px}.jp .jo i{width:20px;height:20px}
 .ju{height:52px;margin:8px 2px 0;border-radius:20px;background:#f1f2f4;font-size:15.5px;font-weight:600;color:#4d5157;gap:6px}
@@ -73,3 +73,7 @@
 .jsw{position:relative;flex:1;display:flex;flex-direction:column}.jside{position:absolute;width:100%;display:flex;flex-direction:column}.jgo button{transform:none!important}
 .ju:disabled{background:none;color:#59636c;font-weight:500;cursor:default}.ju:disabled:active{transform:none}
 .jp .jgp{border-radius:12px;background:#e2e5e8 linear-gradient(100deg,#e2e5e8 35%,#f4f5f6 50%,#e2e5e8 65%) 0 0/200% 100%;animation:jwv 1.3s linear infinite}
+/* An Instagram post, which brings no picture of its own */
+.jk.ig{background:#fbeff1}.jk.ig .jw{color:#7a4a55}.jgm{display:inline-block;width:17px;height:17px;margin-right:6px;vertical-align:-2.5px;color:#22252a}.ph .jgm{color:#fff}
+/* A photo without words is left as bright as it is */
+.jk.ph.bare::after{background:linear-gradient(#0b1d2a5c,#0b1d2a00 32%)}.jr b.no{color:#7c8791;font-weight:550}
