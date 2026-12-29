@@ -63,7 +63,7 @@ function foot9(l){
  f.replaceChildren(...l.filter(x=>x.matches('.no')&&x.dataset.do!=='shut'),...l.filter(x=>x.matches('.go')));for(const x of l)if(!f.contains(x))x.remove();
  f.classList.toggle('none',!f.children.length)
 }
-function card(html,dim=true,then){if(!sheet)openAt=performance.now();sheet=true;if(bell9){bell9.remove();bell9=null}after=then||null;drop();frame9(html,dim);$('#sheet').classList.toggle('dim',dim);on('#sheet',1);on('#act',0);$('#card h2')?.focus({preventScroll:true})}
+function card(html,dim=true,then){if(!sheet)openAt=performance.now();sheet=true;if(bell9){bell9.remove();bell9=null}after=then||null;drop();frame9(html,dim);$('#sheet').classList.toggle('dim',dim);on('#sheet',1);document.querySelector('#play9').classList.add('lift5');on('#act',0);$('#card h2')?.focus({preventScroll:true})}
 // A small question laid over the sheet that asked it: that one steps back, and comes forward again when the question is answered.
 const RISE={duration:380,easing:'cubic-bezier(.2,.9,.25,1)',fill:'both'},copy9=(e,cls)=>{const s=$('#sheet'),u=e.cloneNode(true),a=e.getBoundingClientRect(),b=s.getBoundingClientRect(),x=e.querySelector('.sb'),y=u.querySelector('.sb');u.inert=true;u.classList.add(cls);u.style.cssText='left:'+(a.left-b.left)+'px;top:'+(a.top-b.top)+'px;width:'+a.width+'px;height:'+a.height+'px';s.append(u);if(x&&y)y.scrollTop=x.scrollTop;return u};
 function ask9(html,back){
@@ -76,7 +76,7 @@ function unask9(){
  const u=$('.und9'),e=$('#card');if(!u)return;const to=u.to9;e.classList.remove('top9');if(!calm9()){const t=copy9(e,'gone9');t.animate([{transform:'none'},{transform:'translateY(105%)'}],{duration:300,easing:'cubic-bezier(.5,0,.8,.5)',fill:'both'}).onfinish=()=>t.remove();e.animate([{transform:to,filter:'brightness(.72)'},{transform:'none',filter:'brightness(1)'}],{duration:340,easing:'cubic-bezier(.3,.7,.3,1)'})}
  u.remove()
 }
-function shut(){sheet=false;on('#sheet',0);setTimeout(()=>{if(!sheet){$('.und9')?.remove();$('#card').classList.remove('top9')}},300);if(solo)setTimeout(()=>solo&&!sheet&&home9(),320);const f=after;after=null;f?.()}
+function shut(){sheet=false;on('#sheet',0);setTimeout(()=>{if(!sheet){document.querySelector('#play9').classList.remove('lift5');$('.und9')?.remove();$('#card').classList.remove('top9')}},300);if(solo)setTimeout(()=>solo&&!sheet&&home9(),320);const f=after;after=null;f?.()}
 // ---------- The island in both views ----------
 // The bottles rest for now: true brings them back. What lies inside is still to be decided.
 const BOTTLES=false;
