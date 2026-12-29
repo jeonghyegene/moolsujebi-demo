@@ -71,3 +71,4 @@
 /* The list in view and, while a finger moves it, the category next to it. */
 .jsw{position:relative;flex:1;display:flex;flex-direction:column}.jside{position:absolute;width:100%;display:flex;flex-direction:column}.jgo button{transform:none!important}
 .ju:disabled{background:none;color:#59636c;font-weight:500;cursor:default}.ju:disabled:active{transform:none}
+.jp .jgp{border-radius:12px;background:#e2e5e8 linear-gradient(100deg,#e2e5e8 35%,#f4f5f6 50%,#e2e5e8 65%) 0 0/200% 100%;animation:jwv 1.3s linear infinite}

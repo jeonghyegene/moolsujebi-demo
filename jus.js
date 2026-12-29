@@ -25,7 +25,7 @@ if(J.v!==2){J.v=2;J.ai={m:today().slice(0,7),n:0};save()}
 const db=a.db('moolsujebi.jus'),pics=new Map,src=p=>p.s.startsWith('p:')?pics.get(p.s.slice(2))||'':p.s;
 (async()=>{try{const ids=await db('readonly',t=>t.getAllKeys()),all=await db('readonly',t=>t.getAll()),used=new Set(J.items.flatMap(c=>(c.set||[]).map(p=>p.s.slice(2))));ids.forEach((k,i)=>used.has(k)?pics.set(k,all[i]):db('readwrite',t=>t.delete(k)).catch(()=>{}));if(pics.size)list()}catch{}})();
 // Keeps the new pictures of a set, then says how each is named in the list.
-const store=async set=>{const l=[];for(const p of set){if(p.s){l.push(p);continue}const id=uid();await db('readwrite',t=>t.put(p.src,id));pics.set(id,p.src);l.push({s:'p:'+id,r:p.r})}return l},
+const store=async set=>{const l=[];for(const p of set){if(p.s){l.push(p);continue}const id=uid();await db('readwrite',t=>t.put(p.src,id));pics.set(id,p.src);l.push({s:'p:'+id,r:p.r,...(p.og?{og:1}:{})})}return l},
 tidy=()=>{const used=new Set(J.items.flatMap(c=>(c.set||[]).map(p=>p.s.slice(2))));for(const k of[...pics.keys()])if(!used.has(k)){pics.delete(k);db('readwrite',t=>t.delete(k)).catch(()=>{})}};
 
 const V={cat:'전체',who:'전체',type:'전체',order:'최신순',find:false,q:'',top:0},SETS=()=>[['order','순서',['최신순','오래된순']],['who','올린 사람',['전체','나',a.name()]],['type','종류',['전체','사진','링크','메모']]],
@@ -42,7 +42,7 @@ ask=q=>{
  }
  if(raw&&g.who<0&&!g.when&&!g.kind&&!g.words.length)g.words=raw.split(/\s+/);return g
 },
-isKind=(c,k)=>k==='사진'?!!c.set?.length:c.kind==={링크:'link',메모:'memo'}[k],
+isKind=(c,k)=>k==='사진'?!!c.set?.some(p=>!p.og):c.kind==={링크:'link',메모:'memo'}[k],
 shown=(g,cat=V.cat)=>{const wd=(date(today()).getDay()+6)%7,when=n=>({오늘:n===0,어제:n===1,그저께:n===2,이번주:n<=wd,지난주:n>wd&&n<=wd+7})[g?.when]??true;
  return J.items.filter(c=>(cat==='전체'||c.cat===cat)&&(V.who==='전체'||name(c.by)===V.who)&&(V.type==='전체'||c.kind==={사진:'photo',링크:'link',메모:'memo'}[V.type])&&(!g||(g.who<0||c.by===g.who)&&when(ago(c.d))&&(!g.kind||isKind(c,g.kind))&&g.words.every(w=>[c.title,c.memo,web(c),c.cat,name(c.by)].join(' ').toLowerCase().includes(w)))).sort((x,y)=>(V.order==='최신순'?1:-1)*(x.d===y.d?y.t-x.t:x.d<y.d?1:-1))},
 hit=(t,g)=>{if(!g?.words.length)return esc(t||'');const by=new RegExp('('+g.words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');return(t||'').split(by).filter(Boolean).map(x=>g.words.includes(x.toLowerCase())?'<mark>'+esc(x)+'</mark>':esc(x)).join('')},
@@ -100,9 +100,9 @@ const draw=()=>{root.style.minHeight='';root.innerHTML=head()+'<div class="jl" s
 let open=null,play=false;
 const insta=u=>{const m=/(?:^|\.)instagram\.com$/i.test(u?.hostname||'')&&u.pathname.match(/\/(p|reel|reels|tv)\/([\w-]+)/);return m?'https://www.instagram.com/'+(m[1]==='p'?'p':'reel')+'/'+m[2]+'/embed/':''},
 detail=(c,calm)=>{
- open=c.id;play=false;const u=c.url&&link(c.url),e=insta(u),n=c.set?.length||0;
+ open=c.id;play=false;const u=c.url&&link(c.url),e=insta(u),set=(c.set||[]).filter(p=>!e||!p.og),n=set.length;
  sheet('<h2 id="palt" class="jwho">'+dot(c.by)+esc(name(c.by))+'<small>'+esc([label(c.d),c.cat].filter(Boolean).join(', '))+'</small></h2>'+
- (n?'<div class="jsl" style="--r:'+Math.min(1.5,Math.max(.8,c.set[0].r||1))+'"><div class="jrail'+(c.ex?' cv':'')+'">'+c.set.map((p,i)=>'<img src="'+src(p)+'" alt="사진 '+(i+1)+'" decoding="sync" draggable="false">').join('')+'</div>'+(n>1?'<button data-do="jturn" data-v="-1" aria-label="앞 사진" hidden>'+icon('ChevronLeft',22)+'</button><button data-do="jturn" data-v="1" aria-label="다음 사진">'+icon('ChevronRight',22)+'</button><div aria-hidden="true">'+c.set.map((_,i)=>'<u'+(i?'':' class="on"')+'></u>').join('')+'</div>':'')+'</div>':'')+
+ (n?'<div class="jsl" style="--r:'+Math.min(1.91,Math.max(.8,set[0].r||1))+'"><div class="jrail'+(c.ex?' cv':'')+'">'+set.map((p,i)=>'<img src="'+src(p)+'" alt="사진 '+(i+1)+'" decoding="sync" draggable="false">').join('')+'</div>'+(n>1?'<button data-do="jturn" data-v="-1" aria-label="앞 사진" hidden>'+icon('ChevronLeft',22)+'</button><button data-do="jturn" data-v="1" aria-label="다음 사진">'+icon('ChevronRight',22)+'</button><div aria-hidden="true">'+set.map((_,i)=>'<u'+(i?'':' class="on"')+'></u>').join('')+'</div>':'')+'</div>':'')+
  (e?'<div class="jig"><iframe src="'+esc(e)+'" title="인스타그램 게시물" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>':c.reel?'<div class="jig"><header><img src="img/'+c.reel+'.webp" alt=""><div>'+esc(c.from)+'<small>인스타그램 릴스</small></div></header><button data-do="jopen" aria-label="릴스 보기"><img src="img/'+c.reel+'.webp" alt=""><svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button></div>':'')+
  (c.title?'<div class="jbig">'+esc(c.title)+'</div>':'')+(c.memo?'<p class="jmemo">'+esc(c.memo)+'</p>':'')+
  (web(c)?'<div class="jlk go"><i>'+clip(19)+'</i><span>'+esc(web(c))+'</span><button class="pl9" data-do="jopen">열기</button></div>':'')+
@@ -118,7 +118,10 @@ used=()=>{const m=today().slice(0,7);if(J.ai.m!==m)J.ai={m,n:0};return J.ai.n},l
 off=(d,n)=>'<button class="jo" data-do="jdrop" data-id="'+d+'" aria-label="이 사진 빼기"><i>'+icon('X',n)+'</i></button>',
 linkbox=x=>x.url?'<div class="jlk"><i>'+clip(19)+'</i><span>'+esc(x.url.replace(/^https?:\/\/(www\.)?/i,''))+'</span><button data-do="jurlx" aria-label="링크 빼기">'+icon('X',19)+'</button></div>':'<div class="jrow"><label class="in9"><input data-jf="url" type="url" inputmode="url" autocomplete="off" enterkeyhint="done" aria-label="링크" placeholder="링크"><small>선택</small></label>'+(CLIP?'<button data-do="jpaste">붙여넣기</button>':'')+'</div>',
 words=x=>'<label class="in9"><input data-jf="title" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-label="제목" placeholder="'+(x.og?'제목 가져오는 중':'제목')+'" value="'+esc(x.title)+'"><small></small></label><label class="in9 jm"><textarea data-jf="memo" rows="1" maxlength="1000" aria-label="메모" placeholder="'+(x.photo?'메모':'기억해 두고 싶은 내용')+'">'+esc(x.memo)+'</textarea><small></small></label>',
-rest=(x,fix)=>'<div class="gr"><div class="rw"><span>사진'+(x.photo||x.set.length?'':'<em>선택</em>')+'</span><div class="jp">'+(fix?'<span><img src="'+x.src+'" alt=""></span>':x.set.map((p,i)=>'<span><img src="'+(p.src||src(p))+'" alt="">'+(x.photo&&x.set.length<2?'':off(i,10))+'</span>').join('')+(x.set.length<MOST.note?'<button class="pl9" data-do="jpick">고르기</button>':''))+'</div></div><div class="rw"><span>카테고리'+(x.cat?'':'<em>선택</em>')+'</span></div><div class="opt9 jcat">'+CATS.map(n=>'<button data-do="jcatp" data-v="'+n+'" aria-pressed="'+(x.cat===n)+'">'+n+'</button>').join('')+'</div></div>',
+picname=x=>'사진'+(x.photo||x.set.length||x.ogi?'':'<em>선택</em>'),minis=x=>x.set.map((p,i)=>'<span><img src="'+(p.src||src(p))+'" alt="">'+(x.photo&&x.set.length<2?'':off(i,10))+'</span>').join('')+(x.ogi?'<span class="jgp" role="img" aria-label="사진 가져오는 중"></span>':'')+(x.set.length<MOST.note?'<button class="pl9" data-do="jpick">고르기</button>':''),
+// Only the row of pictures is drawn anew, so that nobody loses the line they are writing.
+repic=x=>{const e=cur===x&&!x.src&&pal.querySelector('.jfix .jp');if(e){e.innerHTML=minis(x);e.previousElementSibling.innerHTML=picname(x);marks()}},
+rest=(x,fix)=>'<div class="gr"><div class="rw"><span>'+picname(x)+'</span><div class="jp">'+(fix?'<span><img src="'+x.src+'" alt=""></span>':minis(x))+'</div></div><div class="rw"><span>카테고리'+(x.cat?'':'<em>선택</em>')+'</span></div><div class="opt9 jcat">'+CATS.map(n=>'<button data-do="jcatp" data-v="'+n+'" aria-pressed="'+(x.cat===n)+'">'+n+'</button>').join('')+'</div></div>',
 grow=()=>pal.querySelectorAll('.jm textarea').forEach(t=>{t.style.height='0';t.style.height=Math.max(74,t.scrollHeight)+'px'}),
 ready=()=>cur&&(cur.photo?has(cur):!!(cur.url||cur.typed&&link(cur.typed)||has(cur)||cur.set.length)),
 // A photo needs a title or a memo. While it has neither, both fields say so.
@@ -165,14 +168,18 @@ fill=async()=>{
  l.forEach((x,k)=>{x.step='';x.done=true;if(title[k])x.title=T;if(memo[k])x.memo=M});if(F===me)touch()
 };
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='jq'){V.q=t.value;t.nextElementSibling.hidden=!t.value;return list()}const f=t.dataset?.jf;if(!f||!cur)return;if(f==='url'){cur.typed=t.value;return marks()}cur[f]=t.value;if(f==='memo')grow();marks()});
-const pick=t=>{const m=t.match(/https?:\/\/\S+/i)?.[0];return m?link(m):/\s/.test(t.trim())?null:link(t)},setUrl=(t,loud)=>{const u=pick(t);if(!u){if(loud)tell9('복사한 링크가 없어요');return false}cur.url=u.href;delete cur.typed;nope=u.href;if(!cur.title.trim())grab(cur);again();return true},
+const pick=t=>{const m=t.match(/https?:\/\/\S+/i)?.[0];return m?link(m):/\s/.test(t.trim())?null:link(t)},setUrl=(t,loud)=>{const u=pick(t);if(!u){if(loud)tell9('복사한 링크가 없어요');return false}cur.url=u.href;delete cur.typed;nope=u.href;if(!cur.title.trim())grab(cur);if(!cur.set.length)grabPic(cur);again();return true},
 // A copied address may lie there as an address and not as words, so both are looked for.
 copied=async()=>{const c=navigator.clipboard;if(!c.read)return c.readText();for(const i of await c.read())for(const k of['text/uri-list','text/plain'])if(i.types.includes(k)){const t=await(await i.getType(k)).text();if(pick(t))return t}return''},
 // Only a browser that already lets the page look says whether a link was copied. Elsewhere nothing is asked.
 peek=async()=>{const me=F;try{if((await navigator.permissions.query({name:'clipboard-read'})).state!=='granted')return;const u=pick(await copied());if(u&&F===me&&pal.querySelector('.jtabs')){F.copied=u.href;offer()}}catch{}},
+// The page's own picture, made small and kept like any other photo.
+grabPic=async x=>{const url=x.url;x.ogi=true;let got=null;try{const a=await fetch('api/og',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url,want:'image'}),signal:AbortSignal.timeout?.(10000)});
+  if(a.status===200&&/^image\//.test(a.headers.get('content-type')||'')){const u=URL.createObjectURL(await a.blob());try{const m=new Image();await new Promise((ok,no)=>{m.onload=ok;m.onerror=no;m.src=u});if(m.naturalWidth>=120&&m.naturalHeight>=80){const[s,r]=shrink(m,m.naturalWidth,m.naturalHeight,false);got={src:s,r,og:1}}}finally{URL.revokeObjectURL(u)}}}catch{}
+ if(x.url!==url)return;x.ogi=false;if(x.saved){const c=find(x.saved);if(got&&c&&!c.set)try{c.set=await store([got]);save();list()}catch{}return}if(got&&x.set.length<MOST.note)x.set.push(got);repic(x)},
 // The page's own title, asked of our small helper. What was written by hand in the meantime stays.
 grab=async x=>{const url=x.url;x.og=true;let t='';try{const a=await fetch('api/og',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url}),signal:AbortSignal.timeout?.(8000)});if(a.ok)t=String((await a.json()).title||'')}catch{}
- if(x.url!==url)return;x.og=false;const free=t&&!x.title.trim();if(free)x.title=t.slice(0,120);if(x.saved){const c=find(x.saved);if(c&&free&&!c.title){c.title=x.title;save();list()}return}
+ if(x.url!==url)return;x.og=false;const free=t&&!x.title.trim();if(free)x.title=x.ogt=t.slice(0,120);if(x.saved){const c=find(x.saved);if(c&&free&&!c.title){c.title=x.title;save();list()}return}
  const i=cur===x&&pal.querySelector('.jfix [data-jf=title]');if(i){i.placeholder='제목';if(free)i.value=x.title;marks()}};
 document.addEventListener('change',e=>{if(e.target.dataset?.jf==='url'&&cur&&e.target.value.trim())setTimeout(()=>{if(cur&&!cur.url&&cur.typed)setUrl(cur.typed)})});
 document.addEventListener('paste',e=>{if(e.target.dataset?.jf==='url')setTimeout(()=>{if(cur?.typed)setUrl(cur.typed)})});
@@ -196,7 +203,7 @@ Object.assign(acts,{
  jpick:album,jdrop(b){if(cur){cur.set.splice(+b.dataset.id,1);return again()}F.shots=F.shots.filter(x=>x.id!==b.dataset.id);paint()},
  jone(b){const x=F.shots.find(x=>x.id===b.dataset.id);if(x&&!busy(x))pal.over(()=>form(x,true),()=>{adder(true);touch()})},jdone(){pal.close()},
  jcatp(b){if(!cur)return;const v=b.dataset.v;cur.cat=cur.cat===v?'':v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===cur.cat));const t=b.parentNode.previousElementSibling.querySelector('span');t.innerHTML='카테고리'+(cur.cat?'':'<em>선택</em>')},
- jai:fill,jai0(){used();J.ai.n=0;save();tell9('AI로 채우기를 다시 '+FREE+'번 쓸 수 있어요')},jurlx(){cur.url='';again()},jnope(){nope=F?.copied||'';pal.querySelector('.jb')?.remove()},
+ jai:fill,jai0(){used();J.ai.n=0;save();tell9('AI로 채우기를 다시 '+FREE+'번 쓸 수 있어요')},jurlx(){cur.url='';cur.og=cur.ogi=false;cur.set=cur.set.filter(p=>!p.og);if(cur.ogt&&cur.title===cur.ogt)cur.title='';again()},jnope(){nope=F?.copied||'';pal.querySelector('.jb')?.remove()},
  async jpaste(b){
   const at=performance.now();let t=b.closest('.jb')?F?.copied:'';if(!t)try{t=await copied()}catch{
    // Refused at once, this browser never lets the page look: the button goes and the field is ready. Refused later, the one asking has simply changed their mind.
