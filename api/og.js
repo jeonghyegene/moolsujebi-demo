@@ -30,8 +30,20 @@ const metasOf=html=>{
 image=(html,at,metas=metasOf(html))=>{for(const k of['og:image:secure_url','og:image','og:image:url','twitter:image','twitter:image:src'])if(metas[k])try{return new URL(plain(metas[k]),at).href}catch{}return''};
 // Some places hand out the title and the picture themselves, at an address meant for that. A Naver blog keeps both only on its page for phones.
 const ASK=[[/(^|\.)(youtube\.com|youtu\.be)$/,'https://www.youtube.com/oembed?format=json&url='],[/(^|\.)tiktok\.com$/,'https://www.tiktok.com/oembed?url='],[/(^|\.)vimeo\.com$/,'https://vimeo.com/api/oembed.json?url=']];
+// An Instagram post has a page made for showing it elsewhere; it holds the words and the picture. A shared link first leads to the post itself.
+const POST=/\/(p|reel|reels|tv)\/([\w-]{5,})/,isInsta=u=>/(^|\.)instagram\.com$/.test(u.hostname);
+const hop=(t,end)=>new Promise((ok,no)=>{const u=good(t),q=(u.protocol==='https:'?https:http).get(u,{lookup,headers:{'user-agent':'Mozilla/5.0 (compatible; moolsujebi-link-title/1.0)',accept:'text/html','accept-language':'ko,en;q=0.7'}},r=>{const to=r.headers.location;r.destroy();ok(to?new URL(to,u):null)});q.setTimeout(Math.max(1,end-Date.now()),()=>q.destroy(new Error('slow')));q.on('error',no)});
+const post=async(u,end)=>{for(let i=0;i<=HOPS&&u&&isInsta(u);i++){const m=(u.pathname+' '+(u.searchParams.get('next')||'')).match(POST);if(m)return{kind:m[1]==='p'?'p':'reel',id:m[2]};u=await hop(u.href,end)}return null};
+const flat=h=>plain(h.replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').replace(/[ \t]*\n[ \t]*/g,'\u0001')).split('\u0001').map(s=>s.trim()).filter(Boolean);
+const shown=html=>{
+ const c=html.match(/<div class="Caption"[^>]*>([\s\S]*?)(?:<div class="CaptionComments"|<\/div>)/i),by=plain((html.match(/class="UsernameText"[^>]*>([^<]+)</i)||html.match(/class="CaptionUsername"[^>]*>([^<]+)</i)||[])[1]||'');
+ const l=c?flat(c[1].replace(/<a class="CaptionUsername"[\s\S]*?<\/a>/i,'')):[];
+ const g=(html.match(/<img\b[^>]*class="EmbeddedMediaImage"[^>]*>/i)||[])[0],src=g&&(g.match(/\ssrc="([^"]+)"/i)||[])[1],raw=(html.match(/\\*"(?:display_url|thumbnail_src)\\*":\\*"(https:[^"]+?)\\*"/)||[])[1];
+ return{title:l[0]?[...l[0]].slice(0,80).join(''):by?by+'님의 게시물':'',image:src?plain(src):raw?raw.replace(/\\+u0026/g,'&').replace(/\\+\//g,'/'):''}
+};
 const look=async(t,end)=>{
- const u=good(t),ask=ASK.find(a=>a[0].test(u.hostname));if(ask)try{const d=JSON.parse(text(await get(ask[1]+encodeURIComponent(u.href),end,'data')));if(d.title)return{title:[...plain(String(d.title))].slice(0,120).join(''),image:String(d.thumbnail_url||'')}}catch{}
+ const u=good(t);if(isInsta(u)){const p=await post(u,end);if(p){const link='https://www.instagram.com/'+p.kind+'/'+p.id+'/';try{return{link,...shown(text(await get(link+'embed/captioned/',end)))}}catch{return{link,title:'',image:''}}}}
+ const ask=ASK.find(a=>a[0].test(u.hostname));if(ask)try{const d=JSON.parse(text(await get(ask[1]+encodeURIComponent(u.href),end,'data')));if(d.title)return{title:[...plain(String(d.title))].slice(0,120).join(''),image:String(d.thumbnail_url||'')}}catch{}
  if(u.hostname==='blog.naver.com')u.hostname='m.blog.naver.com';const page=await get(u.href,end),html=text(page);return{title:title(html),image:image(html,page.url)}
 };
 module.exports=async(req,res)=>{
@@ -42,9 +54,9 @@ module.exports=async(req,res)=>{
  const end=Date.now()+WAIT,none=()=>pic?res.status(204).end():res.status(200).json({title:''});let stop;
  try{
   await Promise.race([(async()=>{
-   const got=await look(t,end);if(!pic)return res.status(200).json({title:got.title});
+   const got=await look(t,end);if(!pic)return res.status(200).json({title:got.title,...(got.link?{link:got.link}:{})});
    if(!got.image)return none();const p=await get(got.image,end,'pic');res.setHeader('Content-Type',p.type.split(';')[0]);res.setHeader('X-Content-Type-Options','nosniff');res.status(200).send(p.body)
   })(),new Promise((_,no)=>stop=setTimeout(()=>no(new Error('slow')),WAIT))])
  }catch{if(!res.headersSent)none()}finally{clearTimeout(stop)}
 };
-Object.assign(module.exports,{title,image,text,open,good});
+Object.assign(module.exports,{shown,post,title,image,text,open,good});

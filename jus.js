@@ -100,7 +100,7 @@ const draw=()=>{root.style.minHeight='';root.innerHTML=head()+'<div class="jl" s
 let open=null,play=false;
 const insta=u=>{const m=/(?:^|\.)instagram\.com$/i.test(u?.hostname||'')&&u.pathname.match(/\/(p|reel|reels|tv)\/([\w-]+)/);return m?'https://www.instagram.com/'+(m[1]==='p'?'p':'reel')+'/'+m[2]+'/embed/':''},
 detail=(c,calm)=>{
- open=c.id;play=false;const u=c.url&&link(c.url),e=insta(u),set=(c.set||[]).filter(p=>!e||!p.og),n=set.length;
+ open=c.id;play=false;const u=c.url&&link(c.url),e=insta(u)||c.real&&insta(link(c.real)),set=(c.set||[]).filter(p=>!e||!p.og),n=set.length;
  sheet('<h2 id="palt" class="jwho">'+dot(c.by)+esc(name(c.by))+'<small>'+esc([label(c.d),c.cat].filter(Boolean).join(', '))+'</small></h2>'+
  (n?'<div class="jsl" style="--r:'+Math.min(1.91,Math.max(.8,set[0].r||1))+'"><div class="jrail'+(c.ex?' cv':'')+'">'+set.map((p,i)=>'<img src="'+src(p)+'" alt="사진 '+(i+1)+'" decoding="sync" draggable="false">').join('')+'</div>'+(n>1?'<button data-do="jturn" data-v="-1" aria-label="앞 사진" hidden>'+icon('ChevronLeft',22)+'</button><button data-do="jturn" data-v="1" aria-label="다음 사진">'+icon('ChevronRight',22)+'</button><div aria-hidden="true">'+set.map((_,i)=>'<u'+(i?'':' class="on"')+'></u>').join('')+'</div>':'')+'</div>':'')+
  (e?'<div class="jig"><iframe src="'+esc(e)+'" title="인스타그램 게시물" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe></div>':c.reel?'<div class="jig"><header><img src="img/'+c.reel+'.webp" alt=""><div>'+esc(c.from)+'<small>인스타그램 릴스</small></div></header><button data-do="jopen" aria-label="릴스 보기"><img src="img/'+c.reel+'.webp" alt=""><svg width="54" height="54" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg></button></div>':'')+
@@ -117,7 +117,7 @@ const blank=()=>({url:'',title:'',memo:'',cat:'',set:[]}),has=x=>!!(x.title.trim
 used=()=>{const m=today().slice(0,7);if(J.ai.m!==m)J.ai={m,n:0};return J.ai.n},left=()=>Math.max(0,FREE-used()),can=()=>F.shots.filter(x=>!busy(x)&&!x.done&&!(x.title.trim()&&x.memo.trim())).slice(0,left()),
 off=(d,n)=>'<button class="jo" data-do="jdrop" data-id="'+d+'" aria-label="이 사진 빼기"><i>'+icon('X',n)+'</i></button>',
 linkbox=x=>x.url?'<div class="jlk"><i>'+clip(19)+'</i><span>'+esc(x.url.replace(/^https?:\/\/(www\.)?/i,''))+'</span><button data-do="jurlx" aria-label="링크 빼기">'+icon('X',19)+'</button></div>':'<div class="jrow"><label class="in9"><input data-jf="url" type="url" inputmode="url" autocomplete="off" enterkeyhint="done" aria-label="링크" placeholder="링크"><small>선택</small></label>'+(CLIP?'<button data-do="jpaste">붙여넣기</button>':'')+'</div>',
-words=x=>'<label class="in9"><input data-jf="title" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-label="제목" placeholder="'+(x.og?'제목 가져오는 중':'제목')+'" value="'+esc(x.title)+'"><small></small></label><label class="in9 jm"><textarea data-jf="memo" rows="1" maxlength="1000" aria-label="메모" placeholder="'+(x.photo?'메모':'기억해 두고 싶은 내용')+'">'+esc(x.memo)+'</textarea><small></small></label>',
+words=x=>'<label class="in9"><input data-jf="title" type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-label="제목" placeholder="'+(x.og&&!x.title?'제목 가져오는 중':'제목')+'" value="'+esc(x.title)+'"><small></small></label><label class="in9 jm"><textarea data-jf="memo" rows="1" maxlength="1000" aria-label="메모" placeholder="'+(x.photo?'메모':'기억해 두고 싶은 내용')+'">'+esc(x.memo)+'</textarea><small></small></label>',
 picname=x=>'사진'+(x.photo||x.set.length||x.ogi?'':'<em>선택</em>'),minis=x=>x.set.map((p,i)=>'<span><img src="'+(p.src||src(p))+'" alt="">'+(x.photo&&x.set.length<2?'':off(i,10))+'</span>').join('')+(x.ogi?'<span class="jgp" role="img" aria-label="사진 가져오는 중"></span>':'')+(x.set.length<MOST.note?'<button class="pl9" data-do="jpick">고르기</button>':''),
 // Only the row of pictures is drawn anew, so that nobody loses the line they are writing.
 repic=x=>{const e=cur===x&&!x.src&&pal.querySelector('.jfix .jp');if(e){e.innerHTML=minis(x);e.previousElementSibling.innerHTML=picname(x);marks()}},
@@ -153,7 +153,7 @@ form=(x,fix,calm)=>{cur=x;sheet('<h2 id="palt">수정하기</h2>'+words(x)+(x.ki
 again=()=>{if(F&&cur===F.note)paint();else if(cur)form(cur,false,true)},
 put=async()=>{
  const photo=F.tab==='photo',now=Date.now(),rows=photo?F.shots.filter(has):[F.note],made=[];
- try{for(const[i,x]of rows.entries()){const set=await store(photo?[{src:x.src,r:x.r}]:x.set);made.push({id:uid(),by:mine(),d:today(),t:now-i,kind:photo?'photo':x.url?'link':set.length?'photo':'memo',cat:x.cat,title:x.title.trim(),memo:x.memo.trim(),...(x.url?{url:x.url}:{}),...(set.length?{set}:{})})}}catch{return tell9('사진을 저장하지 못했어요. 다시 눌러주세요')}
+ try{for(const[i,x]of rows.entries()){const set=await store(photo?[{src:x.src,r:x.r}]:x.set);made.push({id:uid(),by:mine(),d:today(),t:now-i,kind:photo?'photo':x.url?'link':set.length?'photo':'memo',cat:x.cat,title:x.title.trim(),memo:x.memo.trim(),...(x.url?{url:x.url}:{}),...(x.url&&x.real?{real:x.real}:{}),...(set.length?{set}:{})})}}catch{return tell9('사진을 저장하지 못했어요. 다시 눌러주세요')}
  J.items.unshift(...made);if(!save()){J.items.splice(0,made.length);return tell9('저장하지 못했어요. 다시 눌러주세요')}
  Object.assign(V,{cat:'전체',who:'전체',type:'전체',order:'최신순',find:false,q:''});fresh=made[0].id;setTimeout(()=>fresh='',600);const more=photo?F.shots.filter(x=>!rows.includes(x)):[];draw();up();if(!photo)F.note.saved=made[0].id;
  // Those still without a word stay in the sheet, to be written about or taken out.
@@ -168,7 +168,7 @@ fill=async()=>{
  l.forEach((x,k)=>{x.step='';x.done=true;if(title[k])x.title=T;if(memo[k])x.memo=M});if(F===me)touch()
 };
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='jq'){V.q=t.value;t.nextElementSibling.hidden=!t.value;return list()}const f=t.dataset?.jf;if(!f||!cur)return;if(f==='url'){cur.typed=t.value;return marks()}cur[f]=t.value;if(f==='memo')grow();marks()});
-const pick=t=>{const m=t.match(/https?:\/\/\S+/i)?.[0];return m?link(m):/\s/.test(t.trim())?null:link(t)},setUrl=(t,loud)=>{const u=pick(t);if(!u){if(loud)tell9('복사한 링크가 없어요');return false}cur.url=u.href;delete cur.typed;nope=u.href;if(!cur.title.trim())grab(cur);if(!cur.set.length)grabPic(cur);again();return true},
+const pick=t=>{const m=t.match(/https?:\/\/\S+/i)?.[0];return m?link(m):/\s/.test(t.trim())?null:link(t)},setUrl=(t,loud)=>{const u=pick(t);if(!u){if(loud)tell9('복사한 링크가 없어요');return false}cur.url=u.href;delete cur.typed;nope=u.href;delete cur.real;grab(cur);if(!cur.set.length)grabPic(cur);again();return true},
 // A copied address may lie there as an address and not as words, so both are looked for.
 copied=async()=>{const c=navigator.clipboard;if(!c.read)return c.readText();for(const i of await c.read())for(const k of['text/uri-list','text/plain'])if(i.types.includes(k)){const t=await(await i.getType(k)).text();if(pick(t))return t}return''},
 // Only a browser that already lets the page look says whether a link was copied. Elsewhere nothing is asked.
@@ -178,8 +178,8 @@ grabPic=async x=>{const url=x.url;x.ogi=true;let got=null;try{const a=await fetc
   if(a.status===200&&/^image\//.test(a.headers.get('content-type')||'')){const u=URL.createObjectURL(await a.blob());try{const m=new Image();await new Promise((ok,no)=>{m.onload=ok;m.onerror=no;m.src=u});if(m.naturalWidth>=120&&m.naturalHeight>=80){const[s,r]=shrink(m,m.naturalWidth,m.naturalHeight,false);got={src:s,r,og:1}}}finally{URL.revokeObjectURL(u)}}}catch{}
  if(x.url!==url)return;x.ogi=false;if(x.saved){const c=find(x.saved);if(got&&c&&!c.set)try{c.set=await store([got]);save();list()}catch{}return}if(got&&x.set.length<MOST.note)x.set.push(got);repic(x)},
 // The page's own title, asked of our small helper. What was written by hand in the meantime stays.
-grab=async x=>{const url=x.url;x.og=true;let t='';try{const a=await fetch('api/og',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url}),signal:AbortSignal.timeout?.(8000)});if(a.ok)t=String((await a.json()).title||'')}catch{}
- if(x.url!==url)return;x.og=false;const free=t&&!x.title.trim();if(free)x.title=x.ogt=t.slice(0,120);if(x.saved){const c=find(x.saved);if(c&&free&&!c.title){c.title=x.title;save();list()}return}
+grab=async x=>{const url=x.url;x.og=true;let t='';try{const a=await fetch('api/og',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url}),signal:AbortSignal.timeout?.(8000)});if(a.ok){const d=await a.json();t=String(d.title||'');if(x.url===url&&insta(link(String(d.link||''))))x.real=d.link}}catch{}
+ if(x.url!==url)return;x.og=false;const free=t&&!x.title.trim();if(free)x.title=x.ogt=t.slice(0,120);if(x.saved){const c=find(x.saved);if(c){if(x.real)c.real=x.real;if(free&&!c.title)c.title=x.title;save();list()}return}
  const i=cur===x&&pal.querySelector('.jfix [data-jf=title]');if(i){i.placeholder='제목';if(free)i.value=x.title;marks()}};
 document.addEventListener('change',e=>{if(e.target.dataset?.jf==='url'&&cur&&e.target.value.trim())setTimeout(()=>{if(cur&&!cur.url&&cur.typed)setUrl(cur.typed)})});
 document.addEventListener('paste',e=>{if(e.target.dataset?.jf==='url')setTimeout(()=>{if(cur?.typed)setUrl(cur.typed)})});
@@ -197,13 +197,13 @@ Object.assign(acts,{
  jask(){pal.over(()=>sheet('<h2 id="palt">이 글을 지울까요?</h2><p style="margin-top:6px">'+esc(a.jo('과','와'))+' 함께 보던 화면에서도 사라져요.</p><button class="ok red" data-do="jdel">지우기</button><button class="del gray" data-do="shutpal">그대로 두기</button>'))},
  jdel(){J.items=J.items.filter(c=>c.id!==open);save();tidy();pal.away();list();toast('지웠어요')},
  async jupd(){const c=find(open),x=cur;if(!c||!x)return;if(!ready())return tell9(x.photo?'제목이나 메모 중 하나는 필수예요':'하나는 적어주세요');let set;try{set=await store(x.set)}catch{return tell9('사진을 저장하지 못했어요. 다시 눌러주세요')}
-  if(x.typed&&!x.url)x.url=link(x.typed)?.href||'';const o={...c,title:x.title.trim(),memo:x.memo.trim(),cat:x.cat};if(set.length)o.set=set;else delete o.set;if(c.url||c.web){if(!x.url){delete o.url;delete o.web;delete o.reel;o.kind=set.length?'photo':'memo'}else if(x.url!==c.web&&x.url!==c.url){o.url=x.url;delete o.web;delete o.reel}}
+  if(x.typed&&!x.url)x.url=link(x.typed)?.href||'';const o={...c,title:x.title.trim(),memo:x.memo.trim(),cat:x.cat};if(set.length)o.set=set;else delete o.set;if(c.url||c.web){if(!x.url){delete o.url;delete o.web;delete o.reel;delete o.real;o.kind=set.length?'photo':'memo'}else if(x.url!==c.web&&x.url!==c.url){o.url=x.url;delete o.web;delete o.reel;delete o.real;if(x.real)o.real=x.real}}
   J.items[J.items.indexOf(c)]=o;save();tidy();cur=null;pal.away();list();toast('수정했어요')},
  jadd(){F={tab:'photo',shots:[],note:blank(),warn:false};adder();peek()},jtab(b){if(F.tab===b.dataset.v)return;F.tab=b.dataset.v;const l=[...b.parentNode.querySelectorAll('button')];b.parentNode.style.setProperty('--i',l.indexOf(b));l.forEach(x=>x.setAttribute('aria-checked',x===b));pal.querySelector('.sb').scrollTop=0;paint()},
  jpick:album,jdrop(b){if(cur){cur.set.splice(+b.dataset.id,1);return again()}F.shots=F.shots.filter(x=>x.id!==b.dataset.id);paint()},
  jone(b){const x=F.shots.find(x=>x.id===b.dataset.id);if(x&&!busy(x))pal.over(()=>form(x,true),()=>{adder(true);touch()})},jdone(){pal.close()},
  jcatp(b){if(!cur)return;const v=b.dataset.v;cur.cat=cur.cat===v?'':v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===cur.cat));const t=b.parentNode.previousElementSibling.querySelector('span');t.innerHTML='카테고리'+(cur.cat?'':'<em>선택</em>')},
- jai:fill,jai0(){used();J.ai.n=0;save();tell9('AI로 채우기를 다시 '+FREE+'번 쓸 수 있어요')},jurlx(){cur.url='';cur.og=cur.ogi=false;cur.set=cur.set.filter(p=>!p.og);if(cur.ogt&&cur.title===cur.ogt)cur.title='';again()},jnope(){nope=F?.copied||'';pal.querySelector('.jb')?.remove()},
+ jai:fill,jai0(){used();J.ai.n=0;save();tell9('AI로 채우기를 다시 '+FREE+'번 쓸 수 있어요')},jurlx(){cur.url='';delete cur.real;cur.og=cur.ogi=false;cur.set=cur.set.filter(p=>!p.og);if(cur.ogt&&cur.title===cur.ogt)cur.title='';again()},jnope(){nope=F?.copied||'';pal.querySelector('.jb')?.remove()},
  async jpaste(b){
   const at=performance.now();let t=b.closest('.jb')?F?.copied:'';if(!t)try{t=await copied()}catch{
    // Refused at once, this browser never lets the page look: the button goes and the field is ready. Refused later, the one asking has simply changed their mind.
