@@ -1190,8 +1190,8 @@ function shoot(b){
  $('#shot').innerHTML='<div class="lensbox"></div>'+(y?'<div class="thumb pic" '+sq(y)+' role="img" aria-label="'+who(y)+' 사진"></div>':'')+'<button class="r50 x" data-do="cancel" aria-label="그만두기">'+icon('X')+'</button><div class="ctl"><label class="b r50">'+icon('Image')+'<input type="file" id="file" accept="image/*" aria-label="앨범에서 고르기"></label><button class="shut" data-do="snap" aria-label="찍기"></button><button class="r50" id="turn" data-do="turn" aria-label="앞뒤 카메라 바꾸기" hidden>'+icon('RotateCcw')+'</button></div>';
  $('#shot').inert=false;$('#app').inert=true;$('#shot').classList.add('on');live()
 }
-// All photos share about 5 MB in the browser, so one with its sides kept is pressed a little harder.
-function shrink(src,w,h,flip,r=w/h,q=.8){const cw=Math.min(w,h*r),ch=cw/r,k=Math.min(1,1280/Math.max(cw,ch)),c=document.createElement('canvas');c.width=Math.round(cw*k);c.height=Math.round(ch*k);const g=c.getContext('2d');if(flip){g.translate(c.width,0);g.scale(-1,1)}g.drawImage(src,(w-cw)/2,(h-ch)/2,cw,ch,0,0,c.width,c.height);return[c.toDataURL('image/jpeg',q),r,c]}
+// All photos share about 5 MB in the browser, so none is longer than 1080, about a quarter lighter than 1280 and a touch softer only in tiny lettering, and one with its sides kept is pressed a little harder.
+function shrink(src,w,h,flip,r=w/h,q=.8){const cw=Math.min(w,h*r),ch=cw/r,k=Math.min(1,1080/Math.max(cw,ch)),c=document.createElement('canvas');c.width=Math.round(cw*k);c.height=Math.round(ch*k);const g=c.getContext('2d');if(flip){g.translate(c.width,0);g.scale(-1,1)}g.drawImage(src,(w-cw)/2,(h-ch)/2,cw,ch,0,0,c.width,c.height);return[c.toDataURL('image/jpeg',q),r,c]}
 // Step 2: place it in a square, then write on it if wanted. The words and the hint stand where they will stand on the day.
 function edit(film){
  const box=$('#shot'),d=draft,mine=of(today()).some(p=>p.by==='me');olds=document.createElement('div');fly8?.();stop();camTry++;
