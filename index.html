@@ -888,8 +888,8 @@ const plan5=()=>{
  }
  const e=card7(),w0=e?.offsetWidth,l=[],go=(x,k,q)=>l.push(x.animate(k,{duration:360,delay:110,easing:'cubic-bezier(.25,.95,.3,1)',fill:'both',...q})),fold=x=>{const s=getComputedStyle(x),g=parseFloat(getComputedStyle(h0).rowGap)||0;return[{height:'0px',minHeight:'0px',paddingTop:'0px',paddingBottom:'0px',marginBottom:-g+'px',opacity:0,overflow:'hidden'},{height:x.offsetHeight+'px',minHeight:'0px',paddingTop:s.paddingTop,paddingBottom:s.paddingBottom,marginBottom:'0px',opacity:1,overflow:'hidden'}]};
  const was=o&&{at:[...h0.children].indexOf(o),k:fold(o)};o?.remove();if(n)h0.insertBefore(n,h0.children[at]||null);h0.h9=last0=h;draw();if(still||!h0.animate)return;
- // One line in place of another: the new one stands there at once, whole, and the old one goes away on top of it, so that only what differs is seen to change.
- if(n&&o){const b0=was.k[1].height,b1=n.offsetHeight+'px';o.inert=true;o.style.cssText='position:absolute;left:0;right:0;top:'+n.offsetTop+'px;pointer-events:none';h0.append(o);go(o,[{opacity:1},{opacity:0}],{duration:240,easing:'ease-in-out'});if(b0!==b1)go(n,[{height:b0,overflow:'hidden'},{height:b1,overflow:'hidden'}])}else if(n)go(n,fold(n));else{o.inert=true;h0.insertBefore(o,h0.children[was.at]||null);go(o,was.k.reverse())}
+ // One line in place of another: only its words change, at once. An open list still makes room for one more.
+ if(n&&o){const b0=was.k[1].height,b1=n.offsetHeight+'px';if(b0!==b1)go(n,[{height:b0,overflow:'hidden'},{height:b1,overflow:'hidden'}])}else if(n)go(n,fold(n));else{o.inert=true;h0.insertBefore(o,h0.children[was.at]||null);go(o,was.k.reverse())}
  const w1=e?.offsetWidth;if(e?.isConnected&&w0&&w1!==w0)go(e,[{width:w0+'px'},{width:w1+'px'}]);
  const t=setTimeout(()=>end5?.(),490);end5=()=>{end5=null;clearTimeout(t);l.forEach(x=>x.cancel());o?.remove()}
 };
