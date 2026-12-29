@@ -41,8 +41,15 @@ const shown=html=>{
  const g=(html.match(/<img\b[^>]*class="EmbeddedMediaImage"[^>]*>/i)||[])[0],src=g&&(g.match(/\ssrc="([^"]+)"/i)||[])[1],raw=(html.match(/\\*"(?:display_url|thumbnail_src)\\*":\\*"(https:[^"]+?)\\*"/)||[])[1];
  return{title:l[0]?[...l[0]].slice(0,80).join(''):by?by+'님의 게시물':'',image:src?plain(src):raw?raw.replace(/\\+u0026/g,'&').replace(/\\+\//g,'/'):''}
 };
+// A place on Naver's map: the short link leads to an address that carries the number of the place, and the page of that number says its name and where it is.
+const isNaver=u=>/(^|\.)(naver\.me|map\.naver\.com|place\.naver\.com)$/.test(u.hostname),
+number=u=>{let s=u.href;for(let i=0;i<2;i++)try{s=decodeURIComponent(s)}catch{break}const m=s.match(/(?:place\.naver\.com\/[a-z]+|\/(?:entry\/)?place)\/(\d{5,})/)||s.match(/[?&](?:pinId|placeId|id|code)=(\d{5,})/);return m?m[1]:''},
+place=async(u,end)=>{for(let i=0;i<=HOPS&&u&&isNaver(u);i++){const n=number(u);if(n)return n;u=await hop(u.href,end)}return''},
+spot=html=>{const a=html.match(/"roadAddress"\s*:\s*"((?:[^"\\]|\\.)+)"/)||html.match(/"address"\s*:\s*"((?:[^"\\]|\\.)+)"/);let note='';if(a)try{note=plain(JSON.parse('"'+a[1]+'"')).slice(0,200)}catch{}
+ return{title:title(html).replace(/\s*[:\-–|·]\s*(네이버.*|naver.*)$/i,'').trim(),note}};
 const look=async(t,end)=>{
  const u=good(t);if(isInsta(u)){const p=await post(u,end);if(p){const link='https://www.instagram.com/'+p.kind+'/'+p.id+'/';try{return{link,...shown(text(await get(link+'embed/captioned/',end)))}}catch{return{link,title:'',image:''}}}}
+ if(isNaver(u)){const n=await place(u,end);if(n)try{const page=await get('https://m.place.naver.com/place/'+n+'/home',end),html=text(page),s=spot(html);if(s.title)return{...s,image:image(html,page.url)}}catch{}}
  const ask=ASK.find(a=>a[0].test(u.hostname));if(ask)try{const d=JSON.parse(text(await get(ask[1]+encodeURIComponent(u.href),end,'data')));if(d.title)return{title:[...plain(String(d.title))].slice(0,120).join(''),image:String(d.thumbnail_url||'')}}catch{}
  if(u.hostname==='blog.naver.com')u.hostname='m.blog.naver.com';const page=await get(u.href,end),html=text(page);const name=title(html);
  // A page that has no name of its own has only the site's own sign for a picture.
@@ -56,9 +63,9 @@ module.exports=async(req,res)=>{
  const end=Date.now()+WAIT,none=()=>pic?res.status(204).end():res.status(200).json({title:''});let stop;
  try{
   await Promise.race([(async()=>{
-   const got=await look(t,end);if(!pic)return res.status(200).json({title:got.title,...(got.link?{link:got.link}:{})});
+   const got=await look(t,end);if(!pic)return res.status(200).json({title:got.title,...(got.link?{link:got.link}:{}),...(got.note?{note:got.note}:{})});
    if(!got.image)return none();const p=await get(got.image,end,'pic');res.setHeader('Content-Type',p.type.split(';')[0]);res.setHeader('X-Content-Type-Options','nosniff');res.status(200).send(p.body)
   })(),new Promise((_,no)=>stop=setTimeout(()=>no(new Error('slow')),WAIT))])
  }catch{if(!res.headersSent)none()}finally{clearTimeout(stop)}
 };
-Object.assign(module.exports,{shown,post,title,image,text,open,good});
+Object.assign(module.exports,{spot,number,place,shown,post,title,image,text,open,good});

@@ -167,17 +167,25 @@ fill=async()=>{
  for(let i=1;i<=T.length+M.length&&!still;i++){if(F!==me)return;l.forEach((x,k)=>{x.step='type';if(title[k])x.title=T.slice(0,i);if(memo[k])x.memo=M.slice(0,Math.max(0,i-T.length))});touch();await wait(30)}
  l.forEach((x,k)=>{x.step='';x.done=true;if(title[k])x.title=T;if(memo[k])x.memo=M});if(F===me)touch()
 };
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='jq'){V.q=t.value;t.nextElementSibling.hidden=!t.value;return list()}const f=t.dataset?.jf;if(!f||!cur)return;if(f==='url'){cur.typed=t.value;return marks()}cur[f]=t.value;if(f==='memo')grow();marks()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='jq'){V.q=t.value;t.nextElementSibling.hidden=!t.value;return list()}const f=t.dataset?.jf;if(!f||!cur)return;if(f==='url'){const jump=t.value.length-(cur.typed||'').length;cur.typed=t.value;
+  // A keyboard may put in all that was copied at once, without calling it pasting.
+  if(jump>9&&/https?:\/\/\S+/i.test(t.value)&&pick(t.value))return void setUrl(t.value);return marks()}cur[f]=t.value;if(f==='memo')grow();marks()});
 // Pressing the button leaves the keyboard as it is: were it to slide away, the phone would take back its question before it can be answered.
 pal.addEventListener('mousedown',e=>{if(e.target.closest?.('[data-do=jpaste]'))e.preventDefault()});
-const pick=t=>{const m=t.match(/https?:\/\/\S+/i)?.[0];return m?link(m):/\s/.test(t.trim())?null:link(t)},// What a map or a shop writes around the address it shares. A map gives the name of the place and then where it is; those are better than anything its page says.
+// Where a place is begins with the name of a province or a great city. It parts a name and an address that have run together.
+const WHERE=/^(.+?)\s*((?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|충청|전북|전남|전라|경북|경남|경상|제주)[가-힣]{0,6}\s+[가-힣\d]+(?:시|군|구|읍|면|동|로|길)(?:\s|$).*)$/,
+// The short address of a map holds no Korean, so whatever Korean follows it is not part of it.
+SHORT=/^(https?:\/\/(?:naver\.me|kko\.to|kko\.kakao\.com|maps\.app\.goo\.gl)\/[\w\-./?=&%]+)/i,
+pick=t=>{let m=t.match(/https?:\/\/\S+/i)?.[0];m=m?.match(SHORT)?.[1]||m;return m?link(m):/\s/.test(t.trim())?null:link(t)},// What a map or a shop writes around the address it shares. A map gives the name of the place and then where it is; those are better than anything its page says.
 MAPS=/(^|\.)(naver\.me|map\.naver\.com|place\.naver\.com|kko\.to|kko\.kakao\.com|map\.kakao\.com|maps\.app\.goo\.gl)$/i,TAG=/^\[\s*(네이버\s*지도|네이버\s*플레이스|카카오\s*맵|카카오\s*지도|naver\s*map|kakao\s*map)\s*\]\s*/i,
-around=(t,u)=>{const l=t.replace(/https?:\/\/\S+/gi,'\n').split(/[\r\n]+/).map(s=>s.trim()).filter(Boolean),map=l.some(s=>TAG.test(s))||MAPS.test(u.hostname),w=l.map(s=>s.replace(TAG,'')).filter(s=>s&&!/^\[[^\]]*\]$/.test(s));return{map,first:(w[0]||'').slice(0,120),rest:w.slice(1).join('\n').slice(0,1000)}},
+around=(t,u)=>{const l=t.replace(/https?:\/\/\S+/gi,m=>'\n'+(SHORT.test(m)?m.replace(SHORT,''):'')).split(/[\r\n]+/).map(s=>s.trim()).filter(Boolean),map=l.some(s=>TAG.test(s))||MAPS.test(u.hostname),w=l.map(s=>s.replace(TAG,'')).filter(s=>s&&!/^\[[^\]]*\]$/.test(s)),two=map&&w.length===1&&w[0].match(WHERE);if(two)w.splice(0,1,two[1],two[2]);return{map,first:(w[0]||'').slice(0,120),rest:w.slice(1).join('\n').slice(0,1000)}},
 setUrl=(t,loud)=>{const u=pick(t);if(!u){if(loud)tell9('복사한 링크가 없어요');return false}cur.url=u.href;delete cur.typed;nope=u.href;
  const w=around(t,u);cur.words=/https?:/i.test(t)?w.first:'';if(w.map&&cur.words){if(!cur.title.trim())cur.title=cur.ogt=w.first;if(!cur.memo.trim()&&w.rest)cur.memo=cur.ogm=w.rest}delete cur.real;grab(cur);if(!cur.set.length)grabPic(cur);again();return true},
 // A copied address may lie there as an address and not as words, so both are looked for.
-copied=async()=>{const c=navigator.clipboard;let t='',no=null;if(c.readText)try{t=await c.readText()}catch(e){no=e}if(pick(t))return t;if(no)throw no;
- if(c.read)try{for(const i of await c.read())if(i.types.includes('text/uri-list')){const u=(await(await i.getType('text/uri-list')).text()).trim();if(pick(u))return t+(t?'\n':'')+u}}catch(e){if(!t&&!c.readText)throw e}return t},
+copied=async()=>{const c=navigator.clipboard,at=performance.now();let said='',u='';
+ // The words and the address may have been copied as two things, so all of them are read.
+ if(c.read)try{for(const i of await c.read())for(const k of['text/plain','text/uri-list'])if(i.types.includes(k))try{const t=(await(await i.getType(k)).text()).trim();if(k==='text/uri-list')u||=pick(t)?t:'';else if(t&&!said.includes(t))said+=(said?'\n':'')+t}catch{}}catch(e){if(!c.readText||performance.now()-at>150)throw e}
+ if(!said&&!u&&c.readText)said=(await c.readText()).trim();return u&&!pick(said)?said+(said?'\n':'')+u:said},
 // Only a browser that already lets the page look says whether a link was copied. Elsewhere nothing is asked.
 peek=async()=>{const me=F;try{if((await navigator.permissions.query({name:'clipboard-read'})).state!=='granted')return;const u=pick(await copied());if(u&&F===me&&pal.querySelector('.jtabs')){F.copied=u.href;offer()}}catch{}},
 // The page's own picture, made small and kept like any other photo.
@@ -185,9 +193,9 @@ grabPic=async x=>{const url=x.url;x.ogi=true;let got=null;try{const a=await fetc
   if(a.status===200&&/^image\//.test(a.headers.get('content-type')||'')){const u=URL.createObjectURL(await a.blob());try{const m=new Image();await new Promise((ok,no)=>{m.onload=ok;m.onerror=no;m.src=u});if(m.naturalWidth>=120&&m.naturalHeight>=80){const[s,r]=shrink(m,m.naturalWidth,m.naturalHeight,false);got={src:s,r,og:1}}}finally{URL.revokeObjectURL(u)}}}catch{}
  if(x.url!==url)return;x.ogi=false;if(x.saved){const c=find(x.saved);if(got&&c&&!c.set)try{c.set=await store([got]);save();list()}catch{}return}if(got&&x.set.length<MOST.note)x.set.push(got);repic(x)},
 // The page's own title, asked of our small helper. What was written by hand in the meantime stays.
-grab=async x=>{const url=x.url;x.og=true;let t='';try{const a=await fetch('api/og',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url}),signal:AbortSignal.timeout?.(8000)});if(a.ok){const d=await a.json();t=String(d.title||'');if(x.url===url&&insta(link(String(d.link||''))))x.real=d.link}}catch{}
- if(x.url!==url)return;x.og=false;t||=x.words||'';const free=t&&!x.title.trim();if(free)x.title=x.ogt=t.slice(0,120);if(x.saved){const c=find(x.saved);if(c){if(x.real)c.real=x.real;if(free&&!c.title)c.title=x.title;save();list()}return}
- const i=cur===x&&pal.querySelector('.jfix [data-jf=title]');if(i){i.placeholder='제목';if(free)i.value=x.title;marks()}};
+grab=async x=>{const url=x.url;x.og=true;let t='',note='';try{const a=await fetch('api/og',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url}),signal:AbortSignal.timeout?.(8000)});if(a.ok){const d=await a.json();t=String(d.title||'');note=String(d.note||'').slice(0,200);if(x.url===url&&insta(link(String(d.link||''))))x.real=d.link}}catch{}
+ if(x.url!==url)return;x.og=false;t||=x.words||'';const free=t&&!x.title.trim();if(free)x.title=x.ogt=t.slice(0,120);const more=note&&!x.memo.trim();if(more)x.memo=x.ogm=note;if(x.saved){const c=find(x.saved);if(c){if(x.real)c.real=x.real;if(free&&!c.title)c.title=x.title;if(more&&!c.memo)c.memo=note;save();list()}return}
+ const i=cur===x&&pal.querySelector('.jfix [data-jf=title]');if(i){i.placeholder='제목';if(free)i.value=x.title;const m=pal.querySelector('.jfix [data-jf=memo]');if(more&&m){m.value=x.memo;grow()}marks()}};
 document.addEventListener('change',e=>{if(e.target.dataset?.jf==='url'&&cur&&e.target.value.trim())setTimeout(()=>{if(cur&&!cur.url&&cur.typed)setUrl(cur.typed)})});
 // A field of one line would run the lines of a shared text together, so the text is taken as it was copied.
 document.addEventListener('paste',e=>{const f=e.target.dataset?.jf,t=e.clipboardData?.getData('text/plain')||'';if(!f||!cur)return;
