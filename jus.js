@@ -91,8 +91,9 @@ let sw=null,ate=-999;
 const app=$('#app'),box=()=>root.querySelector('.jsw'),
 // How far the page may be scrolled before the chips stay at its top. A new category begins right below them.
 stick=()=>{const l=root.querySelector('.jl');return Math.max(0,l.getBoundingClientRect().top-app.getBoundingClientRect().top+app.scrollTop+4)},
-lay=to=>{if(sw.side?.dataset.v===to)return;sw.side?.remove();sw.side=null;if(!to)return;const e=document.createElement('div'),n=tabs().indexOf(to)>tabs().indexOf(V.cat)?1:-1,c=root.querySelector('.jc');e.className='jside';e.dataset.v=to;e.inert=true;e.innerHTML=inside(to);
- e.style.top=Math.max(0,app.scrollTop-stick())+'px';e.style.minHeight=Math.max(0,app.getBoundingClientRect().bottom-c.getBoundingClientRect().bottom-112)+'px';e.style.left=n>0?'calc(100% + 36px)':'calc(-100% - 36px)';box().append(e);sw.side=e},
+lay=to=>{if(sw.side?.dataset.v===to)return;sw.side?.remove();sw.side=null;if(!to)return;const e=document.createElement('div'),n=tabs().indexOf(to)>tabs().indexOf(V.cat)?1:-1;e.className='jside';e.dataset.v=to;e.inert=true;e.innerHTML=inside(to);
+ // As tall as it will be once it has arrived, so that what stands in its middle does not drop on landing.
+ const y=Math.max(0,app.scrollTop-stick());e.style.top=y+'px';e.style.minHeight=Math.max(0,app.getBoundingClientRect().bottom-box().getBoundingClientRect().top-y-parseFloat(getComputedStyle(root).paddingBottom))+'px';e.style.left=n>0?'calc(100% + 36px)':'calc(-100% - 36px)';box().append(e);sw.side=e},
 put0=x=>{sw.x=x;box().style.transform=x?'translateX('+x+'px)':''},
 // Ends whatever is on its way: the new category takes the place of the old one, pictures and all. The page stays long enough for the chips to remain at its top.
 land=()=>{const s=sw;if(!s)return;sw=null;s.an?.cancel();const e=box();if(!e)return;e.style.transform='';if(s.to){const y=stick(),at=app.scrollTop;e.replaceChildren(...s.side.childNodes);if(at>=y&&y){root.style.minHeight=app.clientHeight+y+'px';app.scrollTop=y}else root.style.minHeight=''}else s.side?.remove()},
