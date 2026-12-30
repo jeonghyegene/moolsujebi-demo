@@ -146,7 +146,7 @@ grow=()=>pal.querySelectorAll('.jm textarea').forEach(t=>{t.style.height='0';t.s
 ready=()=>cur&&!!(cur.photo||cur.url||cur.typed&&link(cur.typed)||has(cur)||cur.set.length),
 // Nothing but the photo itself is asked for: words can wait.
 marks=()=>{if(!cur)return;pal.querySelectorAll('.in9:has([data-jf=title],[data-jf=memo]) small').forEach(s=>{s.textContent='선택'});pal.querySelector('.sf .ok[data-do=jsave],.sf .ok[data-do=jupd]')?.classList.toggle('wait',!ready())},
-said=x=>{const b=(w,h)=>'<i style="width:'+w+'%;height:'+h+'px"></i>',z=busy(x);return'<span>'+(x.title?'<span>'+esc(x.title)+'</span>':z?b(62,16):'<span class="q n">제목 입력</span>')+(can().includes(x)?'<em>AI 채우기 가능</em>':'')+'</span><span>'+(x.cat?esc(x.cat):z?b(26,12):'<span class="q">카테고리 선택</span>')+'</span><span>'+(x.memo?'<span>'+esc(x.memo.replace(/\s*\n\s*/g,' '))+'</span>':z?b(80,13):'<span class="q n">메모 입력</span>')+'</span>'},
+said=x=>{const b=(w,h)=>'<i style="width:'+w+'%;height:'+h+'px"></i>',z=busy(x);return'<span>'+(x.title.trim()?'<span>'+esc(x.title)+'</span>':z?b(62,16):'<span class="q n">제목 입력</span>')+(can().includes(x)?'<em>AI 채우기 가능</em>':'')+'</span><span>'+(x.cat?esc(x.cat):z?b(26,12):'<span class="q">카테고리 선택</span>')+'</span><span>'+(x.memo.trim()?'<span>'+esc(x.memo.replace(/\s*\n\s*/g,' '))+'</span>':z?b(80,13):'<span class="q n">메모 입력</span>')+'</span>'},
 foot=()=>{
  const f=pal.querySelector('.sf'),n=F.shots.length,k=F.tab==='photo'?can().length:0,z=F.shots.some(busy);
  if(F.tab==='photo'&&!n)f.innerHTML='<button class="ok pri" data-do="jpick">사진 추가</button>';
@@ -178,12 +178,12 @@ put=async()=>{
  Object.assign(V,{cat:'전체',who:'전체',type:'전체',order:'최신순',find:false,q:''});fresh=made[0].id;setTimeout(()=>fresh='',600);draw();up();if(!photo)F.note.saved=made[0].id;
  F=cur=null;pal.close();toast('담았어요')
 },
-// This demo has no AI behind it, so what it writes says plainly that it is an example.
+// This demo has no AI behind it, so what it writes says plainly that it is an example, and the category is always the first one. What was chosen by hand stays.
 fill=async()=>{
  const l=can();if(!l.length||F.shots.some(busy))return;const me=F;used();J.ai.n+=l.length;save();for(const x of l)x.step='ai';touch();await wait(still?0:1300);
- const T='제목 예시',M='AI가 사진을 보고 쓴 메모가 여기에 들어가요',title=l.map(x=>x.title.trim()?0:1),memo=l.map(x=>x.memo.trim()?0:1);
- for(let i=1;i<=T.length+M.length&&!still;i++){if(F!==me)return;l.forEach((x,k)=>{x.step='type';if(title[k])x.title=T.slice(0,i);if(memo[k])x.memo=M.slice(0,Math.max(0,i-T.length))});touch();await wait(30)}
- l.forEach((x,k)=>{x.step='';x.done=true;if(title[k])x.title=T;if(memo[k])x.memo=M});if(F===me)touch()
+ const T='제목 예시',M='AI가 사진을 보고 쓴 메모가 여기에 들어가요',C=CATS[0],cat=l.map(x=>x.cat?0:1),title=l.map(x=>x.title.trim()?0:1),memo=l.map(x=>x.memo.trim()?0:1);
+ for(let i=1;i<=T.length+M.length&&!still;i++){if(F!==me)return;l.forEach((x,k)=>{x.step='type';if(title[k])x.title=T.slice(0,i);if(cat[k]&&i>T.length)x.cat=C;if(memo[k])x.memo=M.slice(0,Math.max(0,i-T.length))});touch();await wait(30)}
+ l.forEach((x,k)=>{x.step='';x.done=true;if(title[k])x.title=T;if(cat[k])x.cat=C;if(memo[k])x.memo=M});if(F===me)touch()
 };
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='jq'){V.q=t.value;t.nextElementSibling.hidden=!t.value;return list()}const f=t.dataset?.jf;if(!f||!cur)return;if(f==='url'){const jump=t.value.length-(cur.typed||'').length;cur.typed=t.value;
   // A keyboard may put in all that was copied at once, without calling it pasting.
